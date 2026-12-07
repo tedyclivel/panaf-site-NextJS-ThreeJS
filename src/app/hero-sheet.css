@@ -1,0 +1,29 @@
+/* Full-bleed architectural drawing: desktop layout based on the approved reference. */
+.blueprint-hero.hero,.blueprint-sticky,.blueprint-visual .scene-shell{background:#1b1b1d}
+.blueprint-sticky{isolation:isolate;color:#f5f3ef}
+.blueprint-sticky::after{content:"";position:absolute;inset:12px;border:1px solid #ffffff13;pointer-events:none;z-index:2}
+.blueprint-visual{inset:0;z-index:-1;pointer-events:none}
+.blueprint-visual .scene-poster{background-color:#1b1b1d!important;background-size:cover!important}
+.blueprint-visual .scene-shell::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#1b1b1d66,transparent 42%),linear-gradient(90deg,#1b1b1d22,transparent 50%)}
+.blueprint-top{top:24px;left:3.8vw;right:3.8vw;font:500 .66rem/1.8 ui-monospace,monospace;letter-spacing:.16em;color:#d6ccc4}
+.sheet-index{display:flex;gap:1rem;align-items:center}.sheet-index::after{content:"";width:58px;height:1px;background:#82766d80}
+.sheet-meta{text-align:right}
+.blueprint-content{top:auto;bottom:12%;left:3.8vw;transform:none;width:60vw;max-width:60vw}
+.blueprint-hero .blueprint-content h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(4rem,8.2vw,10.5rem);line-height:.94;letter-spacing:-.065em;font-weight:400;text-shadow:0 2px 20px #1b1b1d80;white-space:nowrap}
+.blueprint-content h1 em{color:#f5f3ef;font-style:normal}
+.blueprint-description{position:absolute;right:3.8vw;bottom:12%;width:min(24vw,340px);color:#ded7cf;text-shadow:0 2px 10px #1b1b1d}
+.blueprint-description p{font-size:clamp(.9rem,1.25vw,1.2rem);line-height:1.5}
+.blueprint-actions{margin-top:1.1rem;gap:.7rem}.blueprint-actions .cta{background:#c8102e;padding:.7rem 1rem;font-size:.72rem}.blueprint-actions .secondary{font-size:.72rem}
+.blueprint-stage{display:none}
+.blueprint-footer{background:transparent;border:0;min-height:45px;bottom:14px;padding:0 3.8vw;font:500 .62rem/1.4 ui-monospace,monospace;color:#d6ccc4;letter-spacing:.12em}
+.blueprint-steps{gap:.8rem}.blueprint-steps button{min-height:44px;color:#c6bdb5;font-family:inherit;font-size:.62rem;gap:.35rem}.blueprint-steps button[aria-current=step]{color:#ff8a9c}.blueprint-steps button[aria-current=step]:before{background:#ff8a9c}
+.blueprint-scroll{position:absolute;left:50%;transform:translateX(-50%);color:#d6ccc4;display:block}.blueprint-skip{color:#d6ccc4;margin-left:auto}
+.blueprint-meter{bottom:0;height:1px;background:#ffffff15}.blueprint-meter span{background:#c8102e}
+.blueprint-visual .scene-caption{bottom:64px;right:3.8vw;left:auto;background:none;border:0;font:500 .6rem/1.5 ui-monospace,monospace;color:#d6ccc4;letter-spacing:.13em;padding:0}
+@media(min-width:1001px){body:has(.blueprint-hero) .site-header{height:68px;--header-h:68px;background:#1b1b1d;border:0;padding-inline:3.8vw}body:has(.blueprint-hero){--header-h:68px}body:has(.blueprint-hero) .desktop-nav a:last-child{background:transparent;border:1px dashed #ffffff50;color:#f5f3ef}}
+@media(min-width:768px) and (max-width:1050px){.blueprint-hero .blueprint-content h1{font-size:clamp(3.4rem,8vw,5.4rem)}.blueprint-description{width:28vw}.blueprint-scroll{display:none}}
+@media(max-width:767px){.blueprint-sticky{min-height:570px}.blueprint-visual{inset:0}.blueprint-visual .scene-poster{background-size:cover!important}.blueprint-top{top:15px;left:5vw;right:5vw;font-size:.52rem;letter-spacing:.07em}.sheet-index::after{display:none}.blueprint-content{top:auto;bottom:31%;left:5vw;right:5vw;width:auto;max-width:90vw;transform:none}.blueprint-hero .blueprint-content h1{font-size:clamp(2.7rem,10vw,5rem);white-space:normal;line-height:.97}.blueprint-description{bottom:12%;left:5vw;right:5vw;width:auto;max-width:90vw}.blueprint-description p{display:block;font-size:.82rem;max-width:34ch}.blueprint-actions{margin-top:.7rem}.blueprint-footer{bottom:10px;padding:0 4vw;min-height:44px;letter-spacing:0;gap:.4rem}.blueprint-steps{gap:.5rem}.blueprint-steps button{font-size:.54rem;min-height:44px;min-width:36px}.blueprint-scroll{display:none}.blueprint-visual .scene-caption{bottom:58px;right:5vw;font-size:.47rem}.blueprint-skip{font-size:.58rem;max-width:none}}
+@media(max-height:650px) and (max-width:767px){.blueprint-sticky{min-height:0}.blueprint-content{bottom:34%}.blueprint-description{bottom:12%}.blueprint-hero .blueprint-content h1{font-size:clamp(2.4rem,9vw,4rem)}.blueprint-description p{font-size:.73rem}.blueprint-visual .scene-caption{display:none}}
+@media(prefers-reduced-motion:reduce){.blueprint-sticky{min-height:570px}}
+/* Secondary route accessibility, including earlier failed contrast checks. */
+.land-section .editorial-kicker b,.blueprint-steps button[aria-current=step],.blueprint-stage-no,.values-band small,.check-list li:before{color:#ff8a9c}
