@@ -14,4 +14,6 @@ a('upper-west',[-3.6,3.95,-1.15],[.28,1.56,3.2],'concrete',.30),a('upper-back',[
 a('pool-border',[2.05,.28,2.94],[4.5,.18,1.40],'stone',.52),a('pool',[2.05,.39,2.94],[4.24,.035,1.15],'water',.56),a('deck',[-2.65,.25,2.94],[3.7,.12,1.35],'wood',.52),a('garden-west',[-4.93,.23,-.55],[.68,.13,5.75],'green',.55),a('garden-east',[4.92,.23,-.6],[.68,.13,5.75],'green',.55),
 a('sofa',[1.75,.69,.88],[2.30,.52,.82],'stone',.52),a('sofa-back',[1.75,1.04,.54],[2.30,.42,.18],'wood',.52),a('table',[1.75,.64,1.57],[1.10,.13,.46],'wood',.52),
 ];
-export function phaseAt(p:number){return p<.24?0:p<.48?1:p<.73?2:3}
+export function phaseAt(p:number){return p<.20?0:p<.43?1:p<.67?2:3}
+
+export const revealAt=.88;
