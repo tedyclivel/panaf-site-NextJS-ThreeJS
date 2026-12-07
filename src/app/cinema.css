@@ -221,3 +221,24 @@ body:has(.cinema-story[data-cinema-visible=true]) .site-header.panaf-header{back
  .cinema-prologue-stage,.cinema-interior-window,.cinema-selection-stage{position:relative;top:auto}
  .cinema-interior-window figure{clip-path:none!important}
 }
+
+/* Verified reference palette — only post-architecture editorial chapters. */
+.cinema-story{
+ --editorial-button:linear-gradient(90deg,#dda086,#c1816f);
+ --editorial-title:linear-gradient(180deg,#eab6a0 1.14%,#cf8f7d 83.92%);
+ --editorial-title-deep:linear-gradient(180deg,#cf8f7d 1.14%,#c07863 83.92%);
+}
+.cinema-story :is(.story-expertise,.cinema-land,.cinema-sophistication,.cinema-interiors,.cinema-projects,.cinema-finale) .cinema-disc,
+.cinema-story .era-film-control{background:var(--editorial-button);color:#051936;border-color:#dda086}
+.cinema-story :is(.story-expertise,.cinema-land,.cinema-sophistication,.cinema-interiors,.cinema-projects,.cinema-finale) .cinema-disc:hover,
+.cinema-story .era-film-control:hover{background:#eab6a0}
+.cinema-story :is(.cinema-life,.cinema-land,.cinema-projects,.cinema-finale,.cinema-joy,.cinema-sophistication),
+.cinema-story .lifestyle-slide{background-color:#051936}
+.cinema-story .cinema-land-plan{background:linear-gradient(180deg,#051936 28.58%,#cf8f7d 122.12%)}
+.cinema-story .cinema-ivory{background-color:#f8f0e8}
+@supports (background-clip:text){
+ .cinema-story .cinema-joy-title>span,.cinema-story .cinema-joy-title i,.cinema-story .cinema-sophistication h2>span{background:var(--editorial-title);background-clip:text;-webkit-text-fill-color:transparent}
+}
+@media(forced-colors:active){
+ .cinema-story .cinema-joy-title>span,.cinema-story .cinema-joy-title i,.cinema-story .cinema-sophistication h2>span{background:none;-webkit-text-fill-color:currentColor}
+}
