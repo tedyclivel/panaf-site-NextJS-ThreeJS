@@ -8,3 +8,7 @@ test-results/
 .env*
 !.env.example
 .DS_Store
+
+# Média client à valider avant ajout explicite au dépôt public
+public/images/originals/
+README-MEDIAS.txt
