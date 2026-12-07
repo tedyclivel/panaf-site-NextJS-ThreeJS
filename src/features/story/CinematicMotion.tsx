@@ -39,11 +39,34 @@ export default function CinematicMotion({children}:{children:ReactNode}){
    gsap.fromTo(pulses,{strokeDashoffset:.22},{strokeDashoffset:-.95,ease:'none',scrollTrigger:{trigger:ribbon.closest('.cinema-intro'),start:'top bottom',end:'bottom top',scrub:1.1}});
   }
   for(const media of el.querySelectorAll<HTMLElement>('[data-cinema-parallax]'))gsap.fromTo(media,{yPercent:-4,scale:1.07},{yPercent:4,scale:1.15,ease:'none',scrollTrigger:{trigger:media.parentElement,start:'top bottom',end:'bottom top',scrub:1}});
-  const interior=el.querySelector<HTMLElement>('.cinema-interiors'),selection=el.querySelector<HTMLElement>('.cinema-projects');
-  if(interior&&selection){
-   gsap.fromTo(interior,{'--interior-shade':0},{'--interior-shade':.62,ease:'none',scrollTrigger:{trigger:selection,start:'top 95%',end:'top 40%',scrub:1.2}});
-   gsap.fromTo(selection.querySelector('.cinema-display'),{y:45},{y:0,ease:'none',scrollTrigger:{trigger:selection,start:'top bottom',end:'top 25%',scrub:1.2}});
+  // Independent editorial choreography; never changes the protected architecture timeline.
+  const prologue=el.querySelector<HTMLElement>('.cinema-prologue-travel');
+  if(prologue){
+   const photo=prologue.querySelector('.cinema-intro-photo'),title=prologue.querySelector('.cinema-intro-title'),ornament=prologue.querySelector('.cinema-intro-ornament');
+   const intro=gsap.timeline({scrollTrigger:{trigger:prologue,start:()=> 'top top+='+header(),end:'bottom bottom',scrub:1.25,invalidateOnRefresh:true}});
+   intro.fromTo(photo,{yPercent:16,scale:.92},{yPercent:-8,scale:1.12,ease:'none',duration:1},0)
+    .fromTo(title,{yPercent:0},{yPercent:-30,ease:'none',duration:1},0)
+    .fromTo(ornament,{rotation:-18,yPercent:15},{rotation:12,yPercent:-12,ease:'none',duration:1},0);
   }
+  for(const block of el.querySelectorAll<HTMLElement>('[data-editorial-reveal]')){
+   gsap.fromTo(block,{y:36},{y:0,ease:'none',scrollTrigger:{trigger:block,start:'top bottom',end:'top 35%',scrub:1.15}});
+  }
+  const interior=el.querySelector<HTMLElement>('.cinema-interior-travel');
+  if(interior){
+   const window=interior.querySelector('.cinema-interior-window figure'),image=interior.querySelector('[data-interior-portrait]'),copy=interior.querySelector('.cinema-interior-window-copy');
+   const tl=gsap.timeline({scrollTrigger:{trigger:interior,start:()=> 'top top+='+header(),end:'bottom bottom',scrub:1.2,invalidateOnRefresh:true}});
+   tl.fromTo(window,{clipPath:'inset(0 23% 0 23% round 45% 45% 0 0)'},{clipPath:'inset(0 0% 0 0% round 0% 0% 0 0)',duration:.7,ease:'power1.inOut'},0)
+     .fromTo(image,{scale:1.22,yPercent:-5},{scale:1.04,yPercent:2,duration:1,ease:'none'},0)
+     .fromTo(copy,{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:'none'},.65);
+  }
+  const selection=el.querySelector<HTMLElement>('.cinema-selection-prologue');
+  if(selection){
+   const tl=gsap.timeline({scrollTrigger:{trigger:selection,start:()=> 'top top+='+header(),end:'bottom bottom',scrub:1.1,invalidateOnRefresh:true}});
+   tl.fromTo(selection.querySelector('.cinema-display'),{yPercent:20},{yPercent:-12,duration:1,ease:'none'},0)
+    .fromTo(selection.querySelector('.cinema-selection-ribbon'),{scale:.8,xPercent:10},{scale:1.15,xPercent:-8,duration:1,ease:'none'},0);
+  }
+  const finale=el.querySelector<HTMLElement>('.cinema-finale');
+  if(finale)gsap.fromTo(finale.querySelector('.cinema-finale-art'),{scale:.75,opacity:.35},{scale:1.15,opacity:.8,ease:'none',scrollTrigger:{trigger:finale,start:'top bottom',end:'center center',scrub:1.2}});
   for(const title of el.querySelectorAll<HTMLElement>('[data-lines]')){
    const lines=title.querySelectorAll(':scope > span');if(!lines.length)continue;
    gsap.fromTo(lines,{clipPath:'inset(0 0 100% 0)',y:30},{clipPath:'inset(0 0 0% 0)',y:0,stagger:.12,ease:'power2.out',scrollTrigger:{trigger:title,start:'top 95%',end:'top 35%',scrub:1.1}});

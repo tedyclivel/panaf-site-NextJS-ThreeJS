@@ -149,3 +149,75 @@ body:has(.cinema-story[data-cinema-visible=true]) .site-header.panaf-header{back
  .cinema-interiors .cinema-gallery-controls{margin-inline:5vw}
 }
 @media(prefers-reduced-motion:reduce){.cinema-interior-frame{transition:none}}
+
+/* Chapter choreography, derived from the reference's layout principles, not its source code. */
+.cinema-story .cinema-intro{padding-top:0}
+.cinema-prologue-travel{position:relative;height:205svh}
+.cinema-prologue-stage{position:sticky;top:var(--header-h);height:calc(100svh - var(--header-h));min-height:420px;isolation:isolate;overflow:hidden;display:flex;align-items:flex-start;padding-top:clamp(2rem,6vw,7rem)}
+.cinema-prologue-stage .cinema-intro-title{font-size:clamp(3rem,7.8vw,10rem);max-width:80%;z-index:4;letter-spacing:-.055em}
+.cinema-prologue-stage .cinema-intro-title span{display:block}
+.cinema-prologue-stage .cinema-intro-photo{position:absolute;right:8%;bottom:2%;width:51%;height:81%;margin:0!important;transform-origin:center}
+.cinema-prologue-stage .cinema-intro-ornament{top:8%;right:1%;width:clamp(130px,20vw,370px)}
+.cinema-prologue-stage .cinema-intro-light{top:17%;left:-8%;width:95%;height:74%}
+.cinema-prologue-index{position:absolute;left:0;right:0;bottom:1.5rem;display:flex;justify-content:space-between;gap:1rem;font-size:clamp(.58rem,.75vw,.82rem);letter-spacing:.08em;z-index:5;color:var(--ivory)}
+.cinema-prologue-index>span{background:#051936e6;padding:.35rem .5rem}
+.cinema-story .cinema-manifesto{margin:clamp(3rem,8vw,9rem) auto clamp(2rem,5vw,5rem);max-width:30ch}
+.cinema-chapter-label{font-size:.75rem;letter-spacing:.13em;margin-bottom:clamp(1.5rem,4vw,4.5rem)!important;color:var(--copper)}
+.cinema-ivory .cinema-chapter-label{color:#924d43}
+.cinema-story .story-expertise{padding-top:clamp(5rem,12vw,13rem);padding-bottom:clamp(5rem,10vw,12rem)}
+.cinema-story .cinema-center-statement{max-width:25ch;font-size:clamp(2rem,4.2vw,5.2rem);margin-bottom:clamp(4rem,11vw,12rem)!important}
+.cinema-story .cinema-editorial{grid-template-columns:minmax(0,.73fr) minmax(0,1.27fr);gap:clamp(2rem,7vw,8rem)}
+.cinema-story .cinema-editorial>figure{margin-right:-4.15vw;height:clamp(380px,59vw,930px)}
+.cinema-story .cinema-architecture-film{margin-top:clamp(4rem,12vw,13rem)}
+.cinema-story .cinema-joy{height:245svh}
+.cinema-story .cinema-sophistication{height:235svh}
+.cinema-story .cinema-land-plan{height:clamp(320px,52vw,780px);margin-inline:-4.15vw}
+.cinema-story .cinema-land-plan svg{opacity:.88}
+.cinema-interiors::after{display:none}
+.cinema-interior-travel{height:210svh;position:relative;margin:clamp(3rem,7vw,8rem) -4.15vw 0}
+.cinema-interior-window{position:sticky;top:var(--header-h);height:calc(100svh - var(--header-h));min-height:380px;isolation:isolate;overflow:hidden}
+.cinema-interior-window figure{position:absolute;inset:0;background:#17263a}
+.cinema-interior-window figure img{object-position:50% 45%}
+.cinema-interior-window-copy{position:absolute;left:5%;bottom:9%;z-index:3;color:#fff;background:linear-gradient(90deg,#051936e8,#051936b8);padding:clamp(1.2rem,3vw,3rem);max-width:90%}
+.cinema-interior-window-copy span{font-size:.7rem;letter-spacing:.08em}
+.cinema-interior-window-copy p{font-size:clamp(1.7rem,4vw,4.5rem);line-height:1.12;font-weight:300;margin-top:1rem}
+.cinema-story .cinema-interiors{padding-bottom:clamp(5rem,11vw,12rem)}
+.cinema-story .cinema-projects{background:var(--navy);padding-top:0}
+.cinema-selection-prologue{height:185svh;position:relative}
+.cinema-selection-stage{position:sticky;top:var(--header-h);height:calc(100svh - var(--header-h));min-height:400px;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate;overflow:hidden;padding-top:clamp(2rem,5vw,6rem);padding-bottom:clamp(2rem,5vw,6rem)}
+.cinema-selection-stage .cinema-display{position:relative;z-index:2;font-size:clamp(3rem,16vw,18rem);letter-spacing:-.06em}
+.cinema-selection-ribbon{position:absolute;inset:10% -15% 0 15%;z-index:-1;pointer-events:none;opacity:.8}
+.cinema-selection-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem}
+.cinema-selection-intro p{font-size:clamp(1.3rem,3vw,3.2rem);font-weight:300;line-height:1.22}
+#selection-biens{scroll-margin-top:calc(var(--header-h) + 1rem)}
+.cinema-story .cinema-selection{padding-inline:0;background:transparent}
+.cinema-story .selection-mode{border-top:1px solid #c69a834d}
+.cinema-story .selection-main{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(1.5rem,5vw,5rem)}
+.cinema-finale{isolation:isolate;overflow:hidden}
+.cinema-finale-art{position:absolute;inset:10% -15% 0;pointer-events:none;z-index:-1;opacity:.4}
+.cinema-finale h2{font-size:clamp(2.7rem,8.7vw,10rem);line-height:.95}
+.cinema-finale h2 span{display:block}
+.cinema-finale>p,.cinema-finale .cinema-contact{position:relative;z-index:1}
+@media(max-width:767px){
+ .cinema-prologue-travel{height:160svh}
+ .cinema-prologue-stage{padding-top:3rem}
+ .cinema-prologue-stage .cinema-intro-title{font-size:11vw;max-width:100%}
+ .cinema-prologue-stage .cinema-intro-photo{width:83%;height:63%;right:0;bottom:7%}
+ .cinema-prologue-stage .cinema-intro-ornament{width:28vw;right:0;top:29%}
+ .cinema-prologue-index>span:last-child{display:none}
+ .cinema-story .cinema-editorial,.cinema-story .selection-main{grid-template-columns:minmax(0,1fr)}
+ .cinema-story .cinema-editorial>figure{margin-right:-5vw;height:105vw}
+ .cinema-story .cinema-joy,.cinema-story .cinema-sophistication{height:190svh}
+ .cinema-story .cinema-land-plan{margin-inline:-5vw}
+ .cinema-interior-travel{height:160svh;margin-inline:-5vw}
+ .cinema-interior-window-copy{bottom:10%}
+ .cinema-selection-prologue{height:150svh}
+ .cinema-selection-stage .cinema-display{font-size:14vw}
+ .cinema-selection-ribbon{inset:10% -40% 0 -20%}
+ .cinema-finale-art{inset:15% -40% 0}
+}
+@media(prefers-reduced-motion:reduce){
+ .cinema-prologue-travel,.cinema-interior-travel,.cinema-selection-prologue,.cinema-story .cinema-joy,.cinema-story .cinema-sophistication{height:auto}
+ .cinema-prologue-stage,.cinema-interior-window,.cinema-selection-stage{position:relative;top:auto}
+ .cinema-interior-window figure{clip-path:none!important}
+}
