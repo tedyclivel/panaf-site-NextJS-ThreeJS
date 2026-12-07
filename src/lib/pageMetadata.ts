@@ -1,0 +1,1 @@
+import type {Metadata} from 'next';import {canonical} from './site';export function pageMetadata(title:string,description:string,path:string):Metadata{const url=canonical(path);return {title,description,...(url?{alternates:{canonical:url}}:{}),openGraph:{type:'website',title,description,locale:'fr_CM',siteName:'PANAF',...(url?{url}:{})}}}

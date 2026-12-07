@@ -1,0 +1,30 @@
+name: Bootstrap reviewed lockfile
+on:
+  push:
+    branches: ['feature/1-project-foundation']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: lock-bootstrap
+  cancel-in-progress: false
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Import lockfile from previously successful CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if test -f package-lock.json; then exit 0; fi
+          gh run download 47849545375 --name package-lock --dir .
+          echo '88e4ee1008527ff22d2c0bffc2a4c609fbd08dd424850e81171f7cecb9a5b812  package-lock.json' | sha256sum -c -
+          node -e 'const p=require("./package.json"), l=require("./package-lock.json").packages[""]; for(const k of ["dependencies","devDependencies"]) if(JSON.stringify(p[k])!==JSON.stringify(l[k])) { const a=Object.entries(p[k]).sort(),b=Object.entries(l[k]).sort(); if(JSON.stringify(a)!==JSON.stringify(b)) process.exit(1); }'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package-lock.json
+          git commit -m 'chore: commit reviewed npm lockfile'
+          git push origin HEAD:refs/heads/feature/1-project-foundation
