@@ -28,3 +28,23 @@ test('boutons plats : illustration fournie et halo extérieur sans changement de
  if(info.project.name==='chromium'){await cta.hover();await expect(cta).not.toHaveCSS('box-shadow','none');await expect(cta).toHaveCSS('background-image',fill)}
  await expect(page.locator('.era-menu-trigger')).toHaveCSS('min-height','44px');
 });
+
+test('navbar tiroir : retrait en descendant, retour en remontant sans changement de hauteur',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ const header=page.locator('.site-header.panaf-header');
+ await expect(header).toHaveAttribute('data-drawer','visible');
+ const height=(await header.boundingBox())!.height;
+ await page.evaluate(()=>scrollTo(0,180));
+ await expect(header).toHaveAttribute('data-drawer','hidden');
+ await expect.poll(()=>header.evaluate(el=>el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(0);
+ expect((await header.boundingBox())!.height).toBeCloseTo(height,1);
+ await page.evaluate(()=>scrollTo(0,130));
+ await expect(header).toHaveAttribute('data-drawer','visible');
+ await expect.poll(()=>header.evaluate(el=>el.getBoundingClientRect().top)).toBeCloseTo(0,1);
+ await page.getByRole('button',{name:'Menu',exact:true}).click();
+ await expect(page.getByRole('dialog',{name:'Menu PANAF'})).toBeVisible();
+ await expect(header).toHaveAttribute('data-drawer','visible');
+ await page.keyboard.press('Escape');
+ await page.evaluate(()=>scrollTo(0,0));
+ await expect(header).toHaveAttribute('data-drawer','visible');
+});

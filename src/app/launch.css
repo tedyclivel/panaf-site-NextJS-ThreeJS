@@ -174,3 +174,21 @@ body:has(.launch-intro[data-launch-visible=true]) #contenu{background:var(--laun
  .era-menu-disc.primary{width:190px;height:54px}
 }
 @media(prefers-reduced-motion:reduce){.era-menu-trigger,.era-contact-pill,.era-close,.launch-scroll,.launch-project,.era-menu-disc.primary{transition:none}}
+
+/* Scroll-direction drawer. Keep the sticky header's measured height and the
+   existing hero/ScrollTrigger geometry unchanged; animate only its visual layer. */
+.site-header.panaf-header,body:has(.blueprint-hero) .site-header.panaf-header{
+ transform:translateY(0);
+ transition:transform .48s cubic-bezier(.22,1,.36,1),background 1s ease-in-out;
+}
+.site-header.panaf-header[data-drawer=hidden],
+body:has(.blueprint-hero) .site-header.panaf-header[data-drawer=hidden]{
+ transform:translateY(calc(-100% - 2px));
+ pointer-events:none;
+}
+.site-header.panaf-header:has(.era-menu-dialog[open]){transform:translateY(0);pointer-events:auto}
+body:has(.panaf-header[data-drawer=hidden]){background-color:#1b1b1d}
+body:has(.panaf-header[data-drawer=hidden]):has(.launch-intro[data-launch-visible=true]){background-color:var(--launch-navy)}
+@media(prefers-reduced-motion:reduce){
+ .site-header.panaf-header,body:has(.blueprint-hero) .site-header.panaf-header{transition:none!important}
+}
