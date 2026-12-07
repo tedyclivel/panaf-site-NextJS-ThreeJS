@@ -1,7 +1,7 @@
 name: Dependency security
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, 'feature/1-project-foundation']
   schedule:
     - cron: '20 6 * * 1'
   workflow_dispatch:
