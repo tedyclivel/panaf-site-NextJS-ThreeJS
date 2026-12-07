@@ -31,7 +31,7 @@ export default function Home(){
  const factory=media.find(m=>m.category==='Industrie'&&!m.illustrative);
  const perspective=media.find(m=>m.src.endsWith('/perspective-batiment.webp'));
  const fieldSeries=media.filter(m=>m.category==='Chantiers').slice(0,4);
- return <><OrganizationData/><LaunchIntro/><BlueprintHero/><StoryMotion>
+ return <><OrganizationData/><div className="launch-blueprint-sequence"><LaunchIntro/><BlueprintHero/></div><StoryMotion>
  <section className="story-chapter story-prologue studio-intro" data-story-chapter>
    <StoryLine variant="angle"/>
    <Chapter number="01" label="Le groupe"/>

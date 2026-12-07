@@ -14,8 +14,8 @@ export default function LaunchIntro(){
  const update=(p:number)=>{const a=Math.max(0,Math.min(1,(p-.12)/.80));const fade=a*a*a*(a*(a*6-15)+10);el.style.setProperty('--launch-opacity',String(1-fade));el.style.setProperty('--launch-shift',String(fade));el.dataset.launchProgress=p.toFixed(3);el.dataset.launchVisible=String(fade<.999);};
  const animation=gsap.to(state,{p:1,duration:1,ease:'none',paused:true,onUpdate:()=>update(state.p)});
  const st=ScrollTrigger.create({trigger:el,start:()=> 'top top+='+ (document.querySelector('.site-header')?.getBoundingClientRect().height||0),end:'bottom bottom',animation,scrub:1.35,invalidateOnRefresh:true,onUpdate:s=>{el.dataset.launchTarget=s.progress.toFixed(3)}});
- st.refresh();update(state.p);
- return()=>{st.kill();animation.kill();el.classList.remove('is-launch-story');el.style.removeProperty('--launch-opacity');el.style.removeProperty('--launch-shift');el.dataset.launchVisible='true'};
+ st.refresh();update(state.p);const refreshFrame=requestAnimationFrame(()=>ScrollTrigger.refresh());
+ return()=>{cancelAnimationFrame(refreshFrame);st.kill();animation.kill();el.classList.remove('is-launch-story');el.style.removeProperty('--launch-opacity');el.style.removeProperty('--launch-shift');el.dataset.launchVisible='true'};
  });
  const io=new IntersectionObserver(entries=>{if(!el.classList.contains('is-launch-story'))el.dataset.launchVisible=String(entries[0].isIntersecting)},{threshold:.05});io.observe(el);
  return()=>{io.disconnect();mm.revert()};
@@ -24,7 +24,7 @@ export default function LaunchIntro(){
  <MenuArtwork/>
  <p className="launch-subtitle">IMMOBILIER · ARCHITECTURE · CONSTRUCTION</p>
  <div className="launch-type" aria-label="Bâtir pour demain"><span className="launch-first">BÂTIR</span><div className="launch-second"><span>POUR</span><span className="launch-last">DEMAIN</span></div></div>
- <a href="#hero-construction" className="era-circle launch-scroll" aria-label="Découvrir l’animation de construction">↓</a>
+ <a href="#construction-start" className="era-circle launch-scroll" aria-label="Découvrir l’animation de construction">↓</a>
  <a href="#hero-construction" className="launch-scroll-label">DÉFILER POUR DÉCOUVRIR<span aria-hidden="true"/></a>
  <Link href="/projets" className="launch-project"><span className="launch-project-icon" aria-hidden="true">↗</span><span>Nos projets</span><Image src="/images/project-miniature.svg" alt="" width={240} height={160} unoptimized/></Link>
  </div></section>

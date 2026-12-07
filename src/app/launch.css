@@ -1,5 +1,5 @@
 /* Opening composition and full-screen navigation, inspired by the client's two ERA references. */
-:root{--launch-navy:#0d1f38;--launch-ivory:#f8efe5;--launch-red:#c8102e;--header-h:96px}
+:root{--launch-navy:#09172c;--launch-ivory:#f8efe5;--launch-red:#c8102e;--header-h:96px}
 body:has(.blueprint-hero){--header-h:96px}
 .site-header.panaf-header,body:has(.blueprint-hero) .site-header.panaf-header{height:var(--header-h);position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;gap:1.25rem;padding:0 4.15vw;background:#1b1b1d;border:0;backdrop-filter:none;color:var(--launch-ivory);transition:background .35s}
 body:has(.launch-intro[data-launch-visible=true]) .site-header.panaf-header{background:var(--launch-navy)}
@@ -53,7 +53,7 @@ body:has(.era-menu-dialog[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){.era-menu-dialog[open],.era-ribbon{animation:none}.launch-intro.is-launch-story{height:calc(100svh - var(--header-h));margin-bottom:0}.launch-sticky{opacity:1!important;position:relative!important}}
 
 /* Screenshot comparison revision: one uninterrupted canvas, measured proportions. */
-:root{--launch-navy:#0d1f39;--launch-ivory:#f8efe5;--panaf-metal:linear-gradient(112deg,#f3b7a9 0%,#e69a91 31%,#d17c80 70%,#bd626d 100%);--panaf-metal-ink:#101b2c;--panaf-metal-edge:#dc9a94}
+:root{--launch-navy:#09172c;--launch-ivory:#f8efe5;--panaf-metal:linear-gradient(112deg,#f3b7a9 0%,#e69a91 31%,#d17c80 70%,#bd626d 100%);--panaf-metal-ink:#101b2c;--panaf-metal-edge:#dc9a94}
 .site-header.panaf-header,body:has(.blueprint-hero) .site-header.panaf-header,.era-menu-header{height:var(--header-h);min-height:var(--header-h);max-height:var(--header-h)}
 body:has(.launch-intro[data-launch-visible=true]) .site-header.panaf-header{background:var(--launch-navy)}
 body:has(.launch-intro[data-launch-visible=true]) #contenu{background:var(--launch-navy)}
@@ -101,3 +101,17 @@ body:has(.launch-intro[data-launch-visible=true]) #contenu{background:var(--laun
 
 /* Slow reveal: keep the header colour change as gentle as the opening. */
 .site-header.panaf-header,body:has(.blueprint-hero) .site-header.panaf-header{transition:background 1s ease-in-out}
+
+/* One continuous stage: the architectural scene is behind the introduction from frame one. */
+.launch-blueprint-sequence{position:relative;--opening-travel:240svh;background:#1b1b1d;isolation:isolate}
+.launch-blueprint-sequence:has(.is-launch-story) .launch-intro.is-launch-story{position:absolute;inset:0 0 auto;height:calc(100svh - var(--header-h) + var(--opening-travel));margin:0;z-index:4}
+.launch-blueprint-sequence:has(.is-launch-story) .blueprint-hero.hero{height:calc(100svh - var(--header-h) + var(--opening-travel));background:#1b1b1d}
+.launch-blueprint-sequence:has(.is-launch-story) .blueprint-hero.is-scroll-story{height:calc(1100svh - var(--header-h) + var(--opening-travel))}
+.launch-blueprint-sequence:has(.is-launch-story) .blueprint-sticky{position:sticky;top:var(--header-h)}
+.launch-blueprint-sequence:has(.is-launch-story) .blueprint-transcript{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;padding:0}
+.launch-blueprint-sequence .launch-sticky{background:var(--launch-navy)}
+@media(max-width:600px){.launch-blueprint-sequence{--opening-travel:210svh}}
+@media(prefers-reduced-motion:reduce){.launch-blueprint-sequence{--opening-travel:0px}.launch-blueprint-sequence:has(.is-launch-story) .launch-intro.is-launch-story{position:relative;height:calc(100svh - var(--header-h));margin:0}.launch-blueprint-sequence:has(.is-launch-story) .blueprint-hero.hero{height:auto}.launch-blueprint-sequence:has(.is-launch-story) .blueprint-sticky{position:relative;top:auto}}
+
+.construction-start-anchor{position:absolute;top:0;left:0;width:1px;height:1px;scroll-margin-top:var(--header-h);pointer-events:none}
+.launch-blueprint-sequence:has(.is-launch-story) .construction-start-anchor{top:var(--opening-travel)}
