@@ -21,7 +21,7 @@ export default function BlueprintHero(){
  const stop=()=>{st.kill();section.classList.remove('is-scroll-story');setActive(false);update(0)};
  section.addEventListener('webglcontextlost',stop,true);return()=>{section.removeEventListener('webglcontextlost',stop,true);stop()}});
  return()=>mm.revert()},[]);
- return <section ref={root} className="hero blueprint-hero" aria-label="Du plan à la réalité"><div ref={sticky} className="blueprint-sticky" data-stage={stage} style={{'--hero-progress':0} as React.CSSProperties}>
+ return <section ref={root} id="hero-construction" className="hero blueprint-hero" aria-label="Du plan à la réalité"><div ref={sticky} className="blueprint-sticky" data-stage={stage} style={{'--hero-progress':0} as React.CSSProperties}>
  <div className="blueprint-visual"><SceneGate poster="/images/blueprint-night.svg" label="Illustration conceptuelle d’une villa — plan architectural" caption="ÉTUDE CONCEPTUELLE · NON CONTRACTUELLE"><Scene progress={progress}/></SceneGate></div>
  <div className="blueprint-top"><span className="sheet-index">0{stage+1} / 04 — {stages[stage].label}</span><span className="sheet-meta">ÉTUDE A–01<br/>DU PLAN À LA RÉALITÉ</span></div>
  <div className="blueprint-content"><h1>Bâtir avec<br/><em>ambition.</em></h1></div>
