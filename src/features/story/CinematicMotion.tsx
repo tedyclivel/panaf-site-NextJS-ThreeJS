@@ -4,6 +4,9 @@ import {gsap} from 'gsap';import {ScrollTrigger} from 'gsap/ScrollTrigger';
 export default function CinematicMotion({children}:{children:ReactNode}){
  const root=useRef<HTMLDivElement>(null);
  useEffect(()=>{const el=root.current;if(!el)return;gsap.registerPlugin(ScrollTrigger);const mm=gsap.matchMedia();
+ const headerHeight=()=>document.querySelector('.site-header')?.getBoundingClientRect().height||0;
+ const headerTrigger=ScrollTrigger.create({trigger:el,start:()=> 'top top+='+headerHeight(),end:()=> 'bottom top+='+headerHeight(),invalidateOnRefresh:true,onToggle:s=>{el.dataset.cinemaVisible=String(s.isActive)},onRefresh:s=>{el.dataset.cinemaVisible=String(s.isActive)}});
+ el.dataset.cinemaVisible=String(headerTrigger.isActive);
  mm.add('(prefers-reduced-motion: no-preference)',()=>{
  el.classList.add('cinema-motion-ready');
  const ctx=gsap.context(()=>{
@@ -16,7 +19,7 @@ export default function CinematicMotion({children}:{children:ReactNode}){
      const tower=pin.querySelector('.cinema-tower-image'),title=pin.querySelector('.cinema-tower-heading'),copy=pin.querySelector('.cinema-tower-copy'),ring=pin.querySelector('.cinema-arch-ring'),facade=pin.querySelector('.cinema-arch-image'),disc=pin.querySelector('.cinema-tower .cinema-disc')||pin.querySelector('.cinema-disc');
      tl.fromTo(tower,{yPercent:45,scale:.66},{yPercent:-6,scale:1.18,duration:.46,ease:'none'},0)
        .fromTo(title,{yPercent:0},{yPercent:-115,opacity:0,duration:.38,ease:'power1.inOut'},.10)
-       .to([copy,disc],{opacity:0,duration:.18},.35)
+       .to([copy,disc],{autoAlpha:0,duration:.18},.35)
        .fromTo(ring,{clipPath:'circle(0% at 50% 100%)'},{clipPath:'circle(150% at 50% 100%)',duration:.40,ease:'power1.inOut'},.46)
        .fromTo(facade,{clipPath:'circle(0% at 50% 100%)',scale:1.14},{clipPath:'circle(150% at 50% 100%)',scale:1,duration:.40,ease:'power1.inOut'},.56)
        .to(facade,{scale:1.02,duration:.14,ease:'none'},.96);
@@ -37,7 +40,7 @@ export default function CinematicMotion({children}:{children:ReactNode}){
   for(const title of el.querySelectorAll<HTMLElement>('[data-cinema-reveal]'))gsap.fromTo(title,{y:40,opacity:.35},{y:0,opacity:1,ease:'none',scrollTrigger:{trigger:title,start:'top 95%',end:'top 50%',scrub:1}});
  },el);
  const frame=requestAnimationFrame(()=>ScrollTrigger.refresh());return()=>{cancelAnimationFrame(frame);ctx.revert();el.classList.remove('cinema-motion-ready')};
- });return()=>mm.revert()
+ });return()=>{headerTrigger.kill();delete el.dataset.cinemaVisible;mm.revert()}
  },[]);
  return <div id="decouvrir" ref={root} className="cinema-story">{children}</div>
 }
