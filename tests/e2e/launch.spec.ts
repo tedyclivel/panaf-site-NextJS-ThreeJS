@@ -48,3 +48,15 @@ test('navbar tiroir : retrait en descendant, retour en remontant sans changement
  await page.evaluate(()=>scrollTo(0,0));
  await expect(header).toHaveAttribute('data-drawer','visible');
 });
+
+test('moteur global : molette ralentie, inversion et désactivation accessible',async({page},info)=>{
+ test.skip(info.project.name!=='chromium','Molette desktop');
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
+ const root=page.locator('html');await expect(root).toHaveAttribute('data-scroll-engine','controlled');
+ await page.mouse.move(500,350);await page.mouse.wheel(0,600);
+ await expect.poll(()=>page.evaluate(()=>scrollY),{timeout:8000}).toBeGreaterThan(240);
+ await expect.poll(()=>page.evaluate(()=>scrollY),{timeout:8000}).toBeLessThanOrEqual(271);
+ await page.mouse.wheel(0,-600);
+ await expect.poll(()=>page.evaluate(()=>scrollY),{timeout:8000}).toBeLessThan(15);
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(root).toHaveAttribute('data-scroll-engine','native');
+});
