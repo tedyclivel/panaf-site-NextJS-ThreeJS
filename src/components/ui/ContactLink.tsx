@@ -1,0 +1,2 @@
+import Link from 'next/link';import {whatsappUrl} from '@/data/company';
+export function ContactLink({subject,label='Demander des renseignements'}:{subject:string;label?:string}){const url=whatsappUrl(subject);return <div className="actions"><Link className="cta" href={'/contact?objet='+encodeURIComponent(subject)}>{label} ↗</Link>{url&&<a className="secondary" href={url} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>}</div>}
