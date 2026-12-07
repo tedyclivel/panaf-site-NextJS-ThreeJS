@@ -19,3 +19,12 @@ test('aucun écran vide pendant le fondu de l’ouverture',async({page})=>{
   await expect(hero.getByRole('heading',{level:1})).toBeVisible();
  }
 });
+
+test('boutons plats : illustration fournie et halo extérieur sans changement de surface',async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ const cta=page.locator('.launch-project');await expect(cta.locator('img')).toHaveAttribute('src','/images/launch-building.webp');
+ await expect(cta).toHaveCSS('box-shadow','none');const fill=await cta.evaluate(el=>getComputedStyle(el).backgroundImage);
+ const size=await cta.boundingBox();expect(size!.width/size!.height).toBeGreaterThan(3.3);
+ if(info.project.name==='chromium'){await cta.hover();await expect(cta).not.toHaveCSS('box-shadow','none');await expect(cta).toHaveCSS('background-image',fill)}
+ await expect(page.locator('.era-menu-trigger')).toHaveCSS('min-height','44px');
+});

@@ -26,6 +26,6 @@ export default function LaunchIntro(){
  <div className="launch-type" aria-label="Bâtir pour demain"><span className="launch-first">BÂTIR</span><div className="launch-second"><span>POUR</span><span className="launch-last">DEMAIN</span></div></div>
  <a href="#construction-start" className="era-circle launch-scroll" aria-label="Découvrir l’animation de construction">↓</a>
  <a href="#hero-construction" className="launch-scroll-label">DÉFILER POUR DÉCOUVRIR<span aria-hidden="true"/></a>
- <Link href="#construction-start" className="launch-project"><span className="launch-project-icon" aria-hidden="true">↗</span><span>Du plan à la réalité</span><Image src="/images/project-miniature.svg" alt="" width={240} height={160} unoptimized/></Link>
+ <Link href="#construction-start" className="launch-project"><span className="launch-project-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="24" height="24" fill="none"><path d="M5 12l11-5 11 5-11 5-11-5zm0 4l11 5 11-5M5 20l11 5 11-5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span>Du plan à la réalité</span><Image src="/images/launch-building.webp" alt="" width={159} height={137} unoptimized/></Link>
  </div></section>
 }
