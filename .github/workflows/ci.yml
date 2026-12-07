@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main, develop, 'feature/1-project-foundation']
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'feature/**', 'fix/**']
   workflow_dispatch:
 permissions:
   contents: read

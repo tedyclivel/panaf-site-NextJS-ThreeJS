@@ -15,7 +15,7 @@ function PartMesh({part,progress}:{part:Part;progress:RefObject<number>}){
  if(group.current){group.current.position.set(part.p[0],THREE.MathUtils.lerp(.04+part.start*.015,part.p[1],t),part.p[2]);group.current.scale.set(1,THREE.MathUtils.lerp(flat,1,t),1)}
  if(mesh.current)mesh.current.visible=material>.005;
  if(solid.current){solid.current.color.copy(white).lerp(color,material);solid.current.opacity=material*(part.kind==='glass'?.68:1);solid.current.depthWrite=part.kind!=='glass'&&material>.97}
- if(edge.current){edge.current.opacity=line*.94;edge.current.color.copy(ink).lerp(edgeNeutral,smooth(p,.38,.68))}
+ if(edge.current){const upper=part.id.startsWith('upper-')||part.id==='canopy'||part.id==='shadow-gap';edge.current.opacity=line*.94*(upper?smooth(p,.10,.36):1);edge.current.color.copy(ink).lerp(edgeNeutral,smooth(p,.38,.68))}
  });
  return <group ref={group} position={[part.p[0],.04,part.p[2]]} scale={[1,.018,1]}><mesh ref={mesh} geometry={geo} castShadow receiveShadow visible={false}><meshStandardMaterial ref={solid} color="#f6f4ef" transparent opacity={0} depthWrite={false} roughness={part.kind==='glass'?.16:part.kind==='water'?.13:part.kind==='metal'?.35:.76} metalness={part.kind==='glass'?.4:part.kind==='water'?.52:part.kind==='metal'?.65:.03}/></mesh><lineSegments geometry={edges}><lineBasicMaterial ref={edge} color="#b20d29" transparent opacity={.94} depthWrite={false}/></lineSegments></group>
 }
