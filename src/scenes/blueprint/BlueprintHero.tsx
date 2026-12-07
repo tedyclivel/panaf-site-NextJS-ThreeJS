@@ -28,7 +28,7 @@ export default function BlueprintHero(){
  <div className="blueprint-top"><span className="sheet-index">0{stage+1} / 04 — {stages[stage].label}</span><span className="sheet-meta">ÉTUDE A–01<br/>DU PLAN À LA RÉALITÉ</span></div>
  <div className="blueprint-content"><h1>Bâtir avec<br/><em>ambition.</em></h1></div>
  <div className="blueprint-description"><p>Immobilier, architecture et construction. Des espaces pensés pour vos ambitions, du premier dessin à la réalisation.</p></div>
- <div className="blueprint-footer"><a className="blueprint-scroll" href="#decouvrir" aria-label="Passer l’animation et découvrir PANAF">{active?'DÉFILER':'DÉCOUVRIR'}<span aria-hidden="true"/></a></div>
+ <div className="blueprint-footer"><a className="blueprint-scroll" href={active?'#decouvrir':'#contenu'} aria-label={active?'Passer à la fin de l’animation':'Retour au début de l’accueil'}>{active?'DÉFILER':'RETOUR'}<span aria-hidden="true"/></a></div>
  <div className="sheet-bottom"><span>CONCEPT / A–01</span><span>REV. 2026.12</span></div>
  </div><div className="blueprint-transcript">{stages.map(s=><p key={s.label}><strong>{s.label}.</strong> {s.detail}</p>)}</div></section>
 }
