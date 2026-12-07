@@ -47,7 +47,7 @@ function Sculpture({variant,onReady,readProgress}:Props){
   p.current=THREE.MathUtils.damp(p.current,readProgress(),3.2,dt);
   group.current.rotation.y=THREE.MathUtils.damp(group.current.rotation.y,(p.current-.5)*.9+Math.sin(t*.24)*.18,3,dt);
   group.current.rotation.z=Math.sin(t*.18)*.06;
-  for(const u of uniforms){u.time.value=t;u.progress.value=.18+.82*p.current}
+  group.current.traverse(object=>{if(object instanceof THREE.Mesh && object.material instanceof THREE.ShaderMaterial){object.material.uniforms.time.value=t;object.material.uniforms.progress.value=.18+.82*p.current}});
   if(!ready.current){ready.current=true;onReady()}
  });
  return <group ref={group} rotation={[variant==='stone'?.35:.12,0,-.18]}>
