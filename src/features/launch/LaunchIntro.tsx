@@ -10,7 +10,7 @@ export default function LaunchIntro(){
  useEffect(()=>{const el=root.current;if(!el)return;gsap.registerPlugin(ScrollTrigger);const mm=gsap.matchMedia();
  mm.add('(prefers-reduced-motion: no-preference)',()=>{
  el.classList.add('is-launch-story');
- const update=(p:number)=>{const a=Math.max(0,Math.min(1,(p-.08)/.92));const fade=a*a*(3-2*a);el.style.setProperty('--launch-opacity',String(1-fade));el.style.setProperty('--launch-shift',String(a));el.dataset.launchProgress=p.toFixed(3);el.dataset.launchVisible=String(p<.97);};
+ const update=(p:number)=>{const a=Math.max(0,Math.min(1,(p-.15)/.85));const fade=a*a*(3-2*a);el.style.setProperty('--launch-opacity',String(1-fade));el.style.setProperty('--launch-shift',String(a));el.dataset.launchProgress=p.toFixed(3);el.dataset.launchVisible=String(p<.97);};
  const st=ScrollTrigger.create({trigger:el,start:()=> 'top top+='+ (document.querySelector('.site-header')?.getBoundingClientRect().height||0),end:'bottom bottom',invalidateOnRefresh:true,onUpdate:s=>update(s.progress)});st.refresh();update(st.progress);
  return()=>{st.kill();el.classList.remove('is-launch-story');el.style.removeProperty('--launch-opacity');el.style.removeProperty('--launch-shift');el.dataset.launchVisible='true'};
  });

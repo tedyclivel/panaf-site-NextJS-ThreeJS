@@ -23,3 +23,6 @@ Deux captures de 1920 px, fond relevé #0D1F38. Écran initial séparé du hero 
 
 ## Comparaison des quatre captures (révision)
 Les captures PANAF montrent un bleu dominant RGB 20/36/59 contre RGB 13/31/57 pour ERA, un bandeau noir sous la navigation, une ligne de titre inférieure décalée d'environ 40 px et des boutons rouges plats. Correction : hauteur du header unifiée, fond #0d1f39, titre moins serré, alignement haut et bas révisé, motifs d'arcs différenciés, boutons dégradés métallisés rose-cuivre à dominante rouge PANAF avec texte sombre, ruban à plusieurs couches et points chauds. Le bouton projets reçoit une vignette vectorielle conceptuelle sans fond, indépendante des photographies de biens. La couleur de marque #c8102e reste inchangée dans le reste du site. Le hero et ses cinq hauteurs d'écran ne sont pas modifiés. Comparaison finale dans le navigateur encore requise.
+
+## Rythme ralenti à la demande du client
+Ouverture : course de 0,65 à 1,30 hauteur d’écran sur ordinateur, de 0,55 à 1,10 sur mobile ; maintien du titre pendant les premiers 15 %. Construction Blueprint : course portée de cinq à sept hauteurs d’écran, étapes et cadrage inchangés. Pas d’interception de la molette ni d’inertie artificielle ; progression réversible, mode mouvement réduit conservé. Tests adaptés aux nouvelles distances.
