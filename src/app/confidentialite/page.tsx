@@ -1,0 +1,1 @@
+import Link from 'next/link';export const metadata={title:"Confidentialité"};export default function Page(){return <section className="page"><span className="eyebrow">PANAF</span><h1>Confidentialité</h1><p>Politique en préparation. Aucune collecte par formulaire n’est active dans ce prototype.</p><Link className="cta" href="/contact">Nous contacter ↗</Link></section>}

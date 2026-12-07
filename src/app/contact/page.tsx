@@ -1,0 +1,1 @@
+export const metadata={title:'Contact'};export default function Page(){return <section className="page"><span className="eyebrow">PANAF</span><h1>Parlons de votre projet.</h1><p>Les coordonnées et le formulaire seront mis en service après validation de leur configuration.</p></section>}

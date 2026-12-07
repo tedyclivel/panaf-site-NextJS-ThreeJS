@@ -1,0 +1,1 @@
+import Link from 'next/link';export const metadata={title:"Mentions légales"};export default function Page(){return <section className="page"><span className="eyebrow">PANAF</span><h1>Mentions légales</h1><p>Document en préparation. Les informations légales doivent être validées avant publication.</p><Link className="cta" href="/contact">Nous contacter ↗</Link></section>}

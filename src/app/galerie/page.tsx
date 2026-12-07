@@ -1,0 +1,1 @@
+import Link from 'next/link';export const metadata={title:"Galerie"};export default function Page(){return <section className="page"><span className="eyebrow">PANAF</span><h1>Galerie</h1><p>Les photographies authentiques seront intégrées après validation des ressources et des droits.</p><Link className="cta" href="/contact">Nous contacter ↗</Link></section>}

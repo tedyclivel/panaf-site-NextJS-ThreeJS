@@ -1,1 +1,14 @@
-# panaf-site-NextJS-ThreeJS
+# PANAF — Site vitrine
+Site multipage francophone, Next.js App Router, TypeScript et Three.js. Cette branche constitue le socle expérimental, pas la version de livraison.
+## Démarrage
+Node 22. Tant que package-lock.json n'est pas généré et validé, exécuter npm install. Ensuite npm ci.
+- npm run dev
+- npm run lint
+- npm run typecheck
+- npm run test:coverage
+- npm run build
+- npm run test:e2e (après npx playwright install chromium et build)
+## Collaboration
+Issue → feature/<issue>-<nom> → PR vers develop → recette → PR vers main. Ne jamais pousser directement sur main. Voir docs/.
+## Données
+Aucune donnée foncière privée, aucun secret ni photo non autorisée dans ce dépôt public. La villa 3D est une étude conceptuelle, non un bien PANAF. Ne pas mettre en production avant recette et validation des contenus.
