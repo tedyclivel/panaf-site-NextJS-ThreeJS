@@ -1,82 +1,26 @@
 import {OrganizationData} from '@/components/ui/OrganizationData';
 import {pageMetadata} from '@/lib/pageMetadata';
-import Link from 'next/link';
-import Image from 'next/image';
-import BlueprintHero from '@/scenes/blueprint/BlueprintHero';
-import LaunchIntro from '@/features/launch/LaunchIntro';
+import Link from 'next/link';import Image from 'next/image';import {existsSync} from 'node:fs';import {join} from 'node:path';
+import BlueprintHero from '@/scenes/blueprint/BlueprintHero';import LaunchIntro from '@/features/launch/LaunchIntro';
 import MaterialsExperience from '@/scenes/materials/MaterialsExperience';
-import StoryMotion from '@/features/story/StoryMotion';
-import {StoryLine} from '@/features/story/StoryLine';
-import {services,projects,lands} from '@/data/content';
-import {company} from '@/data/company';
-import {formatPrice,totalPrice} from '@/lib/land';
-import {suppliedGallery,type GalleryItem} from '@/lib/media';
-
+import CinematicMotion from '@/features/story/CinematicMotion';import Film from '@/features/story/Film';import InteriorGallery from '@/features/story/InteriorGallery';
+import {services,projects,lands} from '@/data/content';import {company} from '@/data/company';import {formatPrice,totalPrice} from '@/lib/land';
 export const metadata=pageMetadata('Immobilier et construction','Le Groupe Panafricain et la SCI PANAF vous accompagnent dans vos projets immobiliers et constructifs.','/');
-
-function Photo({item}:{item:GalleryItem}){
- return <figure className={"story-visual-frame documentary-photo"+(item.width<=200?" documentary-small":"")}>
-   <Image src={item.src} alt={item.title} width={item.width} height={item.height} sizes="(max-width: 767px) 88vw, 50vw"/>
-   <figcaption>{item.title}</figcaption>
- </figure>;
-}
-function Chapter({number,label}:{number:string;label:string}){
- return <div className="studio-label"><span>{number} — {label}</span><span>PANAF / YAOUNDÉ</span></div>;
-}
-
-export default function Home(){
- const media=suppliedGallery();
- const team=media.find(m=>m.category==='Équipes'&&!m.illustrative);
- const field=media.find(m=>m.category==='Chantiers'&&!m.illustrative);
- const factory=media.find(m=>m.category==='Industrie'&&!m.illustrative);
- const perspective=media.find(m=>m.src.endsWith('/perspective-batiment.webp'));
- const fieldSeries=media.filter(m=>m.category==='Chantiers').slice(0,4);
- return <><OrganizationData/><div className="launch-blueprint-sequence"><LaunchIntro/><BlueprintHero/></div><StoryMotion>
- <section className="story-chapter story-prologue studio-intro" data-story-chapter>
-   <StoryLine variant="angle"/>
-   <Chapter number="01" label="Le groupe"/>
-   <div className="studio-intro-grid">
-     <div><h2 data-story-title>Immobilier et construction<br/>au Cameroun.</h2><p>Le Groupe Panafricain intervient dans la construction et la production de matériaux. La SCI PANAF accompagne les projets fonciers, la gestion immobilière et la recherche de logements.</p><Link className="story-link" href="/a-propos">À propos de PANAF ↗</Link></div>
-     {team?<Photo item={team}/>:<div className="studio-location"><span>Implantation</span><strong>Yaoundé</strong><span>Ebang · Cameroun</span></div>}
-   </div>
-   <div className="studio-entities">
-     <article><small>GROUPE PANAFRICAIN</small><h3>Tout pour la construction.</h3><p>Architecture, réalisation de bâtiments et activités industrielles.</p></article>
-     <article><small>SCI PANAF</small><h3>Tout pour vous loger.</h3><p>Terrains, services immobiliers et location de logements.</p></article>
-   </div>
-   <div className="studio-values">{company.values.map(v=><span key={v.name}>{v.name}</span>)}</div>
- </section>
- <section className="story-chapter story-expertise studio-services" data-story-chapter>
-   <Chapter number="02" label="Expertise"/>
-   <div className="studio-services-grid">
-     <div className="studio-services-intro"><h2 data-story-title>Nos métiers</h2><p>Six activités, de l’acquisition d’un terrain à la fourniture des matériaux de construction.</p>{field&&<div className="documentary-strip">{fieldSeries.map(m=><Photo key={m.src} item={m}/>)}</div>}<Link href="/services" className="story-link" aria-label="Découvrir nos services">Découvrir nos services ↗</Link></div>
-     <div className="story-service-list">{services.map((s,i)=><Link key={s.slug} href={'/services/'+s.slug}><span>0{i+1}</span><div><h3>{s.title}</h3><p>{s.category}</p></div><span aria-hidden="true">↗</span></Link>)}</div>
-   </div>
- </section>
- <section className="story-chapter story-projects studio-projects" data-story-chapter>
-   <Chapter number="03" label="Projets"/>
-   <div className="studio-section-head"><h2 data-story-title>À Ekabita</h2><p>Deux projets présentés par PANAF : une villa individuelle et un lotissement résidentiel.</p></div>
-   <div className="studio-project-list">{[projects[1],projects[0]].map((p,i)=><article className="story-project studio-project" key={p.slug}>
-     <div className="studio-project-heading"><span>0{i+1} / {p.category}</span><h3>{p.title}</h3><p>{p.location}</p><Link className="story-link" href={'/projets/'+p.slug}>Découvrir le projet ↗</Link></div>
-     <div className="studio-project-data"><p>{p.description}</p><dl>{p.features.slice(0,4).map(f=><div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl><small>{p.status}</small></div>
-   </article>)}</div>
-   {perspective&&<div className="studio-portfolio-reference"><Photo item={perspective}/><div><small>ARCHIVE VISUELLE / PANAF</small><h3>Étude architecturale</h3><p>Perspective fournie dans le dossier de présentation. Son rattachement à un projet précis reste à confirmer.</p></div></div>}<div className="studio-project-links"><Link className="story-link" href="/projets">Tous nos projets ↗</Link><Link className="story-link" href="/galerie">Voir la galerie ↗</Link></div>
- </section>
- <section className="story-chapter story-land studio-land" data-story-chapter>
-   <Chapter number="04" label="Foncier"/>
-   <div className="studio-section-head"><h2 data-story-title>Les terrains</h2><p>À Nkozoa, Ebang et Ngali II. Les prix et disponibilités doivent être confirmés auprès de PANAF.</p></div>
-   <div className="studio-land-head"><span>Localisation</span><span>Superficie</span><span>Prix indicatif</span></div>
-   <div className="story-land-list">{lands.map((l,i)=><Link key={l.slug} href={'/terrains/'+l.slug}><span>0{i+1}</span><h3>{l.title}<small>{l.usageLabel}</small></h3><div>{l.area.toLocaleString('fr-FR')} m²</div><div>{formatPrice(totalPrice(l.area,l.unitPrice))}</div><span aria-hidden="true">↗</span></Link>)}</div>
-   <Link className="story-link" href="/terrains">Consulter les offres ↗</Link>
- </section>
- <section className="story-chapter story-materials studio-industry" data-story-chapter>
-   <Chapter number="05" label="Industrie"/>
-   <div className="studio-section-head"><h2 data-story-title>Les matériaux</h2><p>Profilage de tôles en aluminium et fabrication industrielle de parpaings simples et vibrés.</p></div>
-   <div className={'studio-industry-layout'+(factory?' has-photo':'')}>{factory&&<Photo item={factory}/>}<MaterialsExperience/></div>
-   <div className="studio-project-links"><Link className="story-link" href="/services/toles">Profilage de tôles ↗</Link><Link className="story-link" href="/services/parpaings">Fabrication de parpaings ↗</Link></div>
- </section>
- <section className="story-chapter story-finale studio-contact" data-story-chapter>
-   <Chapter number="06" label="Contact"/>
-   <div className="studio-contact-grid"><h2 data-story-title>Parlons de<br/>votre projet.</h2><div><p>{company.address}</p><a href={'mailto:'+company.email}>{company.email}</a>{company.phones.map(p=><a key={p} href={'tel:'+p.replace(/ /g,'')}>{p}</a>)}<Link href="/contact" className="story-contact">Contacter PANAF <span aria-hidden="true">↗</span></Link></div></div>
- </section>
- </StoryMotion></>;
-}
+const img='/images/concepts/';
+const video=(name:string,id:string)=>existsSync(join(process.cwd(),'public','videos',name+'.mp4'))?'/videos/'+name+'.mp4':'https://www.pexels.com/download/video/'+id+'/';
+function Credit(){return <span className="cinema-credit">Illustration générée · non contractuelle</span>}
+function Disc({href,children}:{href:string;children:React.ReactNode}){return <Link href={href} className="cinema-disc">{children}</Link>}
+export default function Home(){return <><OrganizationData/><div className="launch-blueprint-sequence"><LaunchIntro/><BlueprintHero/></div><CinematicMotion>
+ <section className="cinema-intro cinema-section story-prologue" data-story-chapter><div className="cinema-intro-title">UNE NOUVELLE<br/>VISION DE<br/>L’IMMOBILIER</div><figure className="cinema-intro-photo"><Image src={img+'tower.webp'} alt="Perspective architecturale illustrative" fill sizes="55vw" data-cinema-parallax/><Credit/></figure><div className="cinema-intro-light"><Image src={img+'ribbon.webp'} alt="" fill sizes="65vw"/></div><div className="cinema-manifesto"><p>LE GROUPE PANAFRICAIN ET LA SCI PANAF RÉUNISSENT IMMOBILIER, ARCHITECTURE, CONSTRUCTION ET INDUSTRIE POUR ACCOMPAGNER VOS PROJETS AU CAMEROUN.</p><Link href="/a-propos" className="cinema-link">Découvrir PANAF ↗</Link></div></section>
+ <section className="cinema-scroll cinema-tower" data-cinema="tower" data-story-chapter><div className="cinema-stage"><h2 className="cinema-tower-heading cinema-display">ARCHITECTURE</h2><p className="cinema-tower-copy">De la conception à la réalisation, le Groupe Panafricain accompagne vos projets de construction. La forme, la lumière et les matériaux donnent une identité à chaque espace.</p><figure className="cinema-tower-image"><Image src={img+'tower.webp'} alt="Immeuble Art déco imaginaire, étude d’architecture" fill sizes="65vw" style={{objectFit:'contain'}}/><Credit/></figure><Disc href="/services/architecture">Notre<br/>architecture</Disc></div></section>
+ <section className="cinema-scroll cinema-arch" data-cinema="arch" data-story-chapter><div className="cinema-stage"><div className="cinema-arch-ring"/><figure className="cinema-arch-image"><Image src={img+'entrance.webp'} alt="Entrée architecturale aux arches de pierre, illustration générée" fill sizes="100vw"/><Credit/></figure></div></section>
+ <section className="cinema-section cinema-ivory story-expertise" data-story-chapter><p className="cinema-center-statement">CONCEVOIR DES ESPACES ADAPTÉS AUX USAGES, DU PREMIER PLAN À LA RÉALISATION.</p><div className="cinema-editorial"><div><h2>Nos métiers</h2><p>Six activités complémentaires pour vous accompagner dans vos projets immobiliers et constructifs.</p><div className="story-service-list">{services.map((s,i)=><Link key={s.slug} href={'/services/'+s.slug}><span>0{i+1}</span><h3>{s.short}</h3><span>↗</span></Link>)}</div><Link href="/services" className="cinema-link" aria-label="Découvrir nos services">Découvrir nos services ↗</Link></div><figure><Image src={img+'entrance.webp'} alt="Détail architectural conceptuel" fill sizes="50vw" data-cinema-parallax/><Credit/></figure></div></section>
+ <section className="cinema-scroll cinema-joy" data-cinema="joy" data-story-chapter><div className="cinema-stage"><div className="cinema-joy-title cinema-display"><span>LE PLAISIR</span><span>DE <i>VIVRE</i></span><span>ENSEMBLE</span></div><div className="cinema-ribbon-image"><Image src={img+'ribbon.webp'} alt="" fill sizes="90vw"/></div></div></section>
+ <section className="cinema-section cinema-life" data-story-chapter><div className="cinema-life-layout"><figure><Image src={img+'lifestyle.webp'} alt="Couple dans un environnement urbain, image générée" fill sizes="50vw" data-cinema-parallax/><Credit/></figure><Film src={video('vie','4503832')} poster={img+'lifestyle.webp'} source="https://www.pexels.com/video/couple-talking-while-walking-4503832/" title="Une promenade au quotidien"/><p>LA SCI PANAF ACCOMPAGNE LA RECHERCHE DE LOGEMENTS ET LA GESTION IMMOBILIÈRE, POUR DES ESPACES ADAPTÉS À LA VIE QUOTIDIENNE.</p></div><Link href="/services/location" className="cinema-link">Nos services de location ↗</Link></section>
+ <section className="cinema-section cinema-land story-land" data-story-chapter><h2 className="cinema-display">LES TERRAINS</h2><div className="cinema-land-plan" aria-hidden="true"><svg viewBox="0 0 1000 430" preserveAspectRatio="xMidYMid slice"><g stroke="#b18b79" fill="none" opacity=".35">{Array.from({length:14},(_,i)=><path key={i} d={'M'+(i*84-110)+' -30 Q'+(i*72+20)+' 160 '+(i*93-55)+' 460'} strokeWidth={i%3===0?3:1}/>) }<path d="M-30 120Q300 200 520 110T1030 200M-30 250Q230 170 500 260T1030 240M50 430L650 0M210 430L810 0" strokeWidth="2"/></g><path d="M500 195l9 22 22 9-22 9-9 22-9-22-22-9 22-9Z" fill="#e8a08c"/></svg><span>Évocation graphique — non cartographique</span><Disc href="/terrains">Explorer<br/>les terrains</Disc></div><div className="story-land-list">{lands.map((l,i)=><Link key={l.slug} href={'/terrains/'+l.slug}><span>0{i+1}</span><h3>{l.title}</h3><div>{l.area.toLocaleString('fr-FR')} m²</div><div>{formatPrice(totalPrice(l.area,l.unitPrice))}<small>Prix indicatif</small></div><span>↗</span></Link>)}</div><p className="cinema-small">Prix, disponibilités et localisation exacte à confirmer.</p></section>
+ <section className="cinema-scroll cinema-sophistication" data-cinema="ribbon" data-story-chapter><div className="cinema-stage"><h2 className="cinema-display">LE SENS<br/>DU DÉTAIL</h2><div className="cinema-ribbon-image"><Image src={img+'ribbon.webp'} alt="" fill sizes="85vw"/></div><p>DES MATÉRIAUX AUX FINITIONS, CHAQUE CHOIX PARTICIPE À LA QUALITÉ D’UN ESPACE.</p><Disc href="/services">Nos<br/>métiers</Disc></div></section>
+ <section className="cinema-section cinema-ivory cinema-interiors" data-story-chapter><h2 className="cinema-display">INTÉRIEURS</h2><div className="cinema-interior-text"><span>LA LUMIÈRE ET LA MATIÈRE</span><p>IMAGINER DES ESPACES DE VIE CONFORTABLES, DES OUVERTURES GÉNÉREUSES ET DES MATÉRIAUX EN HARMONIE.</p></div><InteriorGallery/><Film src={video('interieur','29466047')} poster={img+'interior.webp'} source="https://www.pexels.com/video/luxurious-modern-interior-entrance-hallway-29466047/" title="Parcours dans un intérieur contemporain"/><Link href="/galerie" className="cinema-link">Voir la galerie ↗</Link></section>
+ <section className="cinema-section cinema-projects story-projects" data-story-chapter><h2 className="cinema-display">PROJETS</h2><div className="cinema-project-panel">{projects.map(p=><article key={p.slug} className="story-project"><div><span>{p.category}</span><h3>{p.title}</h3><p>{p.description}</p><p className="cinema-small">{p.features.slice(0,2).map(f=>f.value).join(' · ')} — {p.status}</p><Link className="cinema-link" href={'/projets/'+p.slug}>Découvrir ↗</Link></div><figure><Image src={img+(p.slug==='villa-ekabita'?'entrance.webp':'tower.webp')} alt="" fill sizes="40vw"/><Credit/></figure></article>)}</div><Link href="/projets" className="cinema-link">Tous nos projets ↗</Link><p className="cinema-small">Les visuels d’ambiance ne représentent pas les projets d’Ekabita.</p></section>
+ <section className="cinema-section cinema-industry story-materials" data-story-chapter><h2 className="cinema-display">MATÉRIAUX</h2><p>Profilage de tôles en aluminium et fabrication de parpaings simples et vibrés.</p><MaterialsExperience/><div className="cinema-industry-links"><Link href="/services/toles" className="cinema-link">Profilage de tôles ↗</Link><Link href="/services/parpaings" className="cinema-link">Parpaings ↗</Link></div></section>
+ <section className="cinema-section cinema-finale story-finale" data-story-chapter><p>GROUPE PANAFRICAIN / SCI PANAF</p><h2>UN NOUVEAU CHAPITRE<br/>POUR VOTRE PROJET.</h2><Disc href="/contact">Parlons de<br/>votre projet</Disc><div className="cinema-contact"><span>{company.address}</span><a href={'mailto:'+company.email}>{company.email}</a>{company.phones.map(p=><a key={p} href={'tel:'+p.replace(/ /g,'')}>{p}</a>)}</div></section>
+ </CinematicMotion></>}

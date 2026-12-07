@@ -115,8 +115,16 @@ const media:GalleryItem[]=[
   }
 ];
 function present(src:string){return existsSync(join(process.cwd(),'public',src.slice(1)))}
-export function suppliedGallery(){return media.filter(m=>present(m.src))}
+const concepts:GalleryItem[]=[
+ {src:'/images/concepts/tower.webp',title:'Architecture Art déco — illustration générée',category:'Architecture',illustrative:true,width:1080,height:1350},
+ {src:'/images/concepts/entrance.webp',title:'Entrée architecturale — illustration générée',category:'Architecture',illustrative:true,width:1080,height:1350},
+ {src:'/images/concepts/lifestyle.webp',title:'Scène de vie — illustration générée',category:'Immobilier',illustrative:true,width:1350,height:1013},
+ {src:'/images/concepts/interior.webp',title:'Intérieur — illustration générée',category:'Immobilier',illustrative:true,width:1350,height:1013}
+];
+const originalsEnabled=process.env.PANAF_SHOW_ORIGINALS==='true';
+export function suppliedGallery(){return (originalsEnabled?media:concepts).filter(m=>present(m.src))}
 export function serviceVisual(slug:string,fallback:string):GalleryItem{
+ if(!originalsEnabled){const name=slug==='architecture'?'entrance':slug==='immobilier'||slug==='location'?'interior':null;const match=concepts.find(m=>m.src==='/images/concepts/'+name+'.webp');return match&&present(match.src)?match:{src:fallback,title:'Illustration conceptuelle',category:'',illustrative:true,width:1000,height:900}}
  const lookup:Record<string,string>={foncier:'topographie',architecture:'plan-terrain',immobilier:'interieur',location:'chambre',toles:'bobines'};
  const match=media.find(m=>m.src==='/images/originals/'+lookup[slug]+'.webp');
  return match&&present(match.src)?match:{src:fallback,title:'Illustration conceptuelle',category:'',illustrative:true,width:1000,height:900};
