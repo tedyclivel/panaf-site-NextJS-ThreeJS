@@ -27,6 +27,13 @@ jobs:
         env:
           PREVIEW_URL: ${{ inputs.url }}
         run: node scripts/audit-preview.mjs
+      - name: Lighthouse mobile (preview)
+        env:
+          PREVIEW_URL: ${{ inputs.url }}
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          npx --yes lighthouse@13.5.0 "$PREVIEW_URL" --chrome-flags="--headless --no-sandbox" --output=json --output-path=./audit-report/lighthouse.json --quiet
+          node -e 'const r=require("./audit-report/lighthouse.json"); console.log(JSON.stringify({performance:r.categories.performance.score,lcp:r.audits["largest-contentful-paint"].numericValue,cls:r.audits["cumulative-layout-shift"].numericValue},null,2))'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
