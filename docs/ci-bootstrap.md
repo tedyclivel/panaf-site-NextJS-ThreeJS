@@ -1,8 +1,3 @@
-# CI et verrouillage initial
-Le registre npm n'était pas accessible depuis l'environnement d'initialisation. Les plages de versions déclarées doivent donc être résolues en CI, puis contrôlées et verrouillées.
-1. Le job quality produit un package-lock.json, et l'archive comme artefact.
-2. Télécharger et vérifier cet artefact, le committer sur la branche feature.
-3. Retirer la génération conditionnelle du lockfile ; imposer npm ci exclusivement ; épingler les actions par SHA.
-4. Exiger quality et e2e sur main/develop, et la revue selon le nombre de contributeurs.
-5. Ne pas fusionner ni publier avant ces contrôles.
-Le workflow preview-audit, les tests d'accessibilité et les mesures GPU seront complétés avec la preview et les pages finales. Le workflow security vérifie les dépendances mais ne remplace pas la détection de secrets ou une analyse complète du code.
+# CI reproductible
+Le lockfile issu de la CI verte 47849545375 a été téléchargé et vérifié par SHA256, puis committé automatiquement sur la branche feature. La procédure temporaire a été supprimée. npm ci est désormais obligatoire. Les actions checkout, setup-node et upload-artifact sont épinglées par SHA observés dans les logs de CI.
+La CI comporte quality (lint, typage, couverture, build) et e2e (Chromium desktop/mobile), plus audit des dépendances. Le workflow preview-audit est manuel, attend une URL Vercel publique et produit des captures, un audit axe/SEO et des timings de navigation (ce n'est pas un rapport Lighthouse). Lighthouse et les mesures GPU sur appareils physiques sont encore nécessaires avant production.

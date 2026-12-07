@@ -1,7 +1,7 @@
 # PANAF — Site vitrine
 Site multipage francophone, Next.js App Router, TypeScript et Three.js. Cette branche constitue le socle expérimental, pas la version de livraison.
 ## Démarrage
-Node 22. Tant que package-lock.json n'est pas généré et validé, exécuter npm install. Ensuite npm ci.
+Node 22 et npm 11.6.2 : exécuter npm ci. Le lockfile est versionné.
 - npm run dev
 - npm run lint
 - npm run typecheck
