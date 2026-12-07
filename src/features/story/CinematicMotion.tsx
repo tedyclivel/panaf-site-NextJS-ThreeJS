@@ -16,15 +16,16 @@ export default function CinematicMotion({children}:{children:ReactNode}){
    const tl=gsap.timeline({scrollTrigger:{trigger:section,start:()=> 'top top+='+header(),end:'bottom bottom',scrub:1.2,invalidateOnRefresh:true,onUpdate:s=>{section.dataset.cinemaProgress=s.progress.toFixed(3)}}});
    switch(section.dataset.cinema){
     case 'architecture':{
+     const backdrop=pin.querySelector('.cinema-architecture-backdrop');
      const tower=pin.querySelector('.cinema-tower-image'),title=pin.querySelector('.cinema-tower-heading'),copy=pin.querySelector('.cinema-tower-copy'),ring=pin.querySelector('.cinema-arch-ring'),facade=pin.querySelector('.cinema-arch-image'),disc=pin.querySelector('.cinema-tower .cinema-disc')||pin.querySelector('.cinema-disc');
-     tl.fromTo(tower,{yPercent:45,scale:.66},{yPercent:-6,scale:1.18,duration:.46,ease:'none'},0)
+     tl.fromTo(backdrop,{scale:1.12,opacity:.4},{scale:1,opacity:1,duration:.5,ease:'none'},0).fromTo(tower,{yPercent:45,scale:.66},{yPercent:-6,scale:1.18,duration:.46,ease:'none'},0)
        .fromTo(title,{yPercent:0},{yPercent:-115,opacity:0,duration:.38,ease:'power1.inOut'},.10)
        .to([copy,disc],{autoAlpha:0,duration:.18},.35)
        .fromTo(ring,{clipPath:'circle(0% at 50% 100%)'},{clipPath:'circle(150% at 50% 100%)',duration:.40,ease:'power1.inOut'},.46)
        .fromTo(facade,{clipPath:'circle(0% at 50% 100%)',scale:1.14},{clipPath:'circle(150% at 50% 100%)',scale:1,duration:.40,ease:'power1.inOut'},.56)
        .to(facade,{scale:1.02,duration:.14,ease:'none'},.96);
      break;}
-    case 'joy':tl.fromTo(pin.querySelector('.cinema-joy-title'),{yPercent:18},{yPercent:-20,duration:1,ease:'none'},0);break;
+    case 'joy':tl.fromTo(pin.querySelector('.cinema-joy-title'),{yPercent:18},{yPercent:-20,duration:1,ease:'none'},0).fromTo(pin.querySelector('.cinema-joy-ornament'),{yPercent:15,rotation:-16,scale:.82},{yPercent:-18,rotation:12,scale:1.1,duration:1,ease:'none'},0);break;
     case 'ribbon':tl.fromTo(pin.querySelector('.cinema-ribbon-image'),{xPercent:-8,scale:.87},{xPercent:5,scale:1.10,duration:1,ease:'none'},0);break;
    }
    const strokes=pin.querySelectorAll('.ribbon-draw'),pulses=pin.querySelectorAll('.ribbon-pulse');
@@ -37,6 +38,10 @@ export default function CinematicMotion({children}:{children:ReactNode}){
    gsap.fromTo(pulses,{strokeDashoffset:.22},{strokeDashoffset:-.95,ease:'none',scrollTrigger:{trigger:ribbon.closest('.cinema-intro'),start:'top bottom',end:'bottom top',scrub:1.1}});
   }
   for(const media of el.querySelectorAll<HTMLElement>('[data-cinema-parallax]'))gsap.fromTo(media,{yPercent:-4,scale:1.07},{yPercent:4,scale:1.15,ease:'none',scrollTrigger:{trigger:media.parentElement,start:'top bottom',end:'bottom top',scrub:1}});
+  for(const title of el.querySelectorAll<HTMLElement>('[data-lines]')){
+   const lines=title.querySelectorAll(':scope > span');if(!lines.length)continue;
+   gsap.fromTo(lines,{clipPath:'inset(0 0 100% 0)',y:30},{clipPath:'inset(0 0 0% 0)',y:0,stagger:.12,ease:'power2.out',scrollTrigger:{trigger:title,start:'top 95%',end:'top 35%',scrub:1.1}});
+  }
   for(const title of el.querySelectorAll<HTMLElement>('[data-cinema-reveal]'))gsap.fromTo(title,{y:40,opacity:.35},{y:0,opacity:1,ease:'none',scrollTrigger:{trigger:title,start:'top 95%',end:'top 50%',scrub:1}});
  },el);
  const frame=requestAnimationFrame(()=>ScrollTrigger.refresh());return()=>{cancelAnimationFrame(frame);ctx.revert();el.classList.remove('cinema-motion-ready')};
