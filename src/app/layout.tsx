@@ -1,6 +1,1 @@
-import type {Metadata} from 'next';
-import {Header} from '@/components/layout/Header';
-import {Footer} from '@/components/layout/Footer';
-import './globals.css';
-export const metadata:Metadata={title:{default:'PANAF — Immobilier et construction',template:'%s | PANAF'},description:'Découvrez les activités du Groupe Panafricain et de la SCI PANAF.',robots:{index:false,follow:false}};
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="fr"><body><a className="skip" href="#contenu">Aller au contenu</a><Header/><main id="contenu">{children}</main><Footer/></body></html>}
+import type {Metadata} from 'next';import {Header} from '@/components/layout/Header';import {Footer} from '@/components/layout/Footer';import {siteUrl,indexable} from '@/lib/site';import './globals.css';export const metadata:Metadata={metadataBase:siteUrl?new URL(siteUrl):undefined,title:{default:'PANAF — Immobilier et construction',template:'%s | PANAF'},description:'Découvrez les activités du Groupe Panafricain et de la SCI PANAF.',robots:{index:indexable,follow:indexable},openGraph:{type:'website',locale:'fr_CM',siteName:'PANAF',title:'PANAF — Immobilier et construction',description:'Découvrez nos activités immobilières, constructives et industrielles.'}};export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="fr"><body><a className="skip" href="#contenu">Aller au contenu</a><Header/><main id="contenu">{children}</main><Footer/></body></html>}
