@@ -26,3 +26,6 @@ Les captures PANAF montrent un bleu dominant RGB 20/36/59 contre RGB 13/31/57 po
 
 ## Rythme ralenti à la demande du client
 Ouverture : course de 0,65 à 1,30 hauteur d’écran sur ordinateur, de 0,55 à 1,10 sur mobile ; maintien du titre pendant les premiers 15 %. Construction Blueprint : course portée de cinq à sept hauteurs d’écran, étapes et cadrage inchangés. Pas d’interception de la molette ni d’inertie artificielle ; progression réversible, mode mouvement réduit conservé. Tests adaptés aux nouvelles distances.
+
+## Rythme cinématographique — deuxième révision
+Course d’ouverture 2,4 hauteurs d’écran sur ordinateur et 2,1 sur mobile. Construction 10 hauteurs d’écran. Les deux progressions visuelles utilisent maintenant GSAP ScrollTrigger avec animation numérique et scrub respectivement 1,35 s et 1,2 s, au lieu d’une copie immédiate de la position de défilement. Fondu d’ouverture quintique (dérivée nulle aux extrémités), titre immobile au départ, couleur du header transition 1 s. Le défilement natif et les ancres restent disponibles ; la réduction de mouvement reste prioritaire. Les tests contrôlent la progression visuelle après convergence, sans changer les phases ni le cadrage final.
