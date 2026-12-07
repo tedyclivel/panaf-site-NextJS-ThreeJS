@@ -14,8 +14,8 @@ import {suppliedGallery,type GalleryItem} from '@/lib/media';
 export const metadata=pageMetadata('Immobilier et construction','Le Groupe Panafricain et la SCI PANAF vous accompagnent dans vos projets immobiliers et constructifs.','/');
 
 function Photo({item}:{item:GalleryItem}){
- return <figure className="story-visual-frame documentary-photo">
-   <Image src={item.src} alt={item.title} width={1020} height={765} sizes="(max-width: 767px) 88vw, 50vw"/>
+ return <figure className={"story-visual-frame documentary-photo"+(item.width<=200?" documentary-small":"")}>
+   <Image src={item.src} alt={item.title} width={item.width} height={item.height} sizes="(max-width: 767px) 88vw, 50vw"/>
    <figcaption>{item.title}</figcaption>
  </figure>;
 }
@@ -28,6 +28,8 @@ export default function Home(){
  const team=media.find(m=>m.category==='Équipes'&&!m.illustrative);
  const field=media.find(m=>m.category==='Chantiers'&&!m.illustrative);
  const factory=media.find(m=>m.category==='Industrie'&&!m.illustrative);
+ const perspective=media.find(m=>m.src.endsWith('/perspective-batiment.webp'));
+ const fieldSeries=media.filter(m=>m.category==='Chantiers').slice(0,4);
  return <><OrganizationData/><BlueprintHero/><StoryMotion>
  <section className="story-chapter story-prologue studio-intro" data-story-chapter>
    <StoryLine variant="angle"/>
@@ -45,7 +47,7 @@ export default function Home(){
  <section className="story-chapter story-expertise studio-services" data-story-chapter>
    <Chapter number="02" label="Expertise"/>
    <div className="studio-services-grid">
-     <div className="studio-services-intro"><h2 data-story-title>Nos métiers</h2><p>Six activités, de l’acquisition d’un terrain à la fourniture des matériaux de construction.</p>{field&&<Photo item={field}/>}<Link href="/services" className="story-link" aria-label="Découvrir nos services">Découvrir nos services ↗</Link></div>
+     <div className="studio-services-intro"><h2 data-story-title>Nos métiers</h2><p>Six activités, de l’acquisition d’un terrain à la fourniture des matériaux de construction.</p>{field&&<div className="documentary-strip">{fieldSeries.map(m=><Photo key={m.src} item={m}/>)}</div>}<Link href="/services" className="story-link" aria-label="Découvrir nos services">Découvrir nos services ↗</Link></div>
      <div className="story-service-list">{services.map((s,i)=><Link key={s.slug} href={'/services/'+s.slug}><span>0{i+1}</span><div><h3>{s.title}</h3><p>{s.category}</p></div><span aria-hidden="true">↗</span></Link>)}</div>
    </div>
  </section>
@@ -56,7 +58,7 @@ export default function Home(){
      <div className="studio-project-heading"><span>0{i+1} / {p.category}</span><h3>{p.title}</h3><p>{p.location}</p><Link className="story-link" href={'/projets/'+p.slug}>Découvrir le projet ↗</Link></div>
      <div className="studio-project-data"><p>{p.description}</p><dl>{p.features.slice(0,4).map(f=><div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl><small>{p.status}</small></div>
    </article>)}</div>
-   <div className="studio-project-links"><Link className="story-link" href="/projets">Tous nos projets ↗</Link><Link className="story-link" href="/galerie">Voir la galerie ↗</Link></div>
+   {perspective&&<div className="studio-portfolio-reference"><Photo item={perspective}/><div><small>ARCHIVE VISUELLE / PANAF</small><h3>Étude architecturale</h3><p>Perspective fournie dans le dossier de présentation. Son rattachement à un projet précis reste à confirmer.</p></div></div>}<div className="studio-project-links"><Link className="story-link" href="/projets">Tous nos projets ↗</Link><Link className="story-link" href="/galerie">Voir la galerie ↗</Link></div>
  </section>
  <section className="story-chapter story-land studio-land" data-story-chapter>
    <Chapter number="04" label="Foncier"/>
