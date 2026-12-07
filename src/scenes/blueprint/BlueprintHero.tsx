@@ -18,7 +18,7 @@ export default function BlueprintHero(){
  const update=(p:number)=>{progress.current=p;node.style.setProperty('--hero-progress',String(p));node.dataset.progress=p.toFixed(4);setStage(phaseAt(p))};
  const state={p:0};
  const animation=gsap.to(state,{p:1,duration:1,ease:'none',paused:true,onUpdate:()=>update(state.p)});
- const st=ScrollTrigger.create({trigger:section,start:()=>{const intro=section.parentElement?.querySelector<HTMLElement>('.launch-intro.is-launch-story');const opening=intro?intro.offsetHeight-(intro.querySelector<HTMLElement>('.launch-sticky')?.offsetHeight||0):0;return section.getBoundingClientRect().top+window.scrollY-(document.querySelector('.site-header')?.getBoundingClientRect().height||0)+opening},end:'bottom bottom',animation,scrub:1.2,invalidateOnRefresh:true,onUpdate:self=>{node.dataset.targetProgress=self.progress.toFixed(4)}});
+ const st=ScrollTrigger.create({trigger:section,start:()=>{const intro=section.parentElement?.querySelector<HTMLElement>('.launch-intro.is-launch-story');const opening=intro?intro.offsetHeight-(intro.querySelector<HTMLElement>('.launch-sticky')?.offsetHeight||0):0;return section.getBoundingClientRect().top+window.scrollY-(document.querySelector('.site-header')?.getBoundingClientRect().height||0)+opening},end:'bottom bottom',animation,scrub:1.7,invalidateOnRefresh:true,onUpdate:self=>{node.dataset.targetProgress=self.progress.toFixed(4)}});
  st.refresh();update(state.p);
  const stop=()=>{st.kill();animation.kill();section.classList.remove('is-scroll-story');setActive(false);update(0)};
  section.addEventListener('webglcontextlost',stop,true);return()=>{section.removeEventListener('webglcontextlost',stop,true);stop()}});
