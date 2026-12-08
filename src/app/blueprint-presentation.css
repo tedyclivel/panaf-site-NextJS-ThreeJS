@@ -1,0 +1,75 @@
+/* Post-opening technical sheet. All selectors are scoped to Blueprint. */
+.blueprint-hero .blueprint-sticky{
+ --sheet-gutter:clamp(24px,5.2vw,108px);
+ --sheet-ink:#f8f0e8;--sheet-muted:#d2c5b8;--sheet-bronze:#cf8f7d;
+ --sheet-intro:1;--sheet-plan:0;--sheet-structure:0;--sheet-material:0;--sheet-final:0;--sheet-marks:1;
+}
+.blueprint-hero .blueprint-sticky::after{inset:16px;border-color:#d6c5b32b}
+.blueprint-hero .blueprint-visual{inset:0}
+.blueprint-hero .blueprint-visual .scene-shell{height:100%;min-height:0}
+.blueprint-hero .blueprint-visual .scene-canvas{position:absolute;inset:0;width:100%;height:100%}
+.blueprint-hero .blueprint-visual .scene-shell::after{background:linear-gradient(90deg,#1b1b1d8c,transparent 51%),linear-gradient(0deg,#1b1b1d99,transparent 33%);z-index:3}
+.blueprint-hero .blueprint-top{inset:clamp(22px,3vw,48px) var(--sheet-gutter) auto;align-items:flex-start;z-index:4;color:var(--sheet-muted);font-size:clamp(.57rem,.72vw,.76rem);line-height:1.7}
+.blueprint-hero .sheet-stage{display:flex;flex-direction:column;gap:10px;min-width:clamp(142px,15vw,220px)}
+.blueprint-hero .sheet-index{display:block;color:var(--sheet-ink)}
+.blueprint-hero .sheet-index::after{display:none}
+.blueprint-hero .sheet-track{height:1px;width:100%;background:#cfc0b348;display:block}
+.blueprint-hero .sheet-track>span{display:block;height:100%;background:var(--sheet-bronze);transform-origin:left;transform:scaleX(var(--hero-progress,0))}
+.blueprint-hero .sheet-meta{display:grid;gap:4px;text-align:right}
+.blueprint-hero .sheet-meta strong{font-weight:500;color:var(--sheet-ink)}
+.blueprint-hero .sheet-intro-copy{position:absolute;left:var(--sheet-gutter);right:auto;top:auto;bottom:13%;width:min(52vw,740px);max-width:52vw;opacity:var(--sheet-intro);transform:translateY(calc((1 - var(--sheet-intro))*-18px));z-index:4;pointer-events:none}
+.blueprint-hero .sheet-intro-copy h1{font-size:clamp(3rem,7.2vw,9rem);letter-spacing:-.045em;line-height:.94;white-space:normal}
+.blueprint-hero .sheet-intro-copy p{color:var(--sheet-muted);max-width:43ch;font-size:clamp(.88rem,1.04vw,1.13rem);line-height:1.6;margin:1.3rem 0 0;text-shadow:0 1px 12px #1b1b1d}
+.blueprint-hero .sheet-caption{--sheet-opacity:0;position:absolute;z-index:4;left:var(--sheet-gutter);top:50%;width:min(30vw,460px);opacity:var(--sheet-opacity);transform:translateY(calc(-50% + (1 - var(--sheet-opacity))*24px));pointer-events:none}
+.blueprint-hero .sheet-caption-1{--sheet-opacity:var(--sheet-plan)}
+.blueprint-hero .sheet-caption-2{--sheet-opacity:var(--sheet-structure)}
+.blueprint-hero .sheet-caption-3{--sheet-opacity:var(--sheet-material)}
+.blueprint-hero .sheet-kicker{display:block;color:var(--sheet-bronze);font:500 .72rem/1.6 ui-monospace,monospace;letter-spacing:.12em;margin-bottom:1rem}
+.blueprint-hero .sheet-caption-title,.blueprint-hero .sheet-final-title{color:var(--sheet-ink);font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.045em;text-shadow:0 2px 16px #1b1b1d}
+.blueprint-hero .sheet-caption-title{font-size:clamp(2rem,3.8vw,4.6rem);line-height:1.05;margin:0}
+.blueprint-hero .sheet-caption-body{color:var(--sheet-muted);font-size:clamp(.86rem,1vw,1.08rem);line-height:1.6;max-width:38ch;margin:1.15rem 0 0;text-shadow:0 1px 10px #1b1b1d}
+.blueprint-hero .sheet-final{position:absolute;left:var(--sheet-gutter);bottom:13%;z-index:5;width:min(52vw,760px);opacity:var(--sheet-final);transform:translateY(calc((1 - var(--sheet-final))*24px))}
+.blueprint-hero .sheet-final[inert]{pointer-events:none}
+.blueprint-hero .sheet-final-title{font-size:clamp(3.4rem,6.7vw,8rem);line-height:.92;margin:0}
+.blueprint-hero .sheet-final-actions{display:flex;align-items:center;flex-wrap:wrap;gap:1.2rem;margin-top:1.5rem}
+.blueprint-hero .sheet-final-link{min-height:44px;display:inline-flex;align-items:center;gap:1.5rem;padding:.7rem 1.1rem;border:1px solid var(--sheet-bronze);color:var(--sheet-ink);font-size:.77rem;letter-spacing:.03em;transition:background .2s}
+.blueprint-hero .sheet-final-link:hover{background:#cf8f7d26}
+.blueprint-hero .sheet-final-actions>span{font:500 .59rem/1.6 ui-monospace,monospace;color:var(--sheet-muted);letter-spacing:.06em}
+.blueprint-hero .sheet-bottom{right:var(--sheet-gutter);bottom:7%;z-index:4;font-size:.65rem;gap:8px}
+.blueprint-hero .sheet-orientation{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.blueprint-hero .blueprint-visual .scene-caption{right:var(--sheet-gutter);bottom:3%;z-index:4}
+.blueprint-hero .blueprint-footer{z-index:4}
+.blueprint-hero .sheet-bubble,.blueprint-hero .sheet-dim{display:grid;place-content:center;white-space:nowrap;color:var(--sheet-muted);font:500 10px/1 ui-monospace,monospace;opacity:var(--sheet-marks);pointer-events:none}
+.blueprint-hero .sheet-bubble{width:23px;height:23px;border-radius:50%;border:1px solid #b4a79a;background:#1b1b1d}
+.blueprint-hero .sheet-dim{padding:3px 5px;background:#1b1b1d}
+@media(max-width:767px){
+ .blueprint-hero .blueprint-sticky{--sheet-gutter:5vw}
+ .blueprint-hero .blueprint-sticky::after{inset:9px}
+ .blueprint-hero .blueprint-top{top:17px;font-size:.52rem;gap:.6rem}
+ .blueprint-hero .sheet-stage{min-width:0;width:44%}
+ .blueprint-hero .sheet-intro-copy{top:auto;bottom:17%;width:90vw;max-width:90vw}
+ .blueprint-hero .sheet-intro-copy h1{font-size:clamp(2.9rem,11.5vw,5rem)}
+ .blueprint-hero .sheet-intro-copy p{font-size:.8rem;line-height:1.5;display:block;max-width:37ch;margin-top:.75rem}
+ .blueprint-hero .sheet-caption{top:auto;bottom:17%;width:86vw;transform:translateY(calc((1 - var(--sheet-opacity))*18px))}
+ .blueprint-hero .sheet-caption-title{font-size:clamp(2rem,8.3vw,3.4rem)}
+ .blueprint-hero .sheet-caption-body{font-size:.8rem;line-height:1.5;margin-top:.7rem}
+ .blueprint-hero .sheet-kicker{font-size:.59rem;margin-bottom:.7rem}
+ .blueprint-hero .sheet-final{bottom:17%;width:90vw}
+ .blueprint-hero .sheet-final-title{font-size:clamp(2.9rem,11vw,4.5rem)}
+ .blueprint-hero .sheet-final-actions{gap:.6rem;margin-top:.8rem}
+ .blueprint-hero .sheet-final-actions>span{font-size:.49rem}
+ .blueprint-hero .sheet-final-link{font-size:.68rem;gap:.7rem}
+ .blueprint-hero .sheet-bottom{display:none}
+ .blueprint-hero .blueprint-visual .scene-caption{max-width:49%;font-size:.43rem}
+ .blueprint-hero .blueprint-visual .scene-shell::after{background:linear-gradient(0deg,#1b1b1de0,transparent 50%);z-index:3}
+ .blueprint-hero .sheet-bubble,.blueprint-hero .sheet-dim{font-size:8px}
+ .blueprint-hero .sheet-bubble{width:18px;height:18px}
+}
+@media(max-height:520px) and (max-width:767px){
+ .blueprint-hero .sheet-intro-copy,.blueprint-hero .sheet-caption,.blueprint-hero .sheet-final{bottom:15%}
+ .blueprint-hero .sheet-intro-copy h1,.blueprint-hero .sheet-final-title{font-size:clamp(2rem,8vw,3rem)}
+ .blueprint-hero .sheet-caption-title{font-size:1.65rem}
+ .blueprint-hero .sheet-intro-copy p,.blueprint-hero .sheet-caption-body{font-size:.72rem;line-height:1.3}
+ .blueprint-hero .sheet-kicker{margin-bottom:.4rem}
+}
+@media(prefers-reduced-motion:reduce){.blueprint-hero .sheet-caption,.blueprint-hero .sheet-final{display:none}}
