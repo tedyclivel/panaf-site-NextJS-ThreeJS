@@ -35,7 +35,7 @@ export default function BlueprintHero(){
  <div className="blueprint-finale" inert={!finalVisible} aria-hidden={!finalVisible}>
  <span className="blueprint-chapter-index">04 — RÉALISATION</span>
  <p className="blueprint-finale-title">Du plan<br/>à la<br/>réalité.</p>
- <div className="blueprint-finale-bottom"><a href="#construction-start" className="blueprint-replay">Revoir l’animation <span aria-hidden="true">↗</span></a><span className="blueprint-finale-label">RÉSIDENCE CONTEMPORAINE — ÉTUDE PANAF</span></div>
+ <div className="blueprint-finale-bottom"><a href="#construction-start" className="blueprint-replay"><span className="replay-fill" aria-hidden="true"/><svg className="replay-border" aria-hidden="true" focusable="false"><rect x="0" y="0" width="100%" height="100%" pathLength="100" fill="none"/></svg><span className="replay-marker replay-marker-top" aria-hidden="true"/><span className="replay-marker replay-marker-right" aria-hidden="true"/><span className="replay-marker replay-marker-bottom" aria-hidden="true"/><span className="replay-marker replay-marker-left" aria-hidden="true"/><span className="replay-text">Revoir l’animation</span><span className="replay-arrow" aria-hidden="true">↗</span></a><span className="blueprint-finale-label">RÉSIDENCE CONTEMPORAINE — ÉTUDE PANAF</span></div>
  </div>
  <div className="blueprint-footer" inert={finalVisible}><a className="blueprint-scroll" href={active?'#decouvrir':'#contenu'} aria-label={active?'Passer à la fin de l’animation':'Retour au début de l’accueil'}>{active?'DÉFILER':'RETOUR'}<span aria-hidden="true"/></a></div>
  <div className="sheet-bottom"><span>CONCEPT / A–01</span><span>REV. 2026.12</span></div>
