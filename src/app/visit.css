@@ -6,7 +6,7 @@
 .visit-world,.visit-photo,.visit-shade,.visit-frame{position:absolute;inset:0;pointer-events:none}
 .visit-world .scene-shell,.visit-world .scene-canvas{height:100%;width:100%;min-height:0}
 .visit-world .scene-caption{display:none}
-.visit-world .scene-shell:has(canvas) .scene-poster{opacity:0}
+.visit-sticky[data-visit-ready=true] .visit-world .scene-poster{opacity:0}
 .visit-photo{background-size:cover;background-position:center;z-index:1}
 .visit-photo-interior{opacity:var(--visit-interior);transform:scale(calc(1 + var(--visit-progress)*.6));transform-origin:72% 50%}
 .visit-photo-kitchen{opacity:var(--visit-kitchen)}
