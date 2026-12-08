@@ -23,7 +23,18 @@ const secondaryLinks:MenuItem[]=[
  {panel:'legal',label:'Mentions légales'},
 ];
 const panelTitles:Record<MenuPanel,string>={services:'Services',architecture:'Architecture',toles:'Profilage de tôles',parpaings:'Fabrication de parpaings',legal:'Mentions légales'};
-function Logo({onClick}:{onClick?:()=>void}){return <Link className="brand era-brand" href="/" onClick={onClick} aria-label="Groupe Panafricain — Accueil"><Image src="/images/panaf-logo-white.svg" alt="Groupe Panafricain" width={200} height={54} unoptimized priority/></Link>}
+function Logo({onClick}:{onClick?:()=>void}){
+ return <a className="brand era-brand" href="/" onClick={event=>{
+  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  onClick?.();
+  if(window.location.pathname==='/'&&!window.location.search){
+   if(window.location.hash)window.history.replaceState(window.history.state,'','/');
+   window.scrollTo({top:0,left:0,behavior:'instant'});
+   window.location.reload();
+  }else window.location.assign('/');
+ }} aria-label="Groupe Panafricain — Accueil"><Image src="/images/panaf-logo-white.svg" alt="Groupe Panafricain" width={200} height={54} unoptimized priority/></a>
+}
 export function Header(){
  const path=usePathname(),dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),[open,setOpen]=useState(false);
  const [hidden,setHidden]=useState(false),[hash,setHash]=useState(''),[panel,setPanel]=useState<MenuPanel|null>(null);
