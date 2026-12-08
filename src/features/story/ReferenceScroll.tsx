@@ -186,7 +186,7 @@ export default function ReferenceScroll({marbleSrc=base+'marble-hd.svg'}:{marble
    </button>
   </section>
   <section className="sr-soph-track" data-sr-scroll><div className="sr-stage sr-soph-stage"><h2>UNE TOUCHE<br/>DE RAFFINEMENT</h2><p>La rencontre de la matière, du geste et de la lumière, pour une architecture à l’élégance durable.</p><Ribbon name="panaf-soph"/><p className="sr-soph-after">La lumière et les matières dessinent des espaces à découvrir, du premier regard jusqu’aux détails les plus discrets.</p></div></section>
-  <section id="sr-interieurs" className="sr-ivory sr-interiors"><div className="sr-material-track" data-sr-scroll><div className="sr-stage sr-material-stage"><h2>INTÉRIEURS</h2><Marble src={marbleSrc}/></div></div><div className="sr-interior-editorial sr-pad"><span className="sr-kicker">03 / AU CŒUR DE LA MATIÈRE</span><p>Les volumes, les ouvertures, la pierre et les finitions métalliques composent des atmosphères singulières. Chaque espace est une invitation à découvrir une autre façon d’habiter.</p><small>Les images d’intérieur sont des références fournies et des illustrations d’ambiance ; elles ne constituent pas des preuves de réalisations PANAF.</small></div><Carousel kind="interior"/></section><section className="sr-outro-track" data-sr-scroll><div className="sr-stage sr-outro-stage"><div className="sr-outro-content"><span>04 / DÉCOUVRIR LES ESPACES</span><h2>VISITE<br/>VIRTUELLE</h2><a href="#visite" className="sr-button">Entrer dans la résidence <span aria-hidden="true">↘</span></a></div></div></section>
+  <section id="sr-interieurs" className="sr-ivory sr-interiors"><div className="sr-material-track" data-sr-scroll><div className="sr-stage sr-material-stage"><h2>INTÉRIEURS</h2><Marble src={marbleSrc}/></div></div><div className="sr-interior-editorial sr-pad"><span className="sr-kicker">03 / AU CŒUR DE LA MATIÈRE</span><p>Les volumes, les ouvertures, la pierre et les finitions métalliques composent des atmosphères singulières. Chaque espace est une invitation à découvrir une autre façon d’habiter.</p><small>Les images d’intérieur sont des références fournies et des illustrations d’ambiance ; elles ne constituent pas des preuves de réalisations PANAF.</small></div><Carousel kind="interior"/></section><section className="sr-outro-track" data-sr-scroll><div className="sr-stage sr-outro-stage"><div className="sr-outro-blueprint" aria-hidden="true"/><div className="sr-outro-content"><span>04 / DÉCOUVRIR LES ESPACES</span><h2>VISITE<br/>VIRTUELLE</h2><a href="#visite" className="sr-button">Entrer dans la résidence <span aria-hidden="true">↘</span></a></div></div></section>
  </section>
 }
 
@@ -577,6 +577,21 @@ const styles=`
  .panaf-scroll .sr-life-mosaic .sr-life-small{width:72%;height:65vw}
  .panaf-scroll .sr-life-mosaic>p{max-width:100%}
  .panaf-scroll .sr-arch-reveal .sr-photo img{object-position:50% 50%}
+}
+
+/* Repeat the second hero's architectural drawing as a lightweight backdrop.
+   The reveal and the virtual visit CTA keep their existing scroll timing. */
+.panaf-scroll .sr-outro-stage{background:#1b1b1d}
+.sr-outro-blueprint{position:absolute;inset:0;z-index:0;pointer-events:none;background:#1b1b1d url('/images/blueprint-night.svg') center/cover no-repeat}
+.sr-outro-blueprint::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,#1b1b1d85 0%,#1b1b1d40 55%,#1b1b1d12 100%)}
+.panaf-scroll.sr-motion .sr-outro-stage::after{z-index:2}
+.panaf-scroll .sr-outro-content{z-index:3}
+@media(prefers-reduced-motion:no-preference){
+ .panaf-scroll.sr-motion .sr-outro-blueprint{transform:scale(calc(1.04 + var(--sr-p)*.04));translate:0 calc((var(--sr-p) - .5)*3svh)}
+}
+@media(max-width:767px){
+ .sr-outro-blueprint{background-size:auto 100%;background-position:50% center}
+ .sr-outro-blueprint::after{background:#1b1b1d66}
 }
 
 `;
