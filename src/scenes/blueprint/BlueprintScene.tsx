@@ -59,19 +59,25 @@ function Rig({progress}:{progress:RefObject<number>}){
  useFrame(({camera,size,gl})=>{
  if(!(camera instanceof THREE.PerspectiveCamera))return;
  const p=progress.current;if(last.current.p===p&&last.current.width===size.width&&last.current.height===size.height)return;last.current={p,width:size.width,height:size.height};const turn=smooth(p,.12,.72),reveal=smooth(p,.18,.68),aspect=size.width/Math.max(1,size.height),mobile=aspect<1;
- const angle=THREE.MathUtils.lerp(-.62,.58,turn),elevation=THREE.MathUtils.lerp(.60,.34,turn);
+ // Start with an oversize oblique drafting sheet, then return to the existing residence camera.
+ const sheetBlend=smooth(p,.08,.46);
+ const angle=THREE.MathUtils.lerp(.46,THREE.MathUtils.lerp(-.62,.58,turn),sheetBlend);
+ const elevation=THREE.MathUtils.lerp(1.43,THREE.MathUtils.lerp(.60,.34,turn),sheetBlend);
  direction.set(Math.sin(angle)*Math.cos(elevation),Math.sin(elevation),Math.cos(angle)*Math.cos(elevation));
- target.set(0,THREE.MathUtils.lerp(mobile?1.0:2.65,2.35,reveal),0);
+ target.set(0,THREE.MathUtils.lerp(.06,THREE.MathUtils.lerp(mobile?1.0:2.65,2.35,reveal),sheetBlend),0);
  const place=(radius:number)=>{camera.position.copy(direction).multiplyScalar(radius).add(target);camera.lookAt(target);camera.updateMatrixWorld()};
  const extent=(onlyGround:boolean)=>{let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const v of (onlyGround?groundBounds:bounds)){projected.copy(v).project(camera);minX=Math.min(minX,projected.x);maxX=Math.max(maxX,projected.x);minY=Math.min(minY,projected.y);maxY=Math.max(maxY,projected.y)}return {width:(maxX-minX)/2,height:(maxY-minY)/2,minY,maxY}};
  // Fit to the projected geometry, never shrink to a miniature at the final keyframe.
  // The final shot occupies as much of the viewport as its aspect ratio permits.
  camera.fov=mobile?43:39;camera.updateProjectionMatrix();
  const wantedWidth=mobile?.99:.98,wantedHeight=mobile?.79:.97;
- let lo=7,hi=40;for(let i=0;i<14;i++){const mid=(lo+hi)/2;place(mid);const e=extent(false);if(e.width>wantedWidth||e.height>wantedHeight)lo=mid;else hi=mid}
- const initial=mobile?Math.max(hi*.87,9):9.8;
- // No extra pull-back after materialisation; final pose holds over the last 12%.
- place(THREE.MathUtils.lerp(initial,hi,reveal));
+ const fit=(ground:boolean,width:number,height:number)=>{let lo=7,hi=60;for(let i=0;i<16;i++){const mid=(lo+hi)/2;place(mid);const e=extent(ground);if(e.width>width||e.height>height)lo=mid;else hi=mid}return hi};
+ const residenceRadius=fit(false,wantedWidth,wantedHeight);
+ // The plan intentionally extends beyond the top/bottom on wide displays.
+ const sheetRadius=fit(true,mobile?1.22:1.06,mobile?1.12:1.33);
+ const initial=mobile?Math.max(residenceRadius*.87,9):9.8;
+ const residenceView=THREE.MathUtils.lerp(initial,residenceRadius,reveal);
+ place(THREE.MathUtils.lerp(sheetRadius,residenceView,sheetBlend));
  const e=extent(p<.12);gl.domElement.dataset.modelWidth=e.width.toFixed(3);gl.domElement.dataset.modelHeight=e.height.toFixed(3);gl.domElement.dataset.cameraDistance=camera.position.distanceTo(target).toFixed(3);
  });return null}
 function TraceLight({progress}:{progress:RefObject<number>}){const light=useRef<THREE.Group>(null);const material=useRef<THREE.MeshBasicMaterial>(null);const path=useMemo(()=>{const curve=new THREE.CurvePath<THREE.Vector3>();const corners:Vec[]=[[-5.4,0,-3.7],[5.4,0,-3.7],[5.4,0,3.7],[-5.4,0,3.7],[-5.4,0,-3.7]];for(let i=0;i<4;i++)curve.add(new THREE.LineCurve3(new THREE.Vector3(...corners[i]),new THREE.Vector3(...corners[i+1])));return curve},[]);useFrame(()=>{if(!light.current||!material.current||!path.curves.length)return;const p=progress.current,t=Math.min(1,p/.62),v=path.getPointAt(t);light.current.position.set(v.x,.08,v.z);const fade=smooth(p,.12,.23)*(1-smooth(p,.46,.69));material.current.opacity=fade;light.current.visible=fade>.01});return <group ref={light}><mesh><sphereGeometry args={[.065,12,8]}/><meshBasicMaterial ref={material} color="#ff9bad" transparent depthWrite={false}/></mesh><pointLight color="#ff224a" intensity={.7} distance={1.8}/></group>}
