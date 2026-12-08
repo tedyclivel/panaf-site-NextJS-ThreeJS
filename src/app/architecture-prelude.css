@@ -9,18 +9,18 @@
 .prelude-story h2{position:absolute;z-index:3;left:var(--prelude-gutter);top:23svh;font-size:clamp(3.5rem,8.2vw,10rem);line-height:1.02}
 .prelude-tower{position:absolute;left:27.6%;top:49svh;width:45%;height:82svh;margin:0;z-index:1}
 .prelude-tower-photo{height:100%;width:100%;background:url('/images/visit/ref-tower.webp') center 55%/cover no-repeat}
-.prelude-tower figcaption{font:500 .58rem/1.5 monospace;letter-spacing:.09em;margin-top:.65rem;color:#efb2b7;text-align:right}
+.prelude-tower figcaption{font:500 .58rem/1.5 monospace;letter-spacing:.09em;margin-top:.65rem;color:#d39da4;text-align:right}
 .prelude-spiral{position:absolute;z-index:4;left:8%;top:38svh;width:65%;height:110svh;overflow:visible;pointer-events:none;transform:translateY(calc(var(--prelude-coil)*28svh));opacity:calc(1 - var(--prelude-manifesto))}
 .prelude-spiral path{stroke-dasharray:.48 1;stroke-dashoffset:calc(.46 - var(--prelude-coil)*1.18)}
 .prelude-coil-glow{opacity:.7}
-.prelude-manifesto{position:absolute;z-index:2;top:calc(100svh + 42svh);left:12%;width:76%;font-size:clamp(1.6rem,2.6vw,3.4rem);line-height:1.3;text-align:center;text-transform:uppercase;color:#d98c93;opacity:var(--prelude-manifesto)}
+.prelude-manifesto{position:absolute;z-index:2;top:calc(100svh + 42svh);left:12%;width:76%;font-size:clamp(1.6rem,2.6vw,3.4rem);line-height:1.3;text-align:center;text-transform:uppercase;color:#b76a74;opacity:var(--prelude-manifesto)}
 .prelude-dark{position:absolute;inset:0;height:175svh;background:#070e19;opacity:calc(var(--prelude-dark)*.78);z-index:5;pointer-events:none}
 .prelude-cover{position:relative;min-height:100svh;padding:11svh var(--prelude-gutter) 8svh;background:#0d1f39;z-index:6}
 .is-prelude-scroll .prelude-cover{position:absolute;inset:0;transform:translateY(calc((1 - var(--prelude-cover))*100%));box-shadow:0 -12px 70px #0004}
 .prelude-cover h2{font-size:clamp(2.8rem,10.8vw,15rem);line-height:1.05;white-space:nowrap}
 .prelude-cover p{max-width:43ch;margin:10svh 0 2rem;font:500 clamp(.95rem,1.1vw,1.2rem)/1.5 'PANAF Gilroy',var(--font-inter),Arial,sans-serif}
-.prelude-enter{display:inline-flex;align-items:center;gap:1.6rem;padding:.85rem 1.2rem;min-height:44px;border:1px solid #d98c93;color:#f8f0e8}
-.prelude-enter:hover{background:var(--launch-control-fill,linear-gradient(90deg,#e5a0a7,#c77b85));color:#051936}
+.prelude-enter{display:inline-flex;align-items:center;gap:1.6rem;padding:.85rem 1.2rem;min-height:44px;border:1px solid #b76a74;color:#f8f0e8}
+.prelude-enter:hover{background:var(--launch-control-fill,linear-gradient(90deg,#c58a91,#a45b65));color:#051936}
 @media(max-width:767px){.architecture-prelude.is-prelude-scroll{height:400svh}.prelude-story h2{top:19svh;font-size:clamp(2.5rem,10vw,5rem)}.prelude-tower{left:22%;width:72%;top:43svh;height:76svh}.prelude-spiral{left:-15%;width:112%;top:40svh;height:85svh}.prelude-manifesto{left:6%;width:88%;top:135svh;font-size:clamp(1.1rem,4.5vw,2rem)}.prelude-cover{padding-top:22svh}.prelude-cover h2{font-size:11.4vw}.prelude-cover p{margin-top:8svh;font-size:.94rem}}
 @media(prefers-reduced-motion:reduce){.architecture-prelude .prelude-story{height:auto;min-height:0;padding:8rem var(--prelude-gutter) 3rem}.prelude-story h2,.prelude-tower,.prelude-manifesto{position:relative;inset:auto;width:auto}.prelude-tower{width:min(100%,550px);height:70svh;margin:2rem auto}.prelude-manifesto{opacity:1}.prelude-spiral,.prelude-dark{display:none}.prelude-cover{min-height:60svh}}
 
