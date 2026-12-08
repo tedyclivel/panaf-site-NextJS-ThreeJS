@@ -6,10 +6,13 @@ const START_DELAY=4000;
 const VIEWPORTS_PER_SECOND=.45;
 const VISIT_SPEED=.32;
 const VISIT_LOAD_LIMIT=20000;
+const CAROUSEL_DWELL=4000;
+type CarouselRun={node:HTMLElement;step:number;steps:number;shownAt:number|null;requestedAt:number};
 
 export default function AutoScroll(){
  const [mode,setMode]=useState<Mode>('paused');
  const [visitState,setVisitState]=useState<'loading'|'fallback'|null>(null);
+ const [carouselState,setCarouselState]=useState<string|null>(null);
  const control=useRef<HTMLDivElement>(null);
  const toggle=useRef<()=>void>(()=>{});
  useEffect(()=>{
@@ -18,7 +21,48 @@ export default function AutoScroll(){
   let visitStatus:'loading'|'fallback'|null=null;
   const visitMessage=(next:'loading'|'fallback'|null)=>{if(next!==visitStatus){visitStatus=next;setVisitState(next)}};
   const maxScroll=()=>Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
-  const change=(next:Mode)=>{state=next;setMode(next);if(next==='playing')document.documentElement.dataset.panafAutoTour='playing';else{delete document.documentElement.dataset.panafAutoTour;visitMessage(null)}};
+  const completed=new Set<HTMLElement>();
+  let carouselNodes:HTMLElement[]=[],current:CarouselRun|null=null;
+  const carouselAnchor=(node:HTMLElement)=>{
+   const rect=node.getBoundingClientRect();
+   // On small screens the text and photo are stacked; prioritize the image
+   // and its caption rather than stopping halfway through the description.
+   const focus=rect.height>window.innerHeight?(node.querySelector('.sr-gallery-window')?.getBoundingClientRect()??rect):rect;
+   return Math.max(0,Math.min(maxScroll(),window.scrollY+focus.top+(focus.height-window.innerHeight)/2));
+  };
+  const requestStep=(run:CarouselRun,now:number)=>{
+   run.shownAt=null;run.requestedAt=now;
+   run.node.dispatchEvent(new CustomEvent('panaf:auto-carousel',{detail:run.step}));
+   setCarouselState(run.node.dataset.autoCarousel??'carousel');
+  };
+  const holdCarousel=(now:number,next:number)=>{
+   if(!current){
+    const node=carouselNodes.find(node=>{
+     if(completed.has(node)||!node.isConnected)return false;
+     const anchor=carouselAnchor(node);
+     return next>=anchor&&target<=anchor+window.innerHeight*.12;
+    });
+    if(!node)return false;
+    const steps=Number(node.dataset.autoSteps);
+    if(!Number.isInteger(steps)||steps<1){completed.add(node);return false}
+    current={node,step:0,steps,shownAt:null,requestedAt:now};
+    target=Math.max(window.scrollY,Math.min(next,carouselAnchor(node)));
+    window.scrollTo({top:Math.round(target),left:0,behavior:'instant'});written=window.scrollY;
+    requestStep(current,now);
+   }
+   const run=current;
+   // Wait until React commits the requested slide before starting its dwell.
+   if(Number(run.node.dataset.autoStep)!==run.step){
+    if(now-run.requestedAt>1000)requestStep(run,now);
+    return true;
+   }
+   if(run.shownAt===null)run.shownAt=now;
+   if(now-run.shownAt<CAROUSEL_DWELL)return true;
+   if(run.step+1<run.steps){run.step++;requestStep(run,now);return true}
+   completed.add(run.node);current=null;setCarouselState(null);
+   return false;
+  };
+  const change=(next:Mode)=>{state=next;setMode(next);if(next==='playing')document.documentElement.dataset.panafAutoTour='playing';else{delete document.documentElement.dataset.panafAutoTour;visitMessage(null);setCarouselState(null)}};
   const cancel=()=>{if(frame)cancelAnimationFrame(frame);if(timer)window.clearTimeout(timer);frame=0;timer=0;previous=0;holdSince=0};
   const stop=(next:Mode='paused')=>{cancel();change(next)};
   const active=()=>state==='waiting'||state==='playing';
@@ -34,6 +78,7 @@ export default function AutoScroll(){
    previous=now;
    const visit=document.querySelector<HTMLElement>('#visite.is-visit-scroll');
    let next=Math.min(max,target+window.innerHeight*VIEWPORTS_PER_SECOND*dt);
+   if(holdCarousel(now,next)){frame=requestAnimationFrame(tick);return}
    if(visit){
     const top=visit.getBoundingClientRect().top+window.scrollY;
     const end=top+visit.offsetHeight-window.innerHeight;
@@ -65,6 +110,12 @@ export default function AutoScroll(){
    if(document.hidden||document.querySelector('dialog[open],.visit-sticky[data-free="true"]')){change('paused');return}
    if(window.scrollY>=maxScroll()-1){window.scrollTo({top:0,left:0,behavior:'instant'})}
    target=written=window.scrollY;
+   carouselNodes=Array.from(document.querySelectorAll<HTMLElement>('[data-auto-carousel]'));
+   if(window.scrollY<=4){completed.clear();current=null}
+   if(current){
+    if(Math.abs(carouselAnchor(current.node)-window.scrollY)>window.innerHeight*.4)current=null;
+    else requestStep(current,performance.now());
+   }
    change('playing');frame=requestAnimationFrame(tick);
   };
   toggle.current=()=>{if(active())stop();else start()};
@@ -99,11 +150,11 @@ export default function AutoScroll(){
  },[]);
  const running=mode==='waiting'||mode==='playing';
  const label=running?'Mettre en pause le défilement automatique':mode==='finished'?'Rejouer la visite automatique':'Lancer le défilement automatique';
- return <div ref={control} className="panaf-autoscroll" data-mode={mode} data-visit-state={visitState??undefined}>
+ return <div ref={control} className="panaf-autoscroll" data-mode={mode} data-visit-state={visitState??undefined} data-carousel-state={carouselState??undefined}>
   <button type="button" onClick={()=>toggle.current()} aria-label={label} title={label}>
    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">{running?<path d="M9 5v14m6-14v14" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>:<path d="m9 5 11 7-11 7V5Z" fill="currentColor"/>}</svg>
-   <span>{running?(visitState==='loading'?'Chargement 3D · Pause':'Pause'):mode==='finished'?'Rejouer':'Visite auto'}</span>
+   <span>{running?(visitState==='loading'?'Chargement 3D · Pause':carouselState?'Carrousel · Pause':'Pause'):mode==='finished'?'Rejouer':'Visite auto'}</span>
   </button>
-  <span className="panaf-auto-status" role="status">{visitState==='loading'?'Chargement de la visite 3D':visitState==='fallback'?'Visite en images, scène 3D indisponible':mode==='waiting'?'Départ automatique imminent':mode==='playing'?'Visite automatique en cours':mode==='finished'?'Visite terminée':'Défilement manuel'}</span>
+  <span className="panaf-auto-status" role="status">{carouselState?'Présentation automatique du carrousel':visitState==='loading'?'Chargement de la visite 3D':visitState==='fallback'?'Visite en images, scène 3D indisponible':mode==='waiting'?'Départ automatique imminent':mode==='playing'?'Visite automatique en cours':mode==='finished'?'Visite terminée':'Défilement manuel'}</span>
  </div>
 }
