@@ -70,7 +70,7 @@ test('palette de référence et absence de bande réservée au header',async({pa
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
  await expect(page.locator('.launch-sticky')).toHaveCSS('background-color','rgb(5, 25, 54)');
  await expect(page.locator('.panaf-header')).toHaveCSS('position','fixed');
- await expect(page.locator('.launch-project')).toHaveCSS('background-image','linear-gradient(90deg, rgb(182, 78, 90), rgb(156, 66, 78))');
+ await expect(page.locator('.launch-project')).toHaveCSS('background-image','linear-gradient(90deg, rgb(145, 59, 71), rgb(121, 49, 60))');
  await page.locator('.blueprint-sticky').scrollIntoViewIfNeeded();
  await expect.poll(()=>page.locator('.blueprint-sticky').evaluate(el=>Math.abs(el.getBoundingClientRect().height-innerHeight))).toBeLessThan(3);
 });
