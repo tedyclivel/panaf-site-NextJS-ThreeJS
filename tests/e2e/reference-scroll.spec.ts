@@ -158,3 +158,25 @@ test('plan urbain : visuels chargés, bouton en angle et agrandissement réversi
  await section.getByRole('button',{name:'Réduire le plan'}).click();
  await expect(section).toHaveAttribute('data-expanded','false');
 });
+
+
+test('dégradés éditoriaux ciblés et commandes de scènes synchronisées',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
+ for(const selector of ['.prelude-manifesto','.sr-joy-title>span','.sr-soph-stage h2']){
+  const elements=page.locator(selector);
+  for(const node of await elements.all()){
+   await expect(node).toHaveCSS('background-clip','text');
+   await expect(node).toHaveCSS('background-image',/linear-gradient.*rgb\(255, 139, 155\).*rgb\(200, 16, 46\)/);
+  }
+ }
+ await expect(page.locator('.sr-material-stage h2')).not.toHaveCSS('background-clip','text');
+ const life=page.getByRole('region',{name:'Scènes de vie'}),next=life.getByRole('button',{name:'Scène suivante'}),prev=life.getByRole('button',{name:'Scène précédente'});
+ await expect(prev).toBeDisabled();await expect(next.locator('svg')).toHaveCount(1);
+ await next.click();
+ await expect(life.locator('.sr-life-nav>span')).toHaveText('02 / 05');
+ await expect(life.getByRole('heading',{name:'S’ouvrir à la culture'})).toBeVisible();
+ await expect(life.locator('.sr-slide[data-position="0"]')).toHaveCSS('transition-duration','1.35s, 1.35s');
+ await expect(life.locator('.sr-life-description')).toHaveCSS('animation-duration','1.35s');
+ await expect.poll(()=>life.locator('.sr-life-description').evaluate(el=>getComputedStyle(el).opacity)).toBe('1');
+ await prev.click();await expect(prev).toBeDisabled();
+});
