@@ -1,6 +1,7 @@
 'use client';
 import Image from 'next/image';
 import {useEffect,useRef,useState} from 'react';
+import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {enhancedMedia,enhancedSrc,type EnhancedItem} from '@/lib/enhancedMedia';
 const categories=['Architecture','Chantiers','Industrie','Intérieurs','Publications'] as const;
 export default function PanafPortfolio(){
@@ -21,8 +22,9 @@ export default function PanafPortfolio(){
    }
   };
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
+  const refreshFrame=requestAnimationFrame(()=>ScrollTrigger.refresh());
   schedule();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);motion.addEventListener('change',schedule);
-  return()=>{if(frame)cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);motion.removeEventListener('change',schedule)};
+  return()=>{cancelAnimationFrame(refreshFrame);if(frame)cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);motion.removeEventListener('change',schedule)};
  },[category]);
  return <section ref={root} id="panaf-activites" className="panaf-portfolio" aria-labelledby="portfolio-title">
   <style>{styles}</style>
