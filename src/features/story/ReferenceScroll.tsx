@@ -3,6 +3,8 @@ import Image from 'next/image';
 import {useEffect,useRef,useState} from 'react';
 import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
+import PanafPortfolio from './PanafPortfolio';
+import {enhancedSrc} from '@/lib/enhancedMedia';
 
 
 const base='/images/reference-scroll/';
@@ -10,24 +12,25 @@ type Photo={file:string;fallback:string;alt:string};
 const photos={
  tower:{file:'tower.webp',fallback:'/images/visit/ref-tower.webp',alt:'Tour aux lignes verticales et à la façade dorée'},
  entrance:{file:'entrance.webp',fallback:'/images/concepts/entrance.webp',alt:'Entrée monumentale avec arches, colonnes et végétation'},
- architects:{file:'architects.webp',fallback:'/images/originals/atelier.webp',alt:'Portrait de référence dans un atelier d’architecture'},
- couple:{file:'couple.webp',fallback:'/images/concepts/lifestyle.webp',alt:'Couple en promenade'},
- family:{file:'family.webp',fallback:'/images/concepts/garden.webp',alt:'Parent et enfant en plein air'},
+ architects:{file:enhancedSrc('equipe-terrain.webp'),fallback:'/images/originals/equipe-terrain.webp',alt:'Équipe PANAF sur le terrain'},
+ project:{file:enhancedSrc('perspective-batiment.webp'),fallback:'/images/visit/ref-tower.webp',alt:'Perspective de bâtiment fournie par PANAF'},
+ couple:{file:enhancedSrc('villa-toit-rouge.webp'),fallback:'/images/concepts/lifestyle.webp',alt:'Perspective résidentielle à toiture rouge'},
+ family:{file:enhancedSrc('maison-toit-bleu.webp'),fallback:'/images/concepts/garden.webp',alt:'Perspective de maison à toiture bleue'},
  sport:{file:'sport.webp',fallback:'/images/concepts/sport.webp',alt:'Couple pratiquant une activité sportive'},
  shopping:{file:'shopping.webp',fallback:'/images/concepts/lifestyle.webp',alt:'Couple dans un espace commercial'},
  child:{file:'child.webp',fallback:'/images/concepts/garden.webp',alt:'Moment de complicité entre parent et enfant'},
  culture:{file:'culture.jpg',fallback:'/images/concepts/detail.webp',alt:'Musicienne pendant une répétition'},
  market:{file:'market.jpg',fallback:'/images/concepts/lifestyle.webp',alt:'Scène de marché et de vie de quartier'},
- lounge:{file:'lobby-lounge.webp',fallback:'/images/concepts/interior.webp',alt:'Salon d’accueil aux matériaux clairs et lustre sculptural'},
+ lounge:{file:enhancedSrc('interieur.webp'),fallback:'/images/concepts/interior.webp',alt:'Ambiance de salon lumineux fournie par PANAF'},
  hall:{file:'lobby-hall.webp',fallback:'/images/concepts/entrance.webp',alt:'Hall traversant avec mobilier et personnes en mouvement'},
- mail:{file:'lobby-mail.webp',fallback:'/images/concepts/detail.webp',alt:'Espace courrier avec boiseries et métal doré'},
- elevator:{file:'lobby-elevator.webp',fallback:'/images/concepts/bedroom.webp',alt:'Palier et portes d’ascenseur aux finitions métalliques'},
+ mail:{file:enhancedSrc('sejour.webp'),fallback:'/images/concepts/detail.webp',alt:'Ambiance de salle à manger fournie par PANAF'},
+ elevator:{file:enhancedSrc('chambre.webp'),fallback:'/images/concepts/bedroom.webp',alt:'Ambiance de chambre fournie par PANAF'},
 } satisfies Record<string,Photo>;
 
 function RefPhoto({photo,className='',sizes='(max-width: 767px) 100vw, 55vw'}:{photo:Photo;className?:string;sizes?:string}){
  const [failed,setFailed]=useState(false);
  return <figure className={'sr-photo '+className} data-reference-fallback={failed}>
-  <Image src={failed?photo.fallback:base+photo.file} alt={failed?'Illustration de remplacement — visuel de référence':photo.alt} fill unoptimized sizes={sizes} onError={()=>setFailed(true)}/>
+  <Image src={failed?photo.fallback:photo.file.startsWith('/')?photo.file:base+photo.file} alt={failed?'Illustration de remplacement — visuel de référence':photo.alt} fill unoptimized sizes={sizes} onError={()=>setFailed(true)}/>
   {failed&&<figcaption>Visuel de remplacement · non contractuel</figcaption>}
  </figure>
 }
@@ -52,8 +55,8 @@ const life=[
  {title:'Vivre son quartier',text:'Rencontrer, échanger et apprécier les plaisirs simples.',photo:photos.market},
 ];
 const interiors=[
- {title:'Le hall',photo:photos.hall},{title:'Le salon d’accueil',photo:photos.lounge},
- {title:'L’espace courrier',photo:photos.mail},{title:'Les circulations',photo:photos.elevator},
+ {title:'Le hall',photo:photos.hall},{title:'Le salon',photo:photos.lounge},
+ {title:'La salle à manger',photo:photos.mail},{title:'La chambre',photo:photos.elevator},
 ];
 const wrap=(n:number,len:number)=>(n%len+len)%len;
 // Four photos and one intentional ivory pause, repeated in both directions.
@@ -160,8 +163,8 @@ export default function ReferenceScroll({marbleSrc=base+'marble-hd.svg'}:{marble
   <section className="sr-ivory sr-architecture">
    <p className="sr-manifesto">L’architecture traverse le temps. Elle donne forme aux usages, à la lumière et à la beauté des espaces que nous habitons.</p>
    <div className="sr-architecture-grid">
-    <div className="sr-architecture-copy"><span className="sr-kicker">01 / ARCHITECTURE</span><p>Nous imaginons des espaces où chaque détail participe à une vision d’ensemble : les lignes, les matières, la lumière et les proportions.</p><div className="sr-atelier"><span>REGARD SUR L’ARCHITECTURE</span><RefPhoto photo={photos.architects}/><small>Visuel d’inspiration · sans affiliation revendiquée</small></div></div>
-    <RefPhoto photo={photos.tower} className="sr-architecture-image"/>
+    <div className="sr-architecture-copy"><span className="sr-kicker">01 / ARCHITECTURE</span><p>Nous imaginons des espaces où chaque détail participe à une vision d’ensemble : les lignes, les matières, la lumière et les proportions.</p><div className="sr-atelier"><span>LES ÉQUIPES SUR LE TERRAIN</span><RefPhoto photo={photos.architects}/><small>Photographie fournie par PANAF</small></div></div>
+    <RefPhoto photo={photos.project} className="sr-architecture-image"/>
     <a className="sr-button sr-disc sr-architecture-disc" href="#sr-interieurs">ARCHITECTURE <span aria-hidden="true">↘</span></a>
    </div>
   </section>
@@ -169,6 +172,7 @@ export default function ReferenceScroll({marbleSrc=base+'marble-hd.svg'}:{marble
    <div className="sr-stage sr-joy-stage"><h2 className="sr-joy-title"><span>LA JOIE</span><span>DE <i>CHAQUE</i></span><span>JOUR</span></h2><Ribbon name="panaf-joy"/><span className="sr-joy-kicker">02 / L’ART DE VIVRE</span></div>
   </section>
   <section className="sr-life sr-pad"><div className="sr-life-mosaic"><RefPhoto photo={photos.couple} className="sr-life-large"/><RefPhoto photo={photos.family} className="sr-life-small"/><p>Un lieu de vie se construit aussi autour des moments partagés, des rencontres et des plaisirs simples. PANAF accompagne les projets d’habitat qui s’inscrivent dans le quotidien.</p></div><p className="sr-life-note">Des espaces pensés pour le confort, les usages et le lien avec leur environnement.</p><Carousel kind="life"/></section>
+  <PanafPortfolio/>
   <section className="sr-location" data-expanded={mapExpanded} aria-label="Plan d’ambiance">
    <div id="sr-map-art" className="sr-map">
     <Image src={base+'urban-map.svg'} alt="Plan urbain illustratif, réseau de rues, rivière et quartiers dans des tons bleu nuit et cuivre" fill unoptimized sizes="100vw"/>
@@ -181,7 +185,7 @@ export default function ReferenceScroll({marbleSrc=base+'marble-hd.svg'}:{marble
    </button>
   </section>
   <section className="sr-soph-track" data-sr-scroll><div className="sr-stage sr-soph-stage"><h2>UNE TOUCHE<br/>DE RAFFINEMENT</h2><p>La rencontre de la matière, du geste et de la lumière, pour une architecture à l’élégance durable.</p><Ribbon name="panaf-soph"/><p className="sr-soph-after">La lumière et les matières dessinent des espaces à découvrir, du premier regard jusqu’aux détails les plus discrets.</p></div></section>
-  <section id="sr-interieurs" className="sr-ivory sr-interiors"><div className="sr-material-track" data-sr-scroll><div className="sr-stage sr-material-stage"><h2>INTÉRIEURS</h2><Marble src={marbleSrc}/></div></div><div className="sr-interior-editorial sr-pad"><span className="sr-kicker">03 / AU CŒUR DE LA MATIÈRE</span><p>Les volumes, les ouvertures, la pierre et les finitions métalliques composent des atmosphères singulières. Chaque espace est une invitation à découvrir une autre façon d’habiter.</p><small>Les images présentées illustrent une direction artistique ; elles ne constituent pas des photographies de réalisations PANAF.</small></div><Carousel kind="interior"/></section><section className="sr-outro-track" data-sr-scroll><div className="sr-stage sr-outro-stage"><div className="sr-outro-content"><span>04 / DÉCOUVRIR LES ESPACES</span><h2>VISITE<br/>VIRTUELLE</h2><a href="#visite" className="sr-button">Entrer dans la résidence <span aria-hidden="true">↘</span></a></div></div></section>
+  <section id="sr-interieurs" className="sr-ivory sr-interiors"><div className="sr-material-track" data-sr-scroll><div className="sr-stage sr-material-stage"><h2>INTÉRIEURS</h2><Marble src={marbleSrc}/></div></div><div className="sr-interior-editorial sr-pad"><span className="sr-kicker">03 / AU CŒUR DE LA MATIÈRE</span><p>Les volumes, les ouvertures, la pierre et les finitions métalliques composent des atmosphères singulières. Chaque espace est une invitation à découvrir une autre façon d’habiter.</p><small>Les images d’intérieur sont des références fournies et des illustrations d’ambiance ; elles ne constituent pas des preuves de réalisations PANAF.</small></div><Carousel kind="interior"/></section><section className="sr-outro-track" data-sr-scroll><div className="sr-stage sr-outro-stage"><div className="sr-outro-content"><span>04 / DÉCOUVRIR LES ESPACES</span><h2>VISITE<br/>VIRTUELLE</h2><a href="#visite" className="sr-button">Entrer dans la résidence <span aria-hidden="true">↘</span></a></div></div></section>
  </section>
 }
 
@@ -485,5 +489,10 @@ const styles=`
 @media(prefers-reduced-motion:reduce){
  .panaf-scroll .sr-location,.panaf-scroll .sr-map>img,.sr-map-arrow{transition:none}
 }
+
+/* Supplied project imagery keeps its landscape composition in the editorial spread. */
+.panaf-scroll .sr-architecture-image{height:auto;aspect-ratio:16/11;align-self:center}
+.panaf-scroll .sr-architecture-image img{object-position:50% 50%}
+@media(max-width:767px){.panaf-scroll .sr-architecture-image{aspect-ratio:4/3;height:auto}}
 
 `;
