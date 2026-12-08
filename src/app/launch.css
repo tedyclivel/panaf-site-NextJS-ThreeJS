@@ -1,5 +1,5 @@
 /* Opening composition and full-screen navigation, inspired by the client's two ERA references. */
-:root{--launch-navy:#051936;--launch-ivory:#f8f0e8;--launch-red:#c8102e;--header-h:96px}
+:root{--launch-navy:#051936;--launch-ivory:#f8f0e8;--launch-red:#b64e5a;--header-h:96px}
 body:has(.blueprint-hero){--header-h:96px}
 .site-header.panaf-header,body:has(.blueprint-hero) .site-header.panaf-header{height:var(--header-h);position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;gap:1.25rem;padding:0 4.15vw;background:#1b1b1d;border:0;backdrop-filter:none;color:var(--launch-ivory);transition:background .35s}
 body:has(.launch-intro[data-launch-visible=true]) .site-header.panaf-header{background:var(--launch-navy)}
@@ -117,7 +117,7 @@ body:has(.launch-intro[data-launch-visible=true]) #contenu{background:var(--laun
 .launch-blueprint-sequence:has(.is-launch-story) .construction-start-anchor{top:var(--opening-travel)}
 
 /* Opening refinement — flat surfaces, wide proportions, exterior light only. */
-:root{--launch-control-fill:linear-gradient(90deg,#dda086,#c1816f);--launch-control-ink:#051936;--launch-gutter:clamp(24px,5.2vw,108px);--launch-halo:0 0 22px 6px #d99a8450,0 0 50px 12px #d99a8424}
+:root{--launch-control-fill:linear-gradient(90deg,#e5a0a7,#c77b85);--launch-control-ink:#051936;--launch-gutter:clamp(24px,5.2vw,108px);--launch-halo:0 0 22px 6px #d99a8450,0 0 50px 12px #d99a8424}
 .site-header.panaf-header,body:has(.blueprint-hero) .site-header.panaf-header,.era-menu-header{padding-inline:var(--launch-gutter);gap:clamp(1rem,2.3vw,3rem)}
 .era-header-left,.era-header-right{gap:1rem}
 .era-menu-trigger,.era-contact-pill,.era-close,.launch-scroll,.launch-project,.era-menu-disc.primary{
@@ -232,21 +232,21 @@ body:has(.site-header[data-drawer=visible]) .launch-blueprint-sequence .blueprin
  .launch-blueprint-sequence .blueprint-sticky{position:relative;top:auto}
 }
 /* Exact supplied palette, preserving flat controls and their external-only glow. */
-:root{--launch-navy:#051936;--launch-ivory:#f8f0e8;--launch-control-fill:linear-gradient(90deg,#dda086,#c1816f);--launch-control-ink:#051936;--launch-halo:0 0 22px 6px #cb85715c,0 0 50px 12px #a8503d45;--panaf-metal:var(--launch-control-fill);--panaf-metal-ink:#051936;--panaf-metal-edge:#cf8f7d}
-.launch-last{color:#cf8f7d;background:linear-gradient(180deg,#eab6a0 1.14%,#cf8f7d 83.92%);background-clip:text;-webkit-text-fill-color:transparent}
+:root{--launch-navy:#051936;--launch-ivory:#f8f0e8;--launch-control-fill:linear-gradient(90deg,#e5a0a7,#c77b85);--launch-control-ink:#051936;--launch-halo:0 0 22px 6px #cb85715c,0 0 50px 12px #a8503d45;--panaf-metal:var(--launch-control-fill);--panaf-metal-ink:#051936;--panaf-metal-edge:#d98c93}
+.launch-last{color:#d98c93;background:linear-gradient(180deg,#efb2b7 1.14%,#d98c93 83.92%);background-clip:text;-webkit-text-fill-color:transparent}
 .launch-project-icon{background:#f8f0e8;color:#051936}
 
 /* PANAF red control palette — color only; keep the existing geometry and motion. */
 :root{
- --launch-control-fill:linear-gradient(90deg,#c8102e,#a30d25);
+ --launch-control-fill:linear-gradient(90deg,#b64e5a,#9c424e);
  --launch-control-ink:#fff;
- --launch-halo:0 0 22px 6px #c8102e50,0 0 50px 12px #c8102e24;
+ --launch-halo:0 0 22px 6px #b64e5a50,0 0 50px 12px #b64e5a24;
  --panaf-metal:var(--launch-control-fill);
  --panaf-metal-ink:#fff;
- --panaf-metal-edge:#e34a60;
- --panaf-control-hover:#a30d25;
+ --panaf-metal-edge:#d9828b;
+ --panaf-control-hover:#9c424e;
 }
-body .launch-project-icon{color:#c8102e}
+body .launch-project-icon{color:#b64e5a}
 body .architecture-prelude .prelude-enter,
 body .visit-section .visit-controls>button,
 body .visit-section .visit-dpad button{
@@ -260,11 +260,11 @@ body .visit-section .visit-dpad button:active{
  background:var(--panaf-control-hover);color:#fff;border-color:#ff758b;
 }
 body .visit-section .visit-rooms button[aria-current=step],
-body .visit-section .visit-rooms button:hover{background:#a30d25;color:#fff}
+body .visit-section .visit-rooms button:hover{background:#9c424e;color:#fff}
 body .visit-section .visit-rooms button[aria-current=step] span,
 body .visit-section .visit-rooms button:hover span{color:#fff}
-body .blueprint-hero .blueprint-replay{background:#a30d25;border-color:#e34a60;color:#fff}
-body .blueprint-hero .blueprint-replay:is(:hover,:focus-visible){background:#a30d25;border-color:#e34a60;color:#fff}
+body .blueprint-hero .blueprint-replay{background:#9c424e;border-color:#d9828b;color:#fff}
+body .blueprint-hero .blueprint-replay:is(:hover,:focus-visible){background:#9c424e;border-color:#d9828b;color:#fff}
 body .blueprint-hero .blueprint-replay .replay-border rect{stroke:#ff758b}
-body .outline{border-color:#e34a60}
+body .outline{border-color:#d9828b}
 body .outline:is(:hover,[aria-pressed=true]){background:var(--panaf-control-hover);color:#fff}
