@@ -5,16 +5,18 @@ import {useEffect,useMemo,useRef,type RefObject} from 'react';
 import * as THREE from 'three';
 import {parts,type Part,type Vec} from './model';
 const palette:Record<Part['kind'],string>={stone:'#c4bdb0',concrete:'#f4efe5',wood:'#8c6447',glass:'#72989e',metal:'#303437',water:'#4c9197',green:'#6e8061'};
+// Warm, subdued residence finish, applied only in the final chapter.
+const duskPalette:Record<Part['kind'],string>={stone:'#9e8a70',concrete:'#b1a38e',wood:'#77563c',glass:'#3e4b4b',metal:'#292b2b',water:'#36585a',green:'#4d6043'};
 const ink=new THREE.Color('#b4a79a'),draftMass=new THREE.Color('#101014'),edgeNeutral=new THREE.Color('#d2bfb0');
 const smooth=(p:number,a:number,b:number)=>THREE.MathUtils.smoothstep(p,a,b);
 function PartMesh({part,progress}:{part:Part;progress:RefObject<number>}){
  const group=useRef<THREE.Group>(null),solid=useRef<THREE.MeshStandardMaterial>(null),edge=useRef<THREE.LineBasicMaterial>(null),mesh=useRef<THREE.Mesh>(null);
- const geo=useMemo(()=>new THREE.BoxGeometry(...part.s),[part.s]);const edges=useMemo(()=>new THREE.EdgesGeometry(geo),[geo]);const color=useMemo(()=>new THREE.Color(palette[part.kind]),[part.kind]);
+ const geo=useMemo(()=>new THREE.BoxGeometry(...part.s),[part.s]);const edges=useMemo(()=>new THREE.EdgesGeometry(geo),[geo]);const color=useMemo(()=>new THREE.Color(palette[part.kind]),[part.kind]);const duskColor=useMemo(()=>new THREE.Color(duskPalette[part.kind]),[part.kind]);
  useEffect(()=>()=>{edges.dispose();geo.dispose()},[geo,edges]);
  useFrame(()=>{const p=progress.current,t=smooth(p,.14+part.start*.62,.37+part.start*.52),flat=.018;const mass=smooth(p,.22+part.start*.24,.38+part.start*.23);const finish=smooth(p,.43+part.start*.10,.70+part.start*.08);const material=mass;const line=1-smooth(p,.50,.79);
  if(group.current){group.current.position.set(part.p[0],THREE.MathUtils.lerp(.04+part.start*.015,part.p[1],t),part.p[2]);group.current.scale.set(1,THREE.MathUtils.lerp(flat,1,t),1)}
  if(mesh.current)mesh.current.visible=material>.005;
- if(solid.current){solid.current.color.copy(draftMass).lerp(color,finish);solid.current.opacity=material*(part.kind==='glass'?THREE.MathUtils.lerp(1,.68,finish):1);solid.current.depthWrite=part.kind!=='glass'&&material>.97}
+ if(solid.current){solid.current.color.copy(draftMass).lerp(color,finish).lerp(duskColor,smooth(p,.70,.90));solid.current.opacity=material*(part.kind==='glass'?THREE.MathUtils.lerp(1,.68,finish):1);solid.current.depthWrite=part.kind!=='glass'&&material>.97}
  if(edge.current){const upper=part.id.startsWith('upper-')||part.id==='canopy'||part.id==='shadow-gap';edge.current.opacity=line*.72*(upper?smooth(p,.17,.40):1);edge.current.color.copy(ink).lerp(edgeNeutral,smooth(p,.38,.68))}
  });
  return <group ref={group} position={[part.p[0],.04,part.p[2]]} scale={[1,.018,1]}><mesh ref={mesh} geometry={geo} castShadow receiveShadow visible={false}><meshStandardMaterial ref={solid} color="#f6f4ef" transparent opacity={0} depthWrite={false} roughness={part.kind==='glass'?.16:part.kind==='water'?.13:part.kind==='metal'?.35:.76} metalness={part.kind==='glass'?.4:part.kind==='water'?.52:part.kind==='metal'?.65:.03}/></mesh><lineSegments geometry={edges}><lineBasicMaterial ref={edge} color="#b4a79a" transparent opacity={.94} depthWrite={false}/></lineSegments></group>
@@ -56,9 +58,33 @@ function Rig({progress}:{progress:RefObject<number>}){
  const projected=useMemo(()=>new THREE.Vector3(),[]);const last=useRef({p:-1,width:0,height:0});
  const direction=useMemo(()=>new THREE.Vector3(),[]);
  const target=useMemo(()=>new THREE.Vector3(),[]);
- useFrame(({camera,size,gl})=>{
+ const pointer=useRef({x:0,y:0}),follow=useRef({x:0,y:0});
+ const pose=useRef({angle:0,elevation:0,radius:18});
+ useEffect(()=>{
+  const fine=matchMedia('(hover: hover) and (pointer: fine)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const reset=()=>{pointer.current={x:0,y:0}};
+  const move=(event:PointerEvent)=>{
+   if(!fine.matches||reduced.matches||event.pointerType!=='mouse'||progress.current<.78){reset();return}
+   const box=document.querySelector('.blueprint-sticky')?.getBoundingClientRect();
+   if(!box||event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom){reset();return}
+   pointer.current={x:THREE.MathUtils.clamp((event.clientX-box.left)/box.width*2-1,-1,1),y:THREE.MathUtils.clamp((event.clientY-box.top)/box.height*2-1,-1,1)};
+  };
+  const leave=(event:PointerEvent)=>{if(!event.relatedTarget)reset()};
+  window.addEventListener('pointermove',move,{passive:true});window.addEventListener('pointerout',leave,{passive:true});window.addEventListener('blur',reset);fine.addEventListener('change',reset);reduced.addEventListener('change',reset);
+  return()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerout',leave);window.removeEventListener('blur',reset);fine.removeEventListener('change',reset);reduced.removeEventListener('change',reset);reset()};
+ },[progress]);
+ useFrame(({camera,size,gl},dt)=>{
  if(!(camera instanceof THREE.PerspectiveCamera))return;
- const p=progress.current;if(last.current.p===p&&last.current.width===size.width&&last.current.height===size.height)return;last.current={p,width:size.width,height:size.height};const turn=smooth(p,.12,.72),reveal=smooth(p,.18,.68),aspect=size.width/Math.max(1,size.height),mobile=aspect<1;
+ const p=progress.current,changed=last.current.p!==p||last.current.width!==size.width||last.current.height!==size.height;
+ const gain=smooth(p,.78,.90);
+ if(p<.78){pointer.current.x=0;pointer.current.y=0;follow.current.x=0;follow.current.y=0}
+ const mx=THREE.MathUtils.damp(follow.current.x,pointer.current.x*gain,7,Math.min(dt,.05));
+ const my=THREE.MathUtils.damp(follow.current.y,pointer.current.y*gain,7,Math.min(dt,.05));
+ const moving=Math.abs(mx-follow.current.x)+Math.abs(my-follow.current.y)>.00001;
+ follow.current.x=mx;follow.current.y=my;
+ if(!changed&&!moving)return;
+ if(changed){
+ last.current={p,width:size.width,height:size.height};const turn=smooth(p,.12,.72),reveal=smooth(p,.18,.68),aspect=size.width/Math.max(1,size.height),mobile=aspect<1;
  // Start with an oversize oblique drafting sheet, then return to the existing residence camera.
  const sheetBlend=smooth(p,.08,.46);
  const angle=THREE.MathUtils.lerp(.46,THREE.MathUtils.lerp(-.62,.58,turn),sheetBlend);
@@ -79,9 +105,29 @@ function Rig({progress}:{progress:RefObject<number>}){
  const sheetRadius=fit(true,mobile?1.35:1.30,mobile?1.28:1.62);
  const initial=mobile?Math.max(residenceRadius*.87,9):9.8;
  const residenceView=THREE.MathUtils.lerp(initial,residenceRadius,reveal);
- place(THREE.MathUtils.lerp(sheetRadius,residenceView,sheetBlend));
- const e=extent(p<.12);gl.domElement.dataset.modelWidth=e.width.toFixed(3);gl.domElement.dataset.modelHeight=e.height.toFixed(3);gl.domElement.dataset.cameraDistance=camera.position.distanceTo(target).toFixed(3);
+ const radius=THREE.MathUtils.lerp(sheetRadius,residenceView,sheetBlend);
+ pose.current={angle,elevation,radius};place(radius);
+ const e=extent(p<.12);gl.domElement.dataset.modelWidth=e.width.toFixed(3);gl.domElement.dataset.modelHeight=e.height.toFixed(3);gl.domElement.dataset.cameraDistance=radius.toFixed(3);
+ }
+ // Orbit around the actual house, not a CSS translation. No pointer-driven refitting.
+ const base=pose.current,yaw=base.angle-mx*.105,pitch=base.elevation+my*.065;
+ direction.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+ camera.position.copy(direction).multiplyScalar(base.radius).add(target);camera.lookAt(target);camera.updateMatrixWorld();
+ gl.domElement.dataset.pointerX=mx.toFixed(3);gl.domElement.dataset.pointerY=my.toFixed(3);gl.domElement.dataset.cameraYaw=yaw.toFixed(4);
  });return null}
 function TraceLight({progress}:{progress:RefObject<number>}){const light=useRef<THREE.Group>(null);const material=useRef<THREE.MeshBasicMaterial>(null);const path=useMemo(()=>{const curve=new THREE.CurvePath<THREE.Vector3>();const corners:Vec[]=[[-5.4,0,-3.7],[5.4,0,-3.7],[5.4,0,3.7],[-5.4,0,3.7],[-5.4,0,-3.7]];for(let i=0;i<4;i++)curve.add(new THREE.LineCurve3(new THREE.Vector3(...corners[i]),new THREE.Vector3(...corners[i+1])));return curve},[]);useFrame(()=>{if(!light.current||!material.current||!path.curves.length)return;const p=progress.current,t=Math.min(1,p/.62),v=path.getPointAt(t);light.current.position.set(v.x,.08,v.z);const fade=smooth(p,.12,.23)*(1-smooth(p,.46,.69));material.current.opacity=fade;light.current.visible=fade>.01});return <group ref={light}><mesh><sphereGeometry args={[.065,12,8]}/><meshBasicMaterial ref={material} color="#ff9bad" transparent depthWrite={false}/></mesh><pointLight color="#ff224a" intensity={.7} distance={1.8}/></group>}
 function Ground({progress}:{progress:RefObject<number>}){const mat=useRef<THREE.ShadowMaterial>(null);useFrame(()=>{if(mat.current)mat.current.opacity=.20*smooth(progress.current,.50,1)});return <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.035,0]} receiveShadow><planeGeometry args={[200,200]}/><shadowMaterial ref={mat} transparent opacity={0}/></mesh>}
-export default function BlueprintScene({progress}:{progress:RefObject<number>}){return <Canvas shadows dpr={[1,1.5]} camera={{position:[0,18,.3],fov:39,near:.1,far:150}} gl={{antialias:true,alpha:false,powerPreference:'high-performance'}}><color attach="background" args={['#1b1b1d']}/><ambientLight intensity={.65}/><directionalLight position={[-7,12,8]} intensity={2.5} color="#ffe5cf" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-10} shadow-camera-right={10} shadow-camera-top={10} shadow-camera-bottom={-10} shadow-normalBias={.025}/><directionalLight position={[7,4,-6]} intensity={1.2} color="#ff526b"/><Environment resolution={128} frames={1}><Lightformer intensity={3} position={[0,7,0]} rotation={[Math.PI/2,0,0]} scale={[14,10,1]}/><Lightformer intensity={2} position={[8,4,4]} scale={[6,8,1]}/></Environment><Ground progress={progress}/><TraceLight progress={progress}/><Plan progress={progress}/><DraftDetails progress={progress}/>{parts.map(part=><PartMesh key={part.id} part={part} progress={progress}/>)}<Landscape progress={progress}/><Rig progress={progress}/></Canvas>}
+function ResidenceLighting({progress}:{progress:RefObject<number>}){
+ const ambient=useRef<THREE.AmbientLight>(null),key=useRef<THREE.DirectionalLight>(null),fill=useRef<THREE.DirectionalLight>(null),inside=useRef<THREE.PointLight>(null);
+ const originalFill=useMemo(()=>new THREE.Color('#ff526b'),[]),warmFill=useMemo(()=>new THREE.Color('#c4ad8d'),[]);
+ useFrame(({gl})=>{
+  const dusk=smooth(progress.current,.70,.90);
+  if(ambient.current)ambient.current.intensity=THREE.MathUtils.lerp(.65,.24,dusk);
+  if(key.current)key.current.intensity=THREE.MathUtils.lerp(2.5,1.18,dusk);
+  if(fill.current){fill.current.intensity=THREE.MathUtils.lerp(1.2,.28,dusk);fill.current.color.copy(originalFill).lerp(warmFill,dusk)}
+  if(inside.current)inside.current.intensity=1.15*dusk;
+  gl.toneMappingExposure=THREE.MathUtils.lerp(1,.78,dusk);
+ });
+ return <><ambientLight ref={ambient} intensity={.65}/><directionalLight ref={key} position={[-7,12,8]} intensity={2.5} color="#ffe5cf" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-10} shadow-camera-right={10} shadow-camera-top={10} shadow-camera-bottom={-10} shadow-normalBias={.025}/><directionalLight ref={fill} position={[7,4,-6]} intensity={1.2} color="#ff526b"/><pointLight ref={inside} position={[.4,1.65,1.1]} intensity={0} color="#ffce8c" distance={6} decay={2}/></>
+}
+export default function BlueprintScene({progress}:{progress:RefObject<number>}){return <Canvas shadows dpr={[1,1.5]} camera={{position:[0,18,.3],fov:39,near:.1,far:150}} gl={{antialias:true,alpha:true,powerPreference:'high-performance'}}><ResidenceLighting progress={progress}/><Environment resolution={128} frames={1}><Lightformer intensity={3} position={[0,7,0]} rotation={[Math.PI/2,0,0]} scale={[14,10,1]}/><Lightformer intensity={2} position={[8,4,4]} scale={[6,8,1]}/></Environment><Ground progress={progress}/><TraceLight progress={progress}/><Plan progress={progress}/><DraftDetails progress={progress}/>{parts.map(part=><PartMesh key={part.id} part={part} progress={progress}/>)}<Landscape progress={progress}/><Rig progress={progress}/></Canvas>}
