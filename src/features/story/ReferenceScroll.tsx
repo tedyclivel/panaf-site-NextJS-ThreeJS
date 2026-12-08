@@ -11,7 +11,7 @@ const base='/images/reference-scroll/';
 type Photo={file:string;fallback:string;alt:string};
 const photos={
  tower:{file:'tower.webp',fallback:'/images/visit/ref-tower.webp',alt:'Tour aux lignes verticales et à la façade dorée'},
- entrance:{file:'entrance.webp',fallback:'/images/concepts/entrance.webp',alt:'Entrée monumentale avec arches, colonnes et végétation'},
+ entrance:{file:enhancedSrc('panaf-projet-hd.webp'),fallback:enhancedSrc('perspective-batiment.webp'),alt:'Perspective architecturale du bâtiment Sa Majesté Nga Ayissi fournie par PANAF'},
  architects:{file:enhancedSrc('equipe-terrain.webp'),fallback:'/images/originals/equipe-terrain.webp',alt:'Équipe PANAF sur le terrain'},
  project:{file:enhancedSrc('perspective-batiment.webp'),fallback:'/images/visit/ref-tower.webp',alt:'Perspective de bâtiment fournie par PANAF'},
  couple:{file:enhancedSrc('villa-toit-rouge.webp'),fallback:'/images/concepts/lifestyle.webp',alt:'Perspective résidentielle à toiture rouge'},
@@ -157,7 +157,7 @@ export default function ReferenceScroll({marbleSrc=base+'marble-hd.svg'}:{marble
    <div className="sr-arch-stage sr-stage">
     <div className="sr-arch-tower"><RefPhoto photo={{file:'tower.webp',fallback:'/images/visit/ref-tower.webp',alt:'Étude de silhouette architecturale'}}/></div>
     <div className="sr-arch-paper"/><div className="sr-arch-reveal"><RefPhoto photo={photos.entrance} sizes="100vw"/><div className="sr-arch-shade"/></div>
-    <span className="sr-reference">INSPIRATION ARCHITECTURALE · VISUEL DE RÉFÉRENCE</span>
+    <span className="sr-reference">PERSPECTIVE FOURNIE PAR PANAF · VISUEL NON CONTRACTUEL</span>
    </div>
   </div>
   <section className="sr-ivory sr-architecture">
@@ -541,5 +541,18 @@ const styles=`
 }
 @media(max-width:767px){.panaf-scroll .sr-life-nav{gap:.85rem}.sr-life-controls button{width:65px;min-height:48px}.panaf-scroll .sr-carousel-life .sr-life-text{min-height:125px}}
 @media(prefers-reduced-motion:reduce){.sr-life-controls button{transition:none}.sr-life-description{animation:none}}
+
+/* The new landscape perspective remains intact rather than cropping a portrait
+   entrance out of a full-screen frame. Navy matting is intentional on mobile. */
+.panaf-scroll .sr-arch-reveal .sr-photo{background:var(--sr-navy)}
+.panaf-scroll .sr-arch-reveal .sr-photo img{
+ object-fit:contain;object-position:center;transform:none;translate:none;
+}
+@media(prefers-reduced-motion:no-preference){
+ .panaf-scroll.sr-motion .sr-arch-reveal .sr-photo img{
+  transform:scale(calc(1 - (1 - var(--sr-reveal))*.035));
+  translate:0 calc((1 - var(--sr-reveal))*2svh);
+ }
+}
 
 `;
