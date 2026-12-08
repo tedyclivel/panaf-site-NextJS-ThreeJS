@@ -1,12 +1,40 @@
 'use client';
 import {Canvas,useFrame} from '@react-three/fiber';
 import {Environment,Lightformer,RoundedBox} from '@react-three/drei';
-import {useMemo,useRef,type RefObject} from 'react';
+import {useEffect,useMemo,useRef,type RefObject} from 'react';
 import * as THREE from 'three';
 import {rooms,walls,guidedPose,smooth,canWalk,freeSpawns,type FreeControls} from './route';
 type V=[number,number,number];
 function Box({p,s,c,r=0,rough=.75,metal=0}:{p:V;s:V;c:string;r?:number;rough?:number;metal?:number}){
  return r>0?<RoundedBox position={p} args={s} radius={Math.min(r,...s.map(v=>v*.45))} smoothness={2} castShadow receiveShadow><meshStandardMaterial color={c} roughness={rough} metalness={metal}/></RoundedBox>:<mesh position={p} castShadow receiveShadow><boxGeometry args={s}/><meshStandardMaterial color={c} roughness={rough} metalness={metal}/></mesh>
+}
+// Deterministic procedural surface maps, with no third-party asset requests.
+function surfaceTexture(kind:'wood'|'plaster'){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=1024;
+ const ctx=canvas.getContext('2d');if(!ctx)return null;
+ let seed=kind==='wood'?47:83;
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ if(kind==='wood'){
+  const count=12,width=canvas.width/count;
+  for(let i=0;i<count;i++){
+   const x=i*width,shade=rand()*18-9;
+   ctx.fillStyle=`rgb(${Math.round(139+shade)},${Math.round(105+shade)},${Math.round(76+shade)})`;ctx.fillRect(x,0,width+1,1024);
+   ctx.save();ctx.beginPath();ctx.rect(x,0,width,1024);ctx.clip();
+   for(let j=0;j<135;j++){const px=x+rand()*width,drift=rand()*7-3.5;ctx.strokeStyle=rand()>.47?'rgba(58,35,20,.10)':'rgba(242,210,166,.08)';ctx.lineWidth=.4+rand()*1.4;ctx.beginPath();ctx.moveTo(px,0);ctx.bezierCurveTo(px+drift,300,px-drift,700,px+drift,1024);ctx.stroke()}
+   const offset=Math.floor(rand()*420);for(let y=offset;y<1024;y+=420){ctx.fillStyle='rgba(46,31,22,.24)';ctx.fillRect(x,y,width,1.6)}
+   ctx.restore();ctx.fillStyle='rgba(40,27,20,.29)';ctx.fillRect(x,0,1.2,1024);
+  }
+ }else{
+  ctx.fillStyle='#c9c0b1';ctx.fillRect(0,0,1024,1024);
+  for(let i=0;i<24000;i++){const x=rand()*1024,y=rand()*1024,s=.7+rand()*2.8;ctx.fillStyle=rand()>.5?'rgba(255,250,235,.028)':'rgba(66,53,42,.024)';ctx.fillRect(x,y,s,s)}
+ }
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.anisotropy=4;texture.repeat.set(kind==='wood'?2:3,kind==='wood'?3:2);return texture;
+}
+function TexturedSurfaces(){
+ const wood=useMemo(()=>surfaceTexture('wood'),[]),plaster=useMemo(()=>surfaceTexture('plaster'),[]);
+ useEffect(()=>()=>{wood?.dispose();plaster?.dispose()},[wood,plaster]);
+ return <><mesh position={[0,.012,-.3]} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[10.78,16.76]}/><meshStandardMaterial color="#ffffff" map={wood} roughness={.81}/></mesh>
+ {walls.map((w,i)=><mesh key={i} position={[w.x,1.48,w.z]} castShadow receiveShadow><boxGeometry args={[w.w,2.96,w.d]}/><meshStandardMaterial color="#ffffff" map={plaster} roughness={.96}/></mesh>)}</>
 }
 function Orb({p,s,c}:{p:V;s:V;c:string}){return <mesh position={p} scale={s} castShadow><sphereGeometry args={[1,16,10]}/><meshStandardMaterial color={c} roughness={.85}/></mesh>}
 function Cylinder({p,r,h,c,metal=0}:{p:V;r:number;h:number;c:string;metal?:number}){return <mesh position={p} castShadow receiveShadow><cylinderGeometry args={[r,r,h,24]}/><meshStandardMaterial color={c} roughness={.55} metalness={metal}/></mesh>}
@@ -22,12 +50,12 @@ function Bathroom({light=false}:{light?:boolean}){const tile=light?'#d4cfc3':'#7
 function Window({progress,controls}:{progress:RefObject<number>;controls:RefObject<FreeControls>}){const pane=useRef<THREE.Group>(null);useFrame(()=>{if(pane.current)pane.current.position.set(1.85*(controls.current.active?1:smooth(progress.current,.745,.80)),0,0)});return <group position={[0,0,-8.7]}><Box p={[-.91,1.35,0]} s={[.09,2.7,.12]} c="#53483d"/><Box p={[.91,1.35,0]} s={[.09,2.7,.12]} c="#53483d"/><Box p={[0,2.68,0]} s={[1.9,.1,.12]} c="#53483d"/><group ref={pane}><mesh position={[0,1.35,0]}><boxGeometry args={[1.78,2.65,.025]}/><meshPhysicalMaterial color="#b6c9ca" transparent opacity={.20} roughness={.06} depthWrite={false}/></mesh>{[-.86,.86].map(x=><Box key={x} p={[x,1.35,0]} s={[.045,2.65,.07]} c="#53483d"/>)}</group></group>}
 function House({progress,controls}:{progress:RefObject<number>;controls:RefObject<FreeControls>}){return <>
  <Box p={[0,-.11,-.3]} s={[10.8,.22,16.9]} c="#a08769"/>
- {Array.from({length:27},(_,i)=><Box key={i} p={[-5.2+i*.4,.006,-.3]} s={[.394,.014,16.76]} c={['#ac8864','#b09170','#a38160'][i%3]}/>)}
- {walls.map((w,i)=><group key={i}><Box p={[w.x,1.48,w.z]} s={[w.w,2.96,w.d]} c="#d3c8b7"/><Box p={[w.x,.075,w.z]} s={[w.w+.035,.15,w.d+.035]} c="#998978"/></group>)}
+ <TexturedSurfaces/>
+ {walls.map((w,i)=><group key={i}><Box p={[w.x,.075,w.z]} s={[w.w+.035,.15,w.d+.035]} c="#998978"/></group>)}
  {[-1,1].flatMap(side=>[6,1.8,-2.4,-6.6].map(z=><group key={side+':'+z}><Box p={[side*.95,2.68,z]} s={[.16,.56,1.6]} c="#d3c8b7"/>{[-.78,.78].map(d=><Box key={d} p={[side*.95,1.18,z+d]} s={[.2,2.36,.07]} c="#9e8a73"/>)}<Box p={[side*.95,2.34,z]} s={[.21,.08,1.63]} c="#9e8a73"/></group>))}
  <Box p={[0,3.04,-.3]} s={[10.8,.17,16.9]} c="#d9d0c2"/>
- {rooms.map((r,i)=><group key={r.key} position={[r.side*3.85,0,r.z]} rotation={[0,r.side===-1?Math.PI:0,0]}>{i===0?<Dining/>:i===1?<Kitchen/>:i===2?<Bedroom/>:i===3?<Bathroom/>:i===4?<Bedroom second/>:i===5?<Bathroom light/>:<Lounge/>}<Cylinder p={[0,2.92,0]} r={.23} h={.08} c="#e3d5ba"/><pointLight position={[0,2.65,0]} intensity={3.6} color="#ffdfb1" distance={5} decay={2}/></group>)}
- {[6,1.8,-2.4,-6.6].map(z=><group key={z}><Box p={[0,2.92,z]} s={[.45,.05,.25]} c="#e8d5b0"/><pointLight position={[0,2.65,z]} intensity={1.5} color="#ffe1bf" distance={4}/></group>)}
+ {rooms.map((r,i)=><group key={r.key} position={[r.side*3.85,0,r.z]} rotation={[0,r.side===-1?Math.PI:0,0]}>{i===0?<Dining/>:i===1?<Kitchen/>:i===2?<Bedroom/>:i===3?<Bathroom/>:i===4?<Bedroom second/>:i===5?<Bathroom light/>:<Lounge/>}<Cylinder p={[0,2.92,0]} r={.23} h={.08} c="#e3d5ba"/><pointLight position={[0,2.65,0]} intensity={2.9} color="#ffdfb1" distance={5} decay={2}/></group>)}
+ {[6,1.8,-2.4,-6.6].map(z=><group key={z}><Box p={[0,2.92,z]} s={[.45,.05,.25]} c="#e8d5b0"/><pointLight position={[0,2.65,z]} intensity={1.2} color="#ffe1bf" distance={4}/></group>)}
  <Window progress={progress} controls={controls}/>
  <Box p={[0,-.12,-14.5]} s={[13,.22,12]} c="#747b66"/><Box p={[0,-.005,-14.5]} s={[2.7,.04,12]} c="#b0a496"/>
  {[-4.5,4.5].flatMap(x=>[-10,-14,-18].map(z=><group key={x+':'+z} position={[x,0,z]}><Cylinder p={[0,1.1,0]} r={.12} h={2.2} c="#695642"/><Orb p={[0,2.6,0]} s={[.65,1.6,.65]} c="#526447"/></group>))}
@@ -49,4 +77,4 @@ function CameraWalk({progress,pointer,controls}:{progress:RefObject<number>;poin
  });
  return null
 }
-export default function VisitScene({progress,pointer,controls}:{progress:RefObject<number>;pointer:RefObject<{x:number;y:number}>;controls:RefObject<FreeControls>}){return <Canvas shadows dpr={[1,1.5]} camera={{position:[0,1.65,6],fov:65,near:.05,far:65}} gl={{antialias:true,powerPreference:'high-performance'}} onCreated={({gl})=>{gl.toneMappingExposure=.88}}><color attach="background" args={['#a4a7a1']}/><ambientLight intensity={.38}/><directionalLight position={[2,7,-12]} intensity={1.6} color="#ffe1bd" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12}/><Environment resolution={64} frames={1}><Lightformer intensity={1.4} position={[0,7,0]} rotation={[Math.PI/2,0,0]} scale={[9,8,1]}/></Environment><House progress={progress} controls={controls}/><CameraWalk progress={progress} pointer={pointer} controls={controls}/></Canvas>}
+export default function VisitScene({progress,pointer,controls}:{progress:RefObject<number>;pointer:RefObject<{x:number;y:number}>;controls:RefObject<FreeControls>}){return <Canvas shadows dpr={[1,1.5]} camera={{position:[0,1.65,6],fov:65,near:.05,far:65}} gl={{antialias:true,powerPreference:'high-performance'}} onCreated={({gl})=>{gl.toneMappingExposure=.80}}><color attach="background" args={['#a4a7a1']}/><ambientLight intensity={.29}/><directionalLight position={[2,7,-12]} intensity={1.35} color="#ffe1bd" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12}/><Environment resolution={64} frames={1}><Lightformer intensity={1.4} position={[0,7,0]} rotation={[Math.PI/2,0,0]} scale={[9,8,1]}/></Environment><House progress={progress} controls={controls}/><CameraWalk progress={progress} pointer={pointer} controls={controls}/></Canvas>}
