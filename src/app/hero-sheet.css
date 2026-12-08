@@ -13,12 +13,12 @@
 .blueprint-content h1 em{color:#f5f3ef;font-style:normal}
 .blueprint-description{position:absolute;right:3.8vw;bottom:12%;width:min(24vw,340px);color:#ded7cf;text-shadow:0 2px 10px #1b1b1d}
 .blueprint-description p{font-size:clamp(.9rem,1.25vw,1.2rem);line-height:1.5}
-.blueprint-actions{margin-top:1.1rem;gap:.7rem}.blueprint-actions .cta{background:#b64e5a;padding:.7rem 1rem;font-size:.72rem}.blueprint-actions .secondary{font-size:.72rem}
+.blueprint-actions{margin-top:1.1rem;gap:.7rem}.blueprint-actions .cta{background:#913b47;padding:.7rem 1rem;font-size:.72rem}.blueprint-actions .secondary{font-size:.72rem}
 .blueprint-stage{display:none}
 .blueprint-footer{background:transparent;border:0;min-height:45px;bottom:14px;padding:0 3.8vw;font:500 .62rem/1.4 ui-monospace,monospace;color:#d6ccc4;letter-spacing:.12em}
 .blueprint-steps{gap:.8rem}.blueprint-steps button{min-height:44px;color:#c6bdb5;font-family:inherit;font-size:.62rem;gap:.35rem}.blueprint-steps button[aria-current=step]{color:#ff8a9c}.blueprint-steps button[aria-current=step]:before{background:#ff8a9c}
 .blueprint-scroll{position:absolute;left:50%;transform:translateX(-50%);color:#d6ccc4;display:block}.blueprint-skip{color:#d6ccc4;margin-left:auto}
-.blueprint-meter{bottom:0;height:1px;background:#ffffff15}.blueprint-meter span{background:#b64e5a}
+.blueprint-meter{bottom:0;height:1px;background:#ffffff15}.blueprint-meter span{background:#913b47}
 .blueprint-visual .scene-caption{bottom:64px;right:3.8vw;left:auto;background:none;border:0;font:500 .6rem/1.5 ui-monospace,monospace;color:#d6ccc4;letter-spacing:.13em;padding:0}
 @media(min-width:1001px){body:has(.blueprint-hero) .site-header{height:var(--header-h);background:#1b1b1d;border:0;padding-inline:3.8vw}body:has(.blueprint-hero){--header-h:68px}body:has(.blueprint-hero) .desktop-nav a:last-child{background:transparent;border:1px dashed #ffffff50;color:#f5f3ef}}
 @media(min-width:768px) and (max-width:1050px){.blueprint-hero .blueprint-content h1{font-size:clamp(3.4rem,8vw,5.4rem)}.blueprint-description{width:28vw}.blueprint-scroll{display:none}}
@@ -113,14 +113,14 @@
 .blueprint-replay .replay-arrow{font-size:1.15em;line-height:1}
 .blueprint-replay .replay-fill{
  position:absolute;inset:-1px;z-index:0;pointer-events:none;opacity:0;
- background:var(--launch-control-fill,linear-gradient(90deg,#e5a0a7,#c77b85));
+ background:var(--launch-control-fill,linear-gradient(90deg,#c58a91,#a45b65));
 }
 .blueprint-replay .replay-border{
  position:absolute;inset:-.5px;width:calc(100% + 1px);height:calc(100% + 1px);
  z-index:3;overflow:visible;pointer-events:none;opacity:0;
 }
 .blueprint-replay .replay-border rect{
- stroke:#efb2b7;stroke-width:1px;vector-effect:non-scaling-stroke;
+ stroke:#d39da4;stroke-width:1px;vector-effect:non-scaling-stroke;
  stroke-dasharray:18 82;stroke-dashoffset:0;stroke-linecap:butt;
 }
 .blueprint-replay .replay-marker{
