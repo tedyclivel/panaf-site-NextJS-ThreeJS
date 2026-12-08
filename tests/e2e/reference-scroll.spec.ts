@@ -52,35 +52,46 @@ for(const mode of ['no-preference','reduce'] as const){
 }
 
 
-test('galerie intérieure : espace permanent et curseur directionnel',async({page},info)=>{
+test('galerie intérieure : ouverture large, file finie et curseur directionnel',async({page},info)=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
  const gallery=page.locator('.sr-carousel-interior .sr-gallery-window');
+ const next=gallery.getByRole('button',{name:'Intérieur suivant'}),prev=gallery.getByRole('button',{name:'Intérieur précédent'});
  await gallery.scrollIntoViewIfNeeded();
  const split=()=>gallery.evaluate(el=>{
   const left=el.querySelector('[data-position="-1"]')!.getBoundingClientRect();
   const right=el.querySelector('[data-position="1"]')!.getBoundingClientRect();
   const frame=el.getBoundingClientRect();
-  return {gap:(right.left-left.right)/frame.width,left:Math.abs(left.left-frame.left),right:Math.abs(right.right-frame.right)};
+  return (right.left-left.right)/frame.width;
  });
- const expectedGap=await page.evaluate(()=>matchMedia('(max-width:767px)').matches?.08:.16);
- expect((await split()).gap).toBeCloseTo(expectedGap,2);
+ const expectedGap=await page.evaluate(()=>matchMedia('(max-width:767px)').matches?.20:.49);
+ expect(await split()).toBeCloseTo(expectedGap,2);
+ await expect(gallery.locator('[data-position="0"]')).toHaveCount(0);
  if(info.project.name==='chromium'){
-  const b=(await gallery.boundingBox())!;
-  await page.mouse.move(b.x+b.width*.3,b.y+b.height*.5);
+  const box=(await gallery.boundingBox())!;
+  await page.mouse.move(box.x+box.width*.3,box.y+box.height*.5);
   await expect(gallery).toHaveAttribute('data-direction','prev');
   await expect(gallery.locator('.sr-follow-cursor')).toHaveCSS('opacity','1');
-  await page.mouse.move(b.x+b.width*.7,b.y+b.height*.5);
+  await page.mouse.move(box.x+box.width*.7,box.y+box.height*.5);
   await expect(gallery).toHaveAttribute('data-direction','next');
-  const cursor=(await gallery.locator('.sr-follow-cursor').boundingBox())!;
-  expect(cursor.x+cursor.width/2).toBeCloseTo(b.x+b.width*.7,0);
-  expect(cursor.y+cursor.height/2).toBeCloseTo(b.y+b.height*.5,0);
-  await page.mouse.click(b.x+b.width*.7,b.y+b.height*.5);
- }else await gallery.getByRole('button',{name:'Intérieur suivant'}).click();
+  await page.mouse.click(box.x+box.width*.7,box.y+box.height*.5);
+ }else await next.click();
+ await expect(gallery).toHaveAttribute('data-interior-index','1');
+ const center=gallery.locator('[data-position="0"]');
+ await expect(center).toHaveCount(1);
+ const centered=()=>center.evaluate(el=>{const card=el.getBoundingClientRect(),frame=el.parentElement!.getBoundingClientRect();return Math.abs(card.left+card.width/2-frame.left-frame.width/2)});
+ await expect.poll(centered).toBeLessThan(2);
  await expect(page.locator('.sr-gallery-caption')).toContainText('02 / 04');
- await expect.poll(async()=>(await split()).gap).toBeCloseTo(expectedGap,2);
- const edges=await split();expect(edges.left).toBeLessThan(2);expect(edges.right).toBeLessThan(2);
+ await next.click();await expect(gallery).toHaveAttribute('data-interior-index','2');
+ await next.click();await expect(gallery).toHaveAttribute('data-interior-index','3');
+ await expect(center).toHaveCount(1);
+ await next.click();await expect(gallery).toHaveAttribute('data-interior-index','4');
+ await expect(center).toHaveCount(0);await expect(next).toBeDisabled();
+ await expect(page.locator('.sr-gallery-caption')).toContainText('Fin de la galerie');
+ await prev.click();await expect(gallery).toHaveAttribute('data-interior-index','3');
+ await expect(center).toHaveCount(1);
+ for(const i of [2,1,0,-1]){await prev.click();await expect(gallery).toHaveAttribute('data-interior-index',String(i))}
+ await expect(center).toHaveCount(0);await expect(prev).toBeDisabled();await expect(next).toBeEnabled();
 });
-
 
 test('marbre HD : résolution originale et parallaxe réversible',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
