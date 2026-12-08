@@ -193,7 +193,7 @@ export default function ReferenceScroll({marbleSrc=base+'marble-hd.svg'}:{marble
     <Image src={base+'urban-map.svg'} alt="Plan urbain illustratif, réseau de rues, rivière et quartiers dans des tons bleu nuit et cuivre" fill unoptimized sizes="100vw"/>
    </div>
    <span className="sr-map-label">PLAN D’AMBIANCE · NON GÉOGRAPHIQUE</span>
-   <button type="button" className="sr-button sr-map-button" aria-expanded={mapExpanded} aria-controls="sr-map-art" aria-label={mapExpanded?'Réduire le plan':'Agrandir le plan'} onClick={()=>setMapExpanded(v=>!v)}>
+   <button type="button" className="sr-button sr-map-button" aria-expanded={mapExpanded} aria-controls="sr-map-art" aria-label={mapExpanded?'Réduire le plan':'Plan urbain — Agrandir le plan'} onClick={()=>setMapExpanded(v=>!v)}>
     <span className="sr-map-arrow" aria-hidden="true">{mapExpanded?'−':'↗'}</span>
     <span className="sr-map-cta-text">{mapExpanded?'Réduire':'Plan urbain'}</span>
     <span className="sr-map-towers"><Image src={base+'map-towers.svg'} alt="" fill unoptimized sizes="159px"/></span>
@@ -469,7 +469,7 @@ const styles=`
  min-height:clamp(380px,47vw,820px);padding:0;background:#0d1f39;
  transition:min-height .65s cubic-bezier(.22,.61,.36,1);
 }
-.panaf-scroll .sr-location[data-expanded=true]{min-height:clamp(510px,82svh,1050px)}
+.panaf-scroll .sr-location[data-expanded=true]{min-height:max(calc(clamp(380px,47vw,820px) + 100px),clamp(510px,82svh,1050px))}
 .panaf-scroll .sr-map{position:absolute;inset:0;overflow:hidden}
 .panaf-scroll .sr-map>img{
  object-fit:cover;object-position:50% 50%;transform:scale(1.025);
@@ -496,7 +496,7 @@ const styles=`
 }
 @media(max-width:767px){
  .panaf-scroll .sr-location{min-height:clamp(360px,115vw,560px)}
- .panaf-scroll .sr-location[data-expanded=true]{min-height:78svh}
+ .panaf-scroll .sr-location[data-expanded=true]{min-height:max(calc(clamp(360px,115vw,560px) + 80px),78svh)}
  .panaf-scroll .sr-map-button{right:5vw;bottom:2.6rem;width:min(74vw,270px);height:64px}
  .panaf-scroll .sr-map-label{bottom:.65rem;max-width:90%}
  .sr-map-towers{right:3%;width:35%}
