@@ -1,0 +1,41 @@
+/* Soft optical edges: fade only photographs, never labels, logos or controls.
+   Two intersecting alpha ramps follow the actual image boundary; the local
+   section background (navy, ivory or the 3D world) shows through naturally. */
+:where(.sr-photo-media,.portfolio-image:not(.portfolio-document),.portfolio-intro-photo,.prelude-tower-photo,.prelude-reading-photo,.visit-photo-art,.visit-static figure>div,.scene-poster,.illustration img,.gallery-card img,.launch-project img,.sr-map,.sr-map-towers){
+ --panaf-feather-x:clamp(12px,5%,80px);
+ --panaf-feather-y:clamp(12px,7%,80px);
+ -webkit-mask-image:linear-gradient(to right,transparent,#000 var(--panaf-feather-x),#000 calc(100% - var(--panaf-feather-x)),transparent),linear-gradient(to bottom,transparent,#000 var(--panaf-feather-y),#000 calc(100% - var(--panaf-feather-y)),transparent);
+ -webkit-mask-composite:source-in;
+ mask-image:linear-gradient(to right,transparent,#000 var(--panaf-feather-x),#000 calc(100% - var(--panaf-feather-x)),transparent),linear-gradient(to bottom,transparent,#000 var(--panaf-feather-y),#000 calc(100% - var(--panaf-feather-y)),transparent);
+ mask-composite:intersect;
+}
+.panaf-scroll .sr-photo{background:transparent}
+.panaf-scroll .sr-photo-media{position:absolute;inset:0;overflow:hidden}
+.panaf-scroll .sr-photo:has(figcaption) .sr-photo-media{bottom:26px}
+.panaf-scroll .sr-photo figcaption{background:transparent;color:inherit;padding:4px 8px;bottom:0}
+.panaf-scroll .sr-arch-reveal{background:var(--sr-navy)}
+.panaf-scroll .sr-arch-reveal .sr-photo-media{--panaf-feather-x:clamp(12px,4%,75px);--panaf-feather-y:clamp(12px,6%,85px)}
+.panaf-scroll .portfolio-image{background:transparent}
+.panaf-scroll .portfolio-document{background:transparent}
+.panaf-scroll .portfolio-document img{object-fit:contain}
+.panaf-scroll .sr-map{--panaf-feather-x:2%;--panaf-feather-y:5%}
+.panaf-scroll .sr-map-towers,.launch-project img{--panaf-feather-x:7%;--panaf-feather-y:6%}
+.prelude-tower-photo,.prelude-reading-photo{--panaf-feather-x:7%;--panaf-feather-y:9%}
+.prelude-reading-photo{justify-self:center;width:100%;max-width:1300px}
+.visit-sticky .visit-photo{display:flex;justify-content:center;align-items:center;background-color:transparent}
+.visit-sticky .visit-photo-art{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;--panaf-feather-x:8%;--panaf-feather-y:9%}
+.visit-sticky .visit-photo:is(.visit-photo-facade,.visit-photo-exterior,.visit-fallback:not(.visit-fallback-portrait)) .visit-photo-art{width:100%;height:100%;object-fit:cover}
+.visit-sticky .visit-fallback-portrait{background-color:transparent}
+.visit-sticky:not([data-free=true]) .visit-frame{border:0}
+.visit-sticky:not([data-free=true])::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,#1b1b1d 0%,transparent 5%,transparent 95%,#1b1b1d 100%),linear-gradient(0deg,#1b1b1d 0%,transparent 7%,transparent 93%,#1b1b1d 100%)}
+@media(max-width:767px){
+ :where(.sr-photo-media,.portfolio-image:not(.portfolio-document),.portfolio-intro-photo,.prelude-tower-photo,.prelude-reading-photo,.visit-photo-art,.visit-static figure>div){--panaf-feather-x:5%;--panaf-feather-y:6%}
+ .panaf-scroll .sr-arch-reveal .sr-photo-media{--panaf-feather-x:3%;--panaf-feather-y:5%}
+ .visit-sticky .visit-photo-art{--panaf-feather-x:6%;--panaf-feather-y:7%}
+}
+/* Documents and logos stay fully legible. Transparent ornaments already have
+   natural alpha edges and do not need a rectangular vignette. */
+@media(forced-colors:active){
+ :where(.sr-photo-media,.portfolio-image,.portfolio-intro-photo,.prelude-tower-photo,.prelude-reading-photo,.visit-photo-art,.visit-static figure>div,.scene-poster,.illustration img,.gallery-card img,.launch-project img,.sr-map,.sr-map-towers){mask-image:none;-webkit-mask-image:none}
+ .visit-sticky::after{display:none}
+}
