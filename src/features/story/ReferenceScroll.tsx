@@ -83,12 +83,13 @@ export default function ReferenceScroll(){
      stage.style.setProperty('--sr-p',String(p));stage.style.setProperty('--sr-ring',String(ease(p,.03,.47)));stage.style.setProperty('--sr-reveal',String(ease(p,.14,.63)));
      stage.style.setProperty('--sr-dark',String(ease(p,.87,1)));
      stage.style.setProperty('--sr-draw',String(ease(p,.18,.72)));
+     const outro=stage.querySelector<HTMLElement>('.sr-outro-content');if(outro)outro.inert=ease(p,.14,.63)<.9;
     };
     const pinned=track.matches('.sr-arch-track,.sr-outro-track');
     const st=ScrollTrigger.create({trigger:track,start:pinned?'top top':'top bottom',end:pinned?'bottom bottom':'bottom top',invalidateOnRefresh:true,onUpdate:s=>update(s.progress),onRefresh:s=>update(s.progress)});update(st.progress);return st;
    });
    const frame=requestAnimationFrame(()=>ScrollTrigger.refresh());
-   return()=>{cancelAnimationFrame(frame);triggers.forEach(s=>s.kill());el.classList.remove('sr-motion')};
+   return()=>{cancelAnimationFrame(frame);triggers.forEach(s=>s.kill());const outro=el.querySelector<HTMLElement>('.sr-outro-content');if(outro)outro.inert=false;el.classList.remove('sr-motion')};
   });return()=>mm.revert();
  },[]);
  return <section ref={root} id="art-de-vivre" className="panaf-scroll" aria-label="Architecture, art de vivre et intérieurs">
