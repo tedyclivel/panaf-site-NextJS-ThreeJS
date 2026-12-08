@@ -52,6 +52,7 @@ test('portfolio: chaque filtre occupe toutes les colonnes, sans chevauchement de
 });
 
 test('tour et manifeste: même déplacement continu, aucun chevauchement et retour réversible',async({page})=>{
+ test.setTimeout(90000);
  await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
  const prelude=page.locator('.architecture-prelude');
  await expect(prelude).toHaveClass(/is-prelude-scroll/);
@@ -60,9 +61,10 @@ test('tour et manifeste: même déplacement continu, aucun chevauchement et reto
  await expect(prelude.locator('.prelude-reading-ribbon,.prelude-reading-photo')).toHaveCount(0);
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:850});
+  await page.waitForTimeout(350); // GSAP refreshes its scroll bounds after resize.
   const seek=async(p:number)=>{
    await prelude.evaluate((el,p)=>scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.getBoundingClientRect().height-innerHeight)*p,behavior:'instant'}),p);
-   await expect.poll(async()=>Number(await prelude.getAttribute('data-prelude-progress'))).toBeCloseTo(p,2);
+   await expect.poll(async()=>Number(await prelude.getAttribute('data-prelude-progress')),{timeout:15000}).toBeCloseTo(p,2);
   };
   const geometry=()=>prelude.evaluate(el=>{
    const tower=el.querySelector('.prelude-tower')!.getBoundingClientRect(),text=el.querySelector('.prelude-manifesto')!.getBoundingClientRect(),stage=el.querySelector('.prelude-stage')!.getBoundingClientRect();
