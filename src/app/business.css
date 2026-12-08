@@ -1,0 +1,69 @@
+/* Dedicated business pages, separate from the immersive story. */
+.panaf-business-page{background:#f8f0e8;color:#142338;min-height:100svh}
+.business-heading{padding:calc(var(--header-h,80px) + clamp(2.5rem,5vw,6rem)) 6vw clamp(2.5rem,5vw,5rem);background:#142338;color:#f8f0e8}
+.business-breadcrumb{display:flex;align-items:center;gap:.7rem;font-size:.74rem;letter-spacing:.05em}
+.business-breadcrumb a{color:#f8f0e8;text-decoration:underline;text-underline-offset:4px}
+.business-breadcrumb span{color:#e34a60}
+.panaf-business-page .business-heading h1{font:300 clamp(3.6rem,8.5vw,9rem)/1 'PANAF Decart',var(--font-manrope),sans-serif;letter-spacing:-.055em;margin:2rem 0 1rem}
+.business-heading p{max-width:62ch;line-height:1.6;font-size:clamp(.95rem,1.3vw,1.15rem);margin:0}
+.business-content{padding:clamp(2.5rem,6vw,6rem) 6vw}
+.business-content h2{font:400 clamp(1.6rem,2.8vw,3rem)/1.15 'PANAF Decart',var(--font-manrope),sans-serif;letter-spacing:-.04em;margin:0}
+.land-index-heading{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;margin-bottom:2.2rem}
+.land-index-heading>span{font-size:.75rem;color:#565c63}
+.land-index{border-top:1px solid #14233866}
+.land-index-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.75fr) minmax(0,1fr) minmax(0,.85fr);align-items:center;gap:clamp(.8rem,2vw,2rem);padding:clamp(1.5rem,3vw,3rem) 0;border-bottom:1px solid #14233838}
+.land-index-labels{padding:.85rem 0;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:#545b63}
+.land-index-row>div{min-width:0;display:grid;gap:.5rem}
+.land-name>span{font:300 clamp(2rem,4.5vw,4.8rem)/1.05 'PANAF Decart',var(--font-manrope),sans-serif;letter-spacing:-.05em}
+.land-index-row strong{font-weight:500;font-size:clamp(1rem,1.8vw,1.7rem);font-variant-numeric:tabular-nums}
+.land-index-row small{font-size:.78rem;color:#545b63;line-height:1.5}
+.land-index-row .land-mobile-label{display:none}
+.business-link{display:inline-flex;align-items:center;justify-content:space-between;gap:.7rem;width:fit-content;max-width:100%;min-height:44px;padding:.65rem 1rem;border:1px solid #c8102e;border-radius:99px;color:#a30d25;text-decoration:none;font-size:.8rem;transition:background .2s,color .2s}
+.business-link:hover{background:#c8102e;color:white}
+.land-note{max-width:80ch;font-size:.82rem;line-height:1.65;color:#545b63;margin:1.6rem 0 0}
+.business-contact{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(3rem,9vw,10rem);align-items:start}
+.business-contact-info dl{margin:2rem 0}
+.business-contact-info dl>div{padding:1.35rem 0;border-top:1px solid #14233838}
+.business-contact-info dt{color:#545b63;text-transform:uppercase;letter-spacing:.09em;font-size:.7rem;margin-bottom:.65rem}
+.business-contact-info dd{margin:0;font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.6}
+.business-contact-info dd a{display:block;width:fit-content;overflow-wrap:anywhere}
+.business-contact-info dd a:hover{color:#a30d25;text-decoration:underline}
+.business-contact-form .contact-form{margin-top:2rem;background:transparent;padding:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem}
+.business-contact-form .contact-form>label{min-width:0;font-size:.8rem;font-weight:500}
+.business-contact-form .contact-form>label:has(textarea),.business-contact-form .consent,.business-contact-form .contact-form>p{grid-column:1/-1}
+.business-contact-form .contact-form input:not([type=checkbox]),.business-contact-form textarea{background:transparent;border:0;border-bottom:1px solid #14233866;padding:.8rem 0;border-radius:0;width:100%}
+.business-contact-form .contact-form .consent{font-size:.78rem;line-height:1.5;display:flex;flex-wrap:nowrap;align-items:flex-start;gap:.65rem}
+.business-contact-form .consent input{accent-color:#c8102e;flex:none;margin-top:.2rem}
+.business-contact-form .contact-form button{border:0;border-radius:100px;background:#c8102e;color:white;min-height:50px;padding:.8rem 1.2rem;grid-column:1/-1;justify-self:start}
+.business-contact-form .contact-form button:hover{background:#a30d25}
+.panaf-business-page :is(a,button,input,textarea):focus-visible{outline:2px solid #c8102e;outline-offset:4px}
+/* Footer follows the reference: large negative space, one circular action,
+   two editorial columns, then a restrained bottom line. */
+.panaf-footer{background:#0d1f39;color:#f8f0e8;padding:0 4.1vw clamp(1.5rem,4svh,3.5rem);min-height:100svh;display:grid;grid-template-rows:minmax(360px,1fr) auto auto;gap:clamp(2.5rem,7svh,6rem);box-sizing:border-box}
+.panaf-footer-call{display:grid;place-items:center;min-height:54svh;padding-top:6svh}
+.panaf-footer-disc{display:grid;place-content:center;text-align:center;width:clamp(138px,9.5vw,180px);aspect-ratio:1;border-radius:50%;background:linear-gradient(100deg,#c8102e,#a30d25);color:white;text-transform:uppercase;font:500 .74rem/1.45 'PANAF Gilroy',var(--font-inter),sans-serif;letter-spacing:.03em;text-decoration:none;transition:background .25s,transform .25s}
+.panaf-footer-disc:hover{background:#a30d25;transform:scale(1.035)}
+.panaf-footer-info{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,6rem);align-items:end}
+.panaf-footer-office small{display:block;text-transform:uppercase;letter-spacing:.07em;font-size:.68rem;color:#aab4c3;margin-bottom:.7rem}
+.panaf-footer-office address{font-style:normal;text-transform:uppercase;font-size:clamp(.9rem,1.15vw,1.15rem);line-height:1.5}
+.panaf-footer-contacts{display:flex;flex-wrap:wrap;gap:.4rem 1.15rem;margin-top:.75rem;font-size:.8rem}
+.panaf-footer-contacts a:hover{text-decoration:underline;text-underline-offset:4px}
+.panaf-footer-note{font-size:.76rem;line-height:1.6;color:#aab4c3;max-width:72ch;margin:0;align-self:start}
+.panaf-footer-bottom{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:1.2rem}
+.panaf-footer-hours,.panaf-footer-copyright{font-size:.65rem;line-height:1.5;color:#aab4c3}
+.panaf-footer-copyright{color:#f8f0e8}
+.panaf-footer-actions{display:flex;align-items:center;gap:.55rem}
+.panaf-footer-pill,.panaf-footer-top{display:inline-flex;align-items:center;justify-content:center;gap:.7rem;min-height:42px;padding:.65rem 1.2rem;border-radius:99px;background:#c8102e;color:white;text-transform:uppercase;font-size:.67rem;letter-spacing:.025em;text-decoration:none}
+.panaf-footer-top{width:42px;padding:0}
+.panaf-footer-pill svg,.panaf-footer-top svg{width:17px;height:17px}
+.panaf-footer-pill:hover,.panaf-footer-top:hover{background:#a30d25}
+.panaf-footer a:focus-visible{outline:2px solid #f8f0e8;outline-offset:4px}
+@media(max-width:900px){.land-index-row{grid-template-columns:minmax(0,1.25fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,.8fr)}.panaf-footer-bottom{grid-template-columns:1fr auto}.panaf-footer-hours{grid-column:1/-1}}
+@media(max-width:650px){
+ .business-heading{padding-inline:5vw}.business-content{padding-inline:5vw}
+ .land-index-labels{display:none}.land-index-row{grid-template-columns:1fr 1fr;gap:1rem;padding:1.5rem 0}.land-index-row .land-name,.land-index-row>div:last-child{grid-column:1/-1}.land-index-row .land-mobile-label{display:block;font-size:.65rem;text-transform:uppercase;letter-spacing:.06em}
+ .business-contact{grid-template-columns:1fr;gap:3rem}.business-contact-form .contact-form{grid-template-columns:1fr}
+ .panaf-footer{padding-inline:5vw;grid-template-rows:auto auto auto;gap:2.5rem;min-height:100svh}
+ .panaf-footer-call{min-height:40svh;padding-top:4svh}.panaf-footer-info,.panaf-footer-bottom{grid-template-columns:1fr;gap:1.5rem}.panaf-footer-hours{grid-column:auto}.panaf-footer-actions{justify-content:space-between}
+}
+@media(prefers-reduced-motion:reduce){.panaf-footer-disc,.business-link{transition:none}.panaf-footer-disc:hover{transform:none}}
