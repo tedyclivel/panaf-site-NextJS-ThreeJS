@@ -56,19 +56,29 @@ const interiors=[
  {title:'L’espace courrier',photo:photos.mail},{title:'Les circulations',photo:photos.elevator},
 ];
 const wrap=(n:number,len:number)=>(n%len+len)%len;
+// Four photos and one intentional ivory pause, repeated in both directions.
+// Absolute slot keys stay stable while visible cards travel across the viewport.
+const interiorCycle=[null,1,2,3,0] as const;
+function interiorSlot(n:number){return interiorCycle[wrap(n,interiorCycle.length)]}
+function interiorLeft(slot:number,center:number){
+ const delta=slot-center,sign=Math.sign(delta);
+ let card=0,blank=0;
+ for(let i=Math.min(slot,center);i<Math.max(slot,center);i++){
+  for(const j of [i,i+1]){if(interiorSlot(j)===null)blank+=.5;else card+=.5}
+ }
+ return `calc(50% + ${card*sign} * var(--sr-card) + ${blank*sign} * var(--sr-blank) + ${delta} * var(--sr-spacing) - var(--sr-card) / 2)`;
+}
 function Carousel({kind}:{kind:'life'|'interior'}){
- const slides=kind==='life'?life:interiors;const [index,setIndex]=useState(0);const [interiorIndex,setInteriorIndex]=useState<number|null>(null);const touch=useRef<{x:number;y:number}|null>(null);
- // Initial opening lies between the first two photos. A finite row then
- // passes through the centre, with one empty resting position at either end.
+ const slides=kind==='life'?life:interiors;const [index,setIndex]=useState(0);const [interiorIndex,setInteriorIndex]=useState(0);const touch=useRef<{x:number;y:number}|null>(null);
  const move=(n:number)=>{
   if(kind==='life'){setIndex(i=>Math.max(0,Math.min(slides.length-1,i+n)));return}
-  setInteriorIndex(i=>i===null?(n<0?0:1):Math.max(-1,Math.min(slides.length,i+n)));
+  setInteriorIndex(i=>i+n);
  };
- const canPrev=interiorIndex!==-1,canNext=interiorIndex!==slides.length;
- return <section className={'sr-carousel sr-carousel-'+kind} data-opened={kind==='interior'&&interiorIndex!==null} aria-label={kind==='life'?'Scènes de vie':'Galerie des intérieurs'} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}} onTouchStart={e=>{const t=e.touches[0];if(t)touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],s=touch.current;if(t&&s&&Math.abs(t.clientX-s.x)>55&&Math.abs(t.clientX-s.x)>Math.abs(t.clientY-s.y)*1.4)move(t.clientX<s.x?1:-1);touch.current=null}}>
+ const activeInterior=interiorSlot(interiorIndex);
+ return <section className={'sr-carousel sr-carousel-'+kind} data-opened={kind==='interior'&&activeInterior!==null} aria-label={kind==='life'?'Scènes de vie':'Galerie des intérieurs'} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}} onTouchStart={e=>{const t=e.touches[0];if(t)touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],s=touch.current;if(t&&s&&Math.abs(t.clientX-s.x)>55&&Math.abs(t.clientX-s.x)>Math.abs(t.clientY-s.y)*1.4)move(t.clientX<s.x?1:-1);touch.current=null}}>
   {kind==='life'&&<div className="sr-life-copy"><div className="sr-count">0{index+1}<small>SCÈNE DE VIE</small></div><div className="sr-life-text" aria-live="polite"><h3>{slides[index].title}</h3><p>{life[index].text}</p></div><div className="sr-life-nav"><span>0{index+1} / 0{slides.length}</span><button className="sr-button sr-disc" disabled={index===0} onClick={()=>move(-1)} aria-label="Scène précédente">←</button><button className="sr-button sr-disc" disabled={index===slides.length-1} onClick={()=>move(1)} aria-label="Scène suivante">→</button></div></div>}
-  <div className="sr-gallery-window" data-can-prev={kind==='interior'?canPrev:undefined} data-can-next={kind==='interior'?canNext:undefined}
-   data-interior-index={kind==='interior'?(interiorIndex??'opening'):undefined}
+  <div className="sr-gallery-window" data-interior-index={kind==='interior'?interiorIndex:undefined}
+   data-interior-phase={kind==='interior'?(activeInterior===null?'opening':'photo'):undefined}
    onPointerMove={kind==='interior'?e=>{
     if(e.pointerType!=='mouse')return;
     const el=e.currentTarget,rect=el.getBoundingClientRect();
@@ -81,21 +91,21 @@ function Carousel({kind}:{kind:'life'|'interior'}){
    onPointerLeave={kind==='interior'?e=>{delete e.currentTarget.dataset.pointer}:undefined}
    onPointerCancel={kind==='interior'?e=>{delete e.currentTarget.dataset.pointer}:undefined}
    onPointerDown={kind==='interior'?e=>{if(e.pointerType!=='mouse')delete e.currentTarget.dataset.pointer}:undefined}>
-   {slides.map((slide,i)=>{
-    const delta=wrap(i-index,slides.length);
-    const pos=kind==='interior'?(interiorIndex===null?(i===0?-1:i):i-interiorIndex):delta===0?0:delta===1?1:delta===slides.length-1?-1:2;
-    const left=kind!=='interior'?undefined:interiorIndex===null
-     ?i===0?'calc(var(--sr-edge) - var(--sr-card))':`calc(100% - var(--sr-edge) + ${i-1} * (var(--sr-card) + var(--sr-spacing)))`
-     :`calc((100% - var(--sr-card)) / 2 + ${pos} * (var(--sr-card) + var(--sr-spacing)))`;
-    return <div className="sr-slide" data-position={pos} style={left?{left}:undefined} key={slide.title} aria-hidden={kind==='interior'?Math.abs(pos)>1:pos!==0}><RefPhoto photo={slide.photo}/></div>
+   {kind==='interior'?Array.from({length:9},(_,i)=>interiorIndex+i-4).map(slot=>{
+    const photoIndex=interiorSlot(slot);if(photoIndex===null)return null;
+    const slide=interiors[photoIndex],pos=slot-interiorIndex;
+    return <div className="sr-slide" data-position={pos} data-photo-index={photoIndex} style={{left:interiorLeft(slot,interiorIndex)}} key={slot} aria-hidden={Math.abs(pos)>1}><RefPhoto photo={slide.photo}/></div>
+   }):slides.map((slide,i)=>{
+    const delta=wrap(i-index,slides.length),pos=delta===0?0:delta===1?1:delta===slides.length-1?-1:2;
+    return <div className="sr-slide" data-position={pos} key={slide.title} aria-hidden={pos!==0}><RefPhoto photo={slide.photo}/></div>
    })}
    {kind==='interior'&&<>
-    <button type="button" className="sr-button sr-disc sr-prev" disabled={!canPrev} onClick={()=>move(-1)} aria-label="Intérieur précédent"><span aria-hidden="true">←</span></button>
-    <button type="button" className="sr-button sr-disc sr-next" disabled={!canNext} onClick={()=>move(1)} aria-label="Intérieur suivant"><span aria-hidden="true">→</span></button>
+    <button type="button" className="sr-button sr-disc sr-prev" onClick={()=>move(-1)} aria-label="Intérieur précédent"><span aria-hidden="true">←</span></button>
+    <button type="button" className="sr-button sr-disc sr-next" onClick={()=>move(1)} aria-label="Intérieur suivant"><span aria-hidden="true">→</span></button>
     <span className="sr-follow-cursor" aria-hidden="true"><svg viewBox="0 0 32 20" width="32" height="20" fill="none"><path d="M3 10h25m-8-7 8 7-8 7" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
    </>}
   </div>
-  {kind==='interior'&&<p className="sr-gallery-caption" aria-live="polite">{interiorIndex===null?'Explorer les quatre ambiances':interiorIndex===-1?'Début de la galerie':interiorIndex===slides.length?'Fin de la galerie':('0'+(interiorIndex+1)+' / 0'+slides.length+' — '+slides[interiorIndex].title)}</p>}
+  {kind==='interior'&&<p className="sr-gallery-caption" aria-live="polite">{activeInterior===null?'Explorer les quatre ambiances':('0'+(activeInterior+1)+' / 0'+interiors.length+' — '+interiors[activeInterior].title)}</p>}
  </section>
 }
 
@@ -304,11 +314,11 @@ const styles=`
 }
 
 
-/* Interior gallery: a finite horizontal row, with an ivory opening and empty end positions.
+/* Interior gallery: an endless horizontal row with a recurring ivory opening.
    Mouse interaction is implemented with two accessible half-width hit zones,
    plus one purely decorative cursor that never intercepts clicks. */
 .panaf-scroll .sr-carousel-interior .sr-gallery-window{
- --sr-edge:25.5%;--sr-card:49%;--sr-spacing:1%;--sr-cursor-size:clamp(72px,6.3vw,112px);
+ --sr-edge:25.5%;--sr-card:49%;--sr-blank:47%;--sr-spacing:1%;--sr-cursor-size:clamp(72px,6.3vw,112px);
  position:relative;isolation:isolate;overflow:hidden;background:var(--sr-ivory);
  height:clamp(350px,82svh,950px);touch-action:pan-y;
 }
@@ -355,7 +365,7 @@ const styles=`
 }
 @media(max-width:767px){
  .panaf-scroll .sr-carousel-interior .sr-gallery-window{
-  --sr-edge:40%;--sr-card:80%;--sr-spacing:2%;--sr-cursor-size:50px;height:clamp(310px,105vw,570px)
+  --sr-edge:40%;--sr-card:80%;--sr-blank:16%;--sr-spacing:2%;--sr-cursor-size:50px;height:clamp(310px,105vw,570px)
  }
 }
 @media(prefers-reduced-motion:reduce){
@@ -384,7 +394,7 @@ const styles=`
  .panaf-scroll.sr-motion .sr-life-small img{
   translate:0 calc((.5 - var(--sr-photo-depth,.5))*var(--sr-photo-travel,20%));
  }
- .panaf-scroll.sr-motion .sr-carousel-interior .sr-slide:nth-child(even) img{
+ .panaf-scroll.sr-motion .sr-carousel-interior .sr-slide:is([data-photo-index="1"],[data-photo-index="3"]) img{
   translate:0 calc((.5 - var(--sr-photo-depth,.5))*var(--sr-photo-travel,20%));
  }
  .panaf-scroll.sr-motion .sr-architecture-copy>p{
@@ -423,12 +433,6 @@ const styles=`
  }
 }
 
-/* Disabled end controls do not restart the row or trap the pointer. */
-.panaf-scroll .sr-carousel-interior .sr-gallery-window .sr-disc:disabled{opacity:.35;cursor:default;pointer-events:none;box-shadow:none}
-@media(hover:hover) and (pointer:fine){
- .panaf-scroll .sr-carousel-interior .sr-gallery-window[data-pointer=true][data-direction=prev][data-can-prev=false] .sr-follow-cursor,
- .panaf-scroll .sr-carousel-interior .sr-gallery-window[data-pointer=true][data-direction=next][data-can-next=false] .sr-follow-cursor{opacity:.35}
-}
 @media(prefers-reduced-motion:reduce){
  .panaf-scroll .sr-carousel-interior .sr-gallery-window .sr-slide{transition:none}
 }
