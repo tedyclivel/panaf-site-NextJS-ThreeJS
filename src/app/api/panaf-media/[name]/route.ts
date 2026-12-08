@@ -6,7 +6,8 @@ import pack5 from '@/data/enhanced-media/pack-5';
 import pack6 from '@/data/enhanced-media/pack-6';
 import pack7 from '@/data/enhanced-media/pack-7';
 
-const media={...pack1,...pack2,...pack3,...pack4,...pack5,...pack6,...pack7};
+import pack8 from '@/data/enhanced-media/pack-8';
+const media={...pack1,...pack2,...pack3,...pack4,...pack5,...pack6,...pack7,...pack8};
 export const dynamic='force-static';
 export const runtime='nodejs';
 export function generateStaticParams(){return Object.keys(media).map(name=>({name}))}
