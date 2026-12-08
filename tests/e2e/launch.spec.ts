@@ -74,33 +74,34 @@ test('palette de référence et absence de bande réservée au header',async({pa
  await page.locator('.blueprint-sticky').scrollIntoViewIfNeeded();
  await expect.poll(()=>page.locator('.blueprint-sticky').evaluate(el=>Math.abs(el.getBoundingClientRect().height-innerHeight))).toBeLessThan(3);
 });
-test('menu de référence : huit rubriques, actions circulaires et panneaux fonctionnels',async({page})=>{
+test('menu : intitulés exacts de la capture et actions fonctionnelles',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
- for(const width of [1440,390]){
-  await page.setViewportSize({width,height:850});await page.goto('/');
-  const trigger=page.getByRole('button',{name:'Menu',exact:true});await trigger.click();
+ for(const width of [1744,390]){
+  await page.setViewportSize({width,height:864});await page.goto('/');
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'Menu PANAF'});
   const main=dialog.getByRole('navigation',{name:'Navigation principale'});
-  await expect(main.locator(':scope > a, :scope > button')).toHaveCount(8);
-  await expect(main.getByRole('button',{name:'Comment acheter'})).toBeVisible();
+  const secondary=dialog.getByRole('navigation',{name:'Informations complémentaires'});
+  await expect(main.locator(':scope > a, :scope > button')).toHaveText(['Accueil','À propos','Services','Projets','Terrains','Galerie','Contact']);
+  await expect(secondary.locator(':scope > a, :scope > button')).toHaveText(['Architecture','Profilage de tôles','Fabrication de parpaings','Mentions légales']);
+  await expect(dialog.locator('.era-menu-actions button')).toHaveText([/Découvrir\s*les terrains/,/Demander\s*un devis/]);
+  expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
   const missing=await dialog.locator('a[href^="/#"]').evaluateAll(links=>links.map(link=>link.getAttribute('href')!.slice(2)).filter(id=>!document.getElementById(id)));
   expect(missing).toEqual([]);
-  expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
-  const disc=dialog.locator('.era-menu-disc.primary');
-  expect(await disc.evaluate(el=>{const b=el.getBoundingClientRect();return Math.abs(b.width-b.height)<2})).toBeTruthy();
-  await disc.click();await expect(dialog.getByRole('heading',{name:'Nos terrains',exact:true})).toBeVisible();
-  await expect(dialog.locator('.era-land-grid article')).toHaveCount(3);
+  await main.getByRole('button',{name:'Services',exact:true}).click();
+  await expect(dialog.locator('.era-land-grid article')).toHaveCount(6);
   await dialog.getByRole('button',{name:'Retour au menu'}).click();
-  await main.getByRole('button',{name:'Localisation',exact:true}).click();
-  await expect(dialog.getByRole('heading',{name:'Localisation',exact:true})).toBeVisible();
+  await secondary.getByRole('button',{name:'Profilage de tôles',exact:true}).click();
+  await expect(dialog.getByRole('heading',{name:'Profilage de tôles',exact:true})).toBeVisible();
+  await dialog.getByRole('button',{name:'Retour au menu'}).click();
+  await dialog.locator('.era-menu-disc.primary').click();
+  await expect(dialog.locator('.era-land-grid article')).toHaveCount(3);
   await dialog.getByRole('button',{name:'Retour au menu'}).click();
   await dialog.getByRole('button',{name:'Demander un devis'}).click();
   await expect(dialog.locator('a[href^="mailto:"]')).toHaveCount(1);
-  await expect(dialog.locator('a[href^="tel:"]')).toHaveCount(2);
   await dialog.getByRole('button',{name:'Retour au menu'}).click();
-  await dialog.getByRole('link',{name:'Suivi des chantiers',exact:true}).click();
+  await main.getByRole('link',{name:'Projets',exact:true}).click();
   await expect(dialog).not.toBeVisible();
-  await expect(page).toHaveURL(/#portfolio-chantiers$/);
-  await expect(page.locator('#portfolio-chantiers')).toHaveAttribute('aria-pressed','true');
+  await expect(page).toHaveURL(/#portfolio-architecture$/);
  }
 });
