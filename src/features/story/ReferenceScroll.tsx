@@ -31,9 +31,10 @@ function RefPhoto({photo,className='',sizes='(max-width: 767px) 100vw, 55vw'}:{p
   {failed&&<figcaption>Visuel de remplacement · non contractuel</figcaption>}
  </figure>
 }
-function Marble(){
+function Marble({src}:{src:string}){
+ const preview=base+'marble-preview.svg';
  const [failed,setFailed]=useState(false);
- return <div className="sr-marble">{failed?<span className="sr-marble-missing">Visuel original du marbre à intégrer</span>:<Image src={base+'marble.webp'} alt="Deux disques de marbre entourés d’un anneau doré" fill unoptimized sizes="(max-width: 767px) 85vw, 54vw" onError={()=>setFailed(true)}/>}</div>
+ return <div className="sr-marble"><Image src={failed?preview:src} alt="Deux disques de marbre entourés d’un anneau doré" fill unoptimized sizes="(max-width: 767px) 87vw, 49vw" onError={()=>setFailed(true)}/></div>
 }
 function Ribbon({name}:{name:string}){
  const path=name==='panaf-soph'?'M 985 160 C 730 105 200 236 245 355 C 278 467 652 540 1042 526':'M 835 490 C 1080 350 1230 74 930 130 C 700 170 223 378 174 495 C 135 588 510 420 588 420';
@@ -70,7 +71,7 @@ function Carousel({kind}:{kind:'life'|'interior'}){
 
 const clamp=(n:number)=>Math.min(1,Math.max(0,n));
 const ease=(p:number,a:number,b:number)=>{const t=clamp((p-a)/(b-a));return t*t*(3-2*t)};
-export default function ReferenceScroll(){
+export default function ReferenceScroll({marbleSrc=base+'marble-preview.svg'}:{marbleSrc?:string}){
  const root=useRef<HTMLElement>(null);const [mapExpanded,setMapExpanded]=useState(false);
  useEffect(()=>{const frame=requestAnimationFrame(()=>ScrollTrigger.refresh());return()=>cancelAnimationFrame(frame)},[mapExpanded]);
  useEffect(()=>{
@@ -118,7 +119,7 @@ export default function ReferenceScroll(){
    <span className="sr-map-label">SCHÉMA D’AMBIANCE · NON GÉOGRAPHIQUE</span><button type="button" className="sr-button sr-map-button" aria-expanded={mapExpanded} aria-controls="sr-map-art" onClick={()=>setMapExpanded(v=>!v)}>{mapExpanded?"Réduire le plan":"Agrandir le plan"} <span aria-hidden="true">{mapExpanded?"−":"↗"}</span></button>
   </section>
   <section className="sr-soph-track" data-sr-scroll><div className="sr-stage sr-soph-stage"><h2>UNE TOUCHE<br/>DE RAFFINEMENT</h2><p>La rencontre de la matière, du geste et de la lumière, pour une architecture à l’élégance durable.</p><Ribbon name="panaf-soph"/><p className="sr-soph-after">La lumière et les matières dessinent des espaces à découvrir, du premier regard jusqu’aux détails les plus discrets.</p></div></section>
-  <section id="sr-interieurs" className="sr-ivory sr-interiors"><div className="sr-material-track" data-sr-scroll><div className="sr-stage sr-material-stage"><h2>INTÉRIEURS</h2><Marble/></div></div><div className="sr-interior-editorial sr-pad"><span className="sr-kicker">03 / AU CŒUR DE LA MATIÈRE</span><p>Les volumes, les ouvertures, la pierre et les finitions métalliques composent des atmosphères singulières. Chaque espace est une invitation à découvrir une autre façon d’habiter.</p><small>Les images présentées illustrent une direction artistique ; elles ne constituent pas des photographies de réalisations PANAF.</small></div><Carousel kind="interior"/></section><section className="sr-outro-track" data-sr-scroll><div className="sr-stage sr-outro-stage"><div className="sr-outro-content"><span>04 / DÉCOUVRIR LES ESPACES</span><h2>VISITE<br/>VIRTUELLE</h2><a href="#visite" className="sr-button">Entrer dans la résidence <span aria-hidden="true">↘</span></a></div></div></section>
+  <section id="sr-interieurs" className="sr-ivory sr-interiors"><div className="sr-material-track" data-sr-scroll><div className="sr-stage sr-material-stage"><h2>INTÉRIEURS</h2><Marble src={marbleSrc}/></div></div><div className="sr-interior-editorial sr-pad"><span className="sr-kicker">03 / AU CŒUR DE LA MATIÈRE</span><p>Les volumes, les ouvertures, la pierre et les finitions métalliques composent des atmosphères singulières. Chaque espace est une invitation à découvrir une autre façon d’habiter.</p><small>Les images présentées illustrent une direction artistique ; elles ne constituent pas des photographies de réalisations PANAF.</small></div><Carousel kind="interior"/></section><section className="sr-outro-track" data-sr-scroll><div className="sr-stage sr-outro-stage"><div className="sr-outro-content"><span>04 / DÉCOUVRIR LES ESPACES</span><h2>VISITE<br/>VIRTUELLE</h2><a href="#visite" className="sr-button">Entrer dans la résidence <span aria-hidden="true">↘</span></a></div></div></section>
  </section>
 }
 
@@ -175,7 +176,7 @@ const styles=`
 .sr-material-stage h2{font-size:clamp(3rem,17vw,22rem);position:relative;z-index:1}
 .sr-marble{width:min(49vw,870px);top:23svh}
 .sr-motion .sr-marble{transform:translate(-50%,calc((.5 - var(--sr-p))*10svh));}
-.sr-marble-missing{display:grid;place-items:center;position:absolute;inset:0;font-size:.8rem;color:#6e6258}
+
 .sr-interior-editorial{padding-top:0;min-height:65svh;align-content:center}
 .sr-carousel-interior .sr-gallery-window{height:min(82svh,72vw);min-height:350px}
 .sr-carousel-interior .sr-slide{width:42%;left:29%;transition:transform 1.05s cubic-bezier(.22,.61,.36,1),opacity .5s,width 1.05s,left 1.05s}
