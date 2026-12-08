@@ -1,5 +1,5 @@
 .architecture-prelude{position:relative;background:#0d1f39;color:#f8f0e8;--prelude-gutter:4.1vw}
-.architecture-prelude.is-prelude-scroll{height:460svh}
+.architecture-prelude.is-prelude-scroll{height:calc(100svh + var(--app-prelude-desktop,520svh))}
 .prelude-stage{position:relative;overflow:hidden;isolation:isolate;--prelude-rise:0;--prelude-coil:0;--prelude-manifesto:0;--prelude-dark:0;--prelude-cover:0}
 .is-prelude-scroll .prelude-stage{height:100svh;position:sticky;top:0}
 .prelude-story{position:relative;min-height:140svh}
@@ -21,7 +21,7 @@
 .prelude-cover p{max-width:43ch;margin:10svh 0 2rem;font:500 clamp(.95rem,1.1vw,1.2rem)/1.5 'PANAF Gilroy',var(--font-inter),Arial,sans-serif}
 .prelude-enter{display:inline-flex;align-items:center;gap:1.6rem;padding:.85rem 1.2rem;min-height:44px;border:1px solid #e34a60;color:#f8f0e8}
 .prelude-enter:hover{background:var(--launch-control-fill,linear-gradient(90deg,#ff8a9c,#d32d47));color:#051936}
-@media(max-width:767px){.architecture-prelude.is-prelude-scroll{height:400svh}.prelude-story h2{top:19svh;font-size:clamp(2.5rem,10vw,5rem)}.prelude-tower{left:22%;width:72%;top:43svh;height:76svh}.prelude-spiral{left:-15%;width:112%;top:40svh;height:85svh}.prelude-manifesto{left:6%;width:88%;top:135svh;font-size:clamp(1.1rem,4.5vw,2rem)}.prelude-cover{padding-top:22svh}.prelude-cover h2{font-size:11.4vw}.prelude-cover p{margin-top:8svh;font-size:.94rem}}
+@media(max-width:767px){.architecture-prelude.is-prelude-scroll{height:calc(100svh + var(--app-prelude-mobile,440svh))}.prelude-story h2{top:19svh;font-size:clamp(2.5rem,10vw,5rem)}.prelude-tower{left:22%;width:72%;top:43svh;height:76svh}.prelude-spiral{left:-15%;width:112%;top:40svh;height:85svh}.prelude-manifesto{left:6%;width:88%;top:135svh;font-size:clamp(1.1rem,4.5vw,2rem)}.prelude-cover{padding-top:22svh}.prelude-cover h2{font-size:11.4vw}.prelude-cover p{margin-top:8svh;font-size:.94rem}}
 @media(prefers-reduced-motion:reduce){.architecture-prelude .prelude-story{height:auto;min-height:0;padding:8rem var(--prelude-gutter) 3rem}.prelude-story h2,.prelude-tower,.prelude-manifesto{position:relative;inset:auto;width:auto}.prelude-tower{width:min(100%,550px);height:70svh;margin:2rem auto}.prelude-manifesto{opacity:1}.prelude-spiral,.prelude-dark{display:none}.prelude-cover{min-height:60svh}}
 
 .is-prelude-scroll .prelude-cover[data-cover-visible=false]{visibility:hidden;pointer-events:none}
@@ -31,3 +31,22 @@
 .architecture-prelude:not(.is-prelude-scroll) .prelude-manifesto{opacity:1}
 .architecture-prelude:not(.is-prelude-scroll) .prelude-spiral,.architecture-prelude:not(.is-prelude-scroll) .prelude-dark{display:none}
 @media(max-width:767px){.is-prelude-scroll .prelude-story{transform:translateY(calc(var(--prelude-rise)*-68svh - var(--prelude-dark)*12svh))}.prelude-cover h2{font-size:10.6vw}}
+
+/* The manifesto alone receives the red editorial gradient. */
+.prelude-manifesto{
+ color:#e34a60;
+ background:linear-gradient(175deg,#ff8b9b 0%,#e34a60 46%,#c8102e 100%);
+ background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.is-prelude-scroll .prelude-manifesto{
+ top:126svh;transform:translateY(-50%);text-wrap:balance;
+}
+@media(max-width:767px){
+ .is-prelude-scroll .prelude-manifesto{top:118svh}
+}
+@media(prefers-reduced-motion:reduce){
+ .is-prelude-scroll .prelude-manifesto{transform:none}
+}
+@media(forced-colors:active){
+ .prelude-manifesto{background:none;-webkit-text-fill-color:CanvasText;color:CanvasText}
+}
