@@ -28,7 +28,7 @@ test('galeries, plan illustratif et accès à la visite',async({page})=>{
  await expect(gallery).toHaveAttribute('data-opened','true');
  await expect(gallery.locator('.sr-gallery-caption')).toContainText('02 / 04');
  await gallery.getByRole('button',{name:'Intérieur précédent'}).click();
- await expect(gallery.locator('.sr-gallery-caption')).toContainText('01 / 04');
+ await expect(gallery.locator('.sr-gallery-caption')).toContainText('Explorer les quatre ambiances');
  const map=root.getByRole('button',{name:'Agrandir le plan'});await map.click();await expect(root.getByRole('button',{name:'Réduire le plan'})).toHaveAttribute('aria-expanded','true');
  await expect(root.getByRole('link',{name:'Entrer dans la résidence'})).toHaveAttribute('href','#visite');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
@@ -52,7 +52,7 @@ for(const mode of ['no-preference','reduce'] as const){
 }
 
 
-test('galerie intérieure : ouverture large, file finie et curseur directionnel',async({page},info)=>{
+test('galerie intérieure : ouverture large, boucle infinie et curseur directionnel',async({page},info)=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
  const gallery=page.locator('.sr-carousel-interior .sr-gallery-window');
  const next=gallery.getByRole('button',{name:'Intérieur suivant'}),prev=gallery.getByRole('button',{name:'Intérieur précédent'});
@@ -81,16 +81,21 @@ test('galerie intérieure : ouverture large, file finie et curseur directionnel'
  const centered=()=>center.evaluate(el=>{const card=el.getBoundingClientRect(),frame=el.parentElement!.getBoundingClientRect();return Math.abs(card.left+card.width/2-frame.left-frame.width/2)});
  await expect.poll(centered).toBeLessThan(2);
  await expect(page.locator('.sr-gallery-caption')).toContainText('02 / 04');
- await next.click();await expect(gallery).toHaveAttribute('data-interior-index','2');
- await next.click();await expect(gallery).toHaveAttribute('data-interior-index','3');
- await expect(center).toHaveCount(1);
- await next.click();await expect(gallery).toHaveAttribute('data-interior-index','4');
- await expect(center).toHaveCount(0);await expect(next).toBeDisabled();
- await expect(page.locator('.sr-gallery-caption')).toContainText('Fin de la galerie');
- await prev.click();await expect(gallery).toHaveAttribute('data-interior-index','3');
- await expect(center).toHaveCount(1);
- for(const i of [2,1,0,-1]){await prev.click();await expect(gallery).toHaveAttribute('data-interior-index',String(i))}
- await expect(center).toHaveCount(0);await expect(prev).toBeDisabled();await expect(next).toBeEnabled();
+ for(const i of [2,3,4,5,6,7,8,9,10]){
+  await next.click();await expect(gallery).toHaveAttribute('data-interior-index',String(i));
+  await expect(center).toHaveCount(i%5===0?0:1);
+  if(i%5===0){expect(await split()).toBeCloseTo(expectedGap,2);await expect(gallery).toHaveAttribute('data-interior-phase','opening')}
+  else {await expect.poll(centered).toBeLessThan(2);await expect(center).toHaveAttribute('data-photo-index',String(i%5===4?0:i%5))}
+  await expect(next).toBeEnabled();await expect(prev).toBeEnabled();
+ }
+ for(let i=9;i>=-6;i--){
+  await prev.click();await expect(gallery).toHaveAttribute('data-interior-index',String(i));
+  const phase=(i%5+5)%5;
+  await expect(center).toHaveCount(phase===0?0:1);
+  if(phase!==0)await expect(center).toHaveAttribute('data-photo-index',String(phase===4?0:phase));
+  await expect(prev).toBeEnabled();
+ }
+ expect(await gallery.locator('.sr-slide').count()).toBeLessThanOrEqual(9);
 });
 
 test('marbre HD : résolution originale et parallaxe réversible',async({page})=>{
