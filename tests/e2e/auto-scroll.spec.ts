@@ -80,3 +80,51 @@ test('visite automatique : le mode images continue si la 3D est indisponible',as
  await page.keyboard.press('Escape');
  await expect(control).toHaveAttribute('data-mode','paused');
 });
+
+
+test('démo : chaque carrousel est présenté une fois avant la reprise verticale',async({page})=>{
+ test.setTimeout(120000);
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.goto('/#art-de-vivre');
+ const control=page.locator('.panaf-autoscroll');
+ for(const kind of ['life','interior']){
+  const carousel=page.locator('[data-auto-carousel="'+kind+'"]');
+  const steps=kind==='life'?5:6;
+  await expect(carousel).toHaveAttribute('data-auto-steps',String(steps));
+  await carousel.evaluate(el=>{
+   const rect=el.getBoundingClientRect();
+   const focus=rect.height>innerHeight?(el.querySelector('.sr-gallery-window')?.getBoundingClientRect()??rect):rect;
+   scrollTo({top:Math.max(0,scrollY+focus.top+(focus.height-innerHeight)/2-70),behavior:'instant'});
+  });
+  // Start from a manually selected slide; the demo must still show the whole collection.
+  await carousel.evaluate(el=>el.dispatchEvent(new CustomEvent('panaf:auto-carousel',{detail:2})));
+  await expect(carousel).toHaveAttribute('data-auto-step','2');
+  await control.getByRole('button',{name:'Lancer le défilement automatique'}).click();
+  await expect(control).toHaveAttribute('data-carousel-state',kind,{timeout:10000});
+  await expect(carousel).toHaveAttribute('data-auto-step','0');
+  const y=await page.evaluate(()=>scrollY);
+  for(let step=1;step<steps;step++){
+   await expect(carousel).toHaveAttribute('data-auto-step',String(step),{timeout:12000});
+   expect(Math.abs(await page.evaluate(()=>scrollY)-y)).toBeLessThan(6);
+   if(kind==='life')await expect(carousel.locator('.sr-life-nav>span')).toHaveText('0'+(step+1)+' / 05');
+   else if(step<5)await expect(carousel.locator('.sr-slide[data-position="0"]')).toHaveCount(1);
+   else await expect(carousel.locator('.sr-gallery-window')).toHaveAttribute('data-interior-phase','opening');
+   if(step===2){
+    await control.getByRole('button',{name:'Mettre en pause le défilement automatique'}).click();
+    await expect(control).toHaveAttribute('data-mode','paused');
+    await page.waitForTimeout(4200);
+    await expect(carousel).toHaveAttribute('data-auto-step','2');
+    await control.getByRole('button',{name:'Lancer le défilement automatique'}).click();
+   }
+  }
+  await expect(control).not.toHaveAttribute('data-carousel-state',kind,{timeout:12000});
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(y+20);
+  await expect(carousel).toHaveAttribute('data-auto-step',String(steps-1));
+  await page.keyboard.press('Escape');
+  await expect(control).toHaveAttribute('data-mode','paused');
+ }
+ // Infinite manual mode is unaffected at the end of the automatic cycle.
+ const interior=page.locator('[data-auto-carousel="interior"]');
+ await interior.getByRole('button',{name:'Intérieur suivant'}).click();
+ await expect(interior).toHaveAttribute('data-auto-step','6');
+});
