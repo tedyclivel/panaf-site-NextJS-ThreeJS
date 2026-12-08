@@ -44,7 +44,15 @@ function DraftDetails({progress}:{progress:RefObject<number>}){
 function Landscape({progress}:{progress:RefObject<number>}){const group=useRef<THREE.Group>(null);useFrame(()=>{if(group.current){const t=smooth(progress.current,.72,.88);group.current.scale.setScalar(Math.max(.001,t));group.current.visible=t>.01}});return <group ref={group} scale={.001}>{[[-4.85,0,-2.4],[4.85,0,-2.2],[4.85,0,.2],[-4.85,0,1.2]].map(([x,y,z],i)=><group key={i} position={[x,y,z]}><mesh position={[0,1.15,0]} castShadow><cylinderGeometry args={[.045,.085,2,7]}/><meshStandardMaterial color="#765c43"/></mesh>{Array.from({length:8},(_,j)=><group key={j} position={[0,2.12,0]} rotation={[0,j*Math.PI/4,0]}><mesh position={[.40,.02,0]} rotation={[0,0,-.30]} castShadow><sphereGeometry args={[.52,8,5]}/><meshStandardMaterial color={j%2?'#4b6445':'#66815a'}/></mesh></group>)}</group>)}</group>}
 const footprint=[-5.4,5.4,-3.7,3.7] as const;
 function Rig({progress}:{progress:RefObject<number>}){
- const bounds=useMemo(()=>{const points:THREE.Vector3[]=[];for(const x of [footprint[0],footprint[1]])for(const y of [0,4.96])for(const z of [footprint[2],footprint[3]])points.push(new THREE.Vector3(x,y,z));return points},[]);
+ const bounds=useMemo(()=>{
+  const points:THREE.Vector3[]=[];
+  // Fit the actual villa silhouette rather than an oversized empty bounding box.
+  for(const part of parts){for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1])points.push(new THREE.Vector3(part.p[0]+x*part.s[0]/2,part.p[1]+y*part.s[1]/2,part.p[2]+z*part.s[2]/2))}
+  // Preserve the full conceptual landscape at the completed keyframe.
+  for(const [x,z] of [[-4.85,-2.4],[4.85,-2.2],[4.85,.2],[-4.85,1.2]])for(const dx of [-.94,.94])for(const dz of [-.94,.94])points.push(new THREE.Vector3(x+dx,2.7,z+dz));
+  return points
+ },[]);
+ const groundBounds=useMemo(()=>[new THREE.Vector3(footprint[0],0,footprint[2]),new THREE.Vector3(footprint[1],0,footprint[2]),new THREE.Vector3(footprint[0],0,footprint[3]),new THREE.Vector3(footprint[1],0,footprint[3])],[]);
  const projected=useMemo(()=>new THREE.Vector3(),[]);const last=useRef({p:-1,width:0,height:0});
  const direction=useMemo(()=>new THREE.Vector3(),[]);
  const target=useMemo(()=>new THREE.Vector3(),[]);
@@ -55,13 +63,13 @@ function Rig({progress}:{progress:RefObject<number>}){
  direction.set(Math.sin(angle)*Math.cos(elevation),Math.sin(elevation),Math.cos(angle)*Math.cos(elevation));
  target.set(0,THREE.MathUtils.lerp(mobile?1.0:2.65,2.35,reveal),0);
  const place=(radius:number)=>{camera.position.copy(direction).multiplyScalar(radius).add(target);camera.lookAt(target);camera.updateMatrixWorld()};
- const extent=(onlyGround:boolean)=>{let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const v of bounds){if(onlyGround&&v.y!==0)continue;projected.copy(v).project(camera);minX=Math.min(minX,projected.x);maxX=Math.max(maxX,projected.x);minY=Math.min(minY,projected.y);maxY=Math.max(maxY,projected.y)}return {width:(maxX-minX)/2,height:(maxY-minY)/2,minY,maxY}};
+ const extent=(onlyGround:boolean)=>{let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const v of (onlyGround?groundBounds:bounds)){projected.copy(v).project(camera);minX=Math.min(minX,projected.x);maxX=Math.max(maxX,projected.x);minY=Math.min(minY,projected.y);maxY=Math.max(maxY,projected.y)}return {width:(maxX-minX)/2,height:(maxY-minY)/2,minY,maxY}};
  // Fit to the projected geometry, never shrink to a miniature at the final keyframe.
  // The final shot occupies as much of the viewport as its aspect ratio permits.
  camera.fov=mobile?43:39;camera.updateProjectionMatrix();
- const wantedWidth=mobile?.98:.87,wantedHeight=mobile?.64:.92;
+ const wantedWidth=mobile?.99:.98,wantedHeight=mobile?.79:.97;
  let lo=7,hi=40;for(let i=0;i<14;i++){const mid=(lo+hi)/2;place(mid);const e=extent(false);if(e.width>wantedWidth||e.height>wantedHeight)lo=mid;else hi=mid}
- const initial=mobile?Math.max(hi*.87,9):10.2;
+ const initial=mobile?Math.max(hi*.87,9):9.8;
  // No extra pull-back after materialisation; final pose holds over the last 12%.
  place(THREE.MathUtils.lerp(initial,hi,reveal));
  const e=extent(p<.12);gl.domElement.dataset.modelWidth=e.width.toFixed(3);gl.domElement.dataset.modelHeight=e.height.toFixed(3);gl.domElement.dataset.cameraDistance=camera.position.distanceTo(target).toFixed(3);
