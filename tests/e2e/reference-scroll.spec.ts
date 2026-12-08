@@ -142,3 +142,19 @@ test('photographies : parallaxe indépendante, réversible et sans bords vides',
  await page.emulateMedia({reducedMotion:'reduce'});
  await expect(page.locator('.sr-architecture-image img')).toHaveCSS('translate','none');
 });
+
+
+test('plan urbain : visuels chargés, bouton en angle et agrandissement réversible',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ const section=page.getByRole('region',{name:'Plan d’ambiance'}),map=section.locator('.sr-map img'),tower=section.locator('.sr-map-towers img');
+ await section.scrollIntoViewIfNeeded();
+ await expect.poll(()=>map.evaluate(e=>(e as HTMLImageElement).naturalWidth)).toBe(1600);
+ await expect.poll(()=>tower.evaluate(e=>(e as HTMLImageElement).naturalWidth)).toBe(159);
+ const button=section.getByRole('button',{name:'Agrandir le plan'});
+ const bounds=()=>section.evaluate(e=>{const b=e.getBoundingClientRect(),c=e.querySelector('button')!.getBoundingClientRect();return {height:b.height,right:b.right-c.right,bottom:b.bottom-c.bottom,width:b.width}});
+ const initial=await bounds();expect(initial.right).toBeLessThan(initial.width*.1);expect(initial.bottom).toBeLessThan(60);
+ await button.click();await expect(section).toHaveAttribute('data-expanded','true');
+ await expect.poll(async()=>(await bounds()).height).toBeGreaterThan(initial.height);
+ await section.getByRole('button',{name:'Réduire le plan'}).click();
+ await expect(section).toHaveAttribute('data-expanded','false');
+});
