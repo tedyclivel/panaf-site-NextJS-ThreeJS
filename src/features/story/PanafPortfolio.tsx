@@ -9,7 +9,7 @@ export default function PanafPortfolio(){
  const root=useRef<HTMLElement>(null);
  const selected=enhancedMedia.filter(item=>item.category===category);
  // Balance complete rows: 4 → 2+2; 7 → 3+2+2; 3 → 3; 6 → 3+3.
- const twoColumnTail=selected.length%3===1?4: selected.length%3===2?2:0;
+ const twoColumnTail=selected.length===1?1:selected.length%3===1?4:selected.length%3===2?2:0;
  const twoColumnStart=selected.length-twoColumnTail;
  useEffect(()=>{
   const el=root.current;if(!el)return;
@@ -31,7 +31,11 @@ export default function PanafPortfolio(){
  },[category]);
  return <section ref={root} id="panaf-activites" className="panaf-portfolio" aria-labelledby="portfolio-title">
   <style>{styles}</style>
-  <header className="portfolio-intro"><div><span>GROUPE PANAFRICAIN / NOS MÉTIERS</span><h2 id="portfolio-title">De la vision<br/>à la réalité.</h2><p>Découvrez les équipes, les métiers et les perspectives architecturales à travers les visuels fournis par PANAF.</p></div><Image className="portfolio-logo" src={enhancedSrc('logo.png')} width={1270} height={340} alt="Groupe Panafricain" unoptimized sizes="(max-width: 767px) 50vw, 20vw"/></header>
+  <header className="portfolio-intro">
+   <div className="portfolio-intro-copy"><span>GROUPE PANAFRICAIN / NOS MÉTIERS</span><h2 id="portfolio-title">De la vision<br/>à la réalité.</h2><i className="portfolio-red-rule" aria-hidden="true"/><p>Découvrez les équipes, les métiers et les perspectives architecturales qui donnent forme aux projets de PANAF.</p></div>
+   <div className="portfolio-intro-visual"><Image className="portfolio-logo" src={enhancedSrc('logo.png')} width={1270} height={340} alt="Groupe Panafricain" unoptimized sizes="(max-width: 767px) 45vw, 18vw"/><div className="portfolio-intro-photo"><Image src={enhancedSrc('panaf-projet-hd.webp')} alt="Perspective architecturale du bâtiment Sa Majesté Nga Ayissi" fill unoptimized sizes="(max-width: 767px) 90vw, 52vw"/></div><small>Perspective fournie par PANAF · non contractuelle</small></div>
+  </header>
+  <div className="portfolio-heading"><span>LES VISUELS DU GROUPE</span><h3>Notre Portfolio</h3><p>Explorez les projets, les équipes et les activités présentés par PANAF.</p></div>
   <div className="portfolio-tabs" role="group" aria-label="Catégories des images">{categories.map(c=><button key={c} type="button" aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div>
   <div className="portfolio-grid" aria-live="polite">{selected.map((item,i)=><figure key={item.file} className={'portfolio-card '+(i===0&&category!=='Publications'?'portfolio-featured':'')} data-portfolio-photo data-wide={i>=twoColumnStart&&twoColumnTail>0}>
    <div className={'portfolio-image '+(category==='Publications'?'portfolio-document':'')}><Image src={enhancedSrc(item.file)} alt={item.title} fill unoptimized sizes="(max-width: 480px) 90vw, (max-width: 767px) 45vw, 46vw"/></div>
@@ -64,4 +68,35 @@ const styles=`
 @media(max-width:767px){.panaf-portfolio{padding:4rem 5vw}.portfolio-intro{flex-direction:column-reverse;gap:1.1rem}.portfolio-logo{width:48vw;max-width:200px}.portfolio-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.portfolio-grid .portfolio-card{grid-column:span 1}.portfolio-grid .portfolio-card:last-child:nth-child(odd){grid-column:1/-1}.portfolio-grid .portfolio-card:last-child:nth-child(odd) .portfolio-image:not(.portfolio-document){aspect-ratio:16/9}.portfolio-tabs{gap:.4rem}.portfolio-tabs button{padding:.6rem .8rem;font-size:.8rem}.portfolio-card figcaption strong{font-size:.86rem}}
 @media(max-width:480px){.portfolio-grid{grid-template-columns:1fr}.portfolio-grid .portfolio-card{grid-column:1/-1}.portfolio-grid .portfolio-card .portfolio-image:not(.portfolio-document){aspect-ratio:4/3}}
 @media(prefers-reduced-motion:reduce){.portfolio-image img{transform:none}.portfolio-tabs button{transition:none}}
+/* Editorial introduction + centered collection, matching approved design. */
+.panaf-scroll .panaf-portfolio{padding-top:clamp(3.5rem,6vw,7rem)}
+.panaf-scroll .portfolio-intro{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(1.5rem,4vw,5rem);align-items:center;margin-bottom:clamp(3rem,7vw,8rem)}
+.panaf-scroll .portfolio-intro h2{font-size:clamp(2.9rem,6.4vw,8rem);margin:1.2rem 0;line-height:1.02}
+.portfolio-red-rule{display:block;width:3.5rem;height:2px;background:#c8102e;margin:1.5rem 0}
+.panaf-scroll .portfolio-intro p{max-width:47ch;line-height:1.65}
+.portfolio-intro-visual{display:grid;gap:.7rem;min-width:0}
+.portfolio-intro-visual .portfolio-logo{justify-self:end;width:clamp(130px,18vw,260px);margin:0}
+.portfolio-intro-photo{position:relative;aspect-ratio:16/10;overflow:hidden}
+.portfolio-intro-photo img{object-fit:cover}
+.portfolio-intro-visual small{font-size:.68rem;text-align:right;color:#555}
+.portfolio-heading{text-align:center;margin-bottom:clamp(1.5rem,3vw,3rem)}
+.portfolio-heading>span{display:flex;justify-content:center;align-items:center;gap:1rem;letter-spacing:.17em;font-size:.72rem}
+.portfolio-heading>span:before,.portfolio-heading>span:after{content:'';height:1px;width:2.6rem;background:#c8102e}
+.panaf-scroll .portfolio-heading h3{font:400 clamp(2.5rem,5.5vw,6rem)/1.1 Georgia,serif;letter-spacing:-.045em;margin:.65rem 0}
+.panaf-scroll .portfolio-heading p{color:#555;line-height:1.55}
+.panaf-scroll .portfolio-tabs{justify-content:center;margin-bottom:clamp(1.5rem,3vw,3rem)}
+.panaf-scroll .portfolio-grid{row-gap:clamp(1.5rem,4vw,4rem)}
+.panaf-scroll .portfolio-card figcaption{padding:.75rem .5rem 0;gap:.45rem}
+.portfolio-card figcaption:before{content:'';height:1px;width:2.8rem;background:#c8102e}
+.panaf-scroll .portfolio-card figcaption strong{font:400 clamp(1.2rem,2.05vw,2.5rem)/1.16 Georgia,serif;letter-spacing:-.025em}
+.panaf-scroll .portfolio-card figcaption small{font-size:clamp(.7rem,.9vw,.9rem)}
+.panaf-scroll .portfolio-image:not(.portfolio-document){aspect-ratio:16/11}
+@media(max-width:767px){
+ .panaf-scroll .portfolio-intro{grid-template-columns:1fr;gap:1.5rem;margin-bottom:3rem}
+ .panaf-scroll .portfolio-intro h2{font-size:clamp(3rem,10vw,5rem)}
+ .portfolio-intro-visual .portfolio-logo{width:150px}
+ .portfolio-intro-photo{aspect-ratio:16/10}
+ .panaf-scroll .portfolio-tabs{gap:.5rem}
+}
+
 `;
