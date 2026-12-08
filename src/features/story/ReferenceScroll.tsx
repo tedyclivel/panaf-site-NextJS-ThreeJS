@@ -174,7 +174,7 @@ export default function ReferenceScroll({marbleSrc=base+'marble-hd.svg'}:{marble
   </section>
   <section className="sr-life sr-pad"><div className="sr-life-mosaic"><RefPhoto photo={photos.couple} className="sr-life-large"/><RefPhoto photo={photos.family} className="sr-life-small"/><p>Un lieu de vie se construit aussi autour des moments partagés, des rencontres et des plaisirs simples. PANAF accompagne les projets d’habitat qui s’inscrivent dans le quotidien.</p></div><p className="sr-life-note">Des espaces pensés pour le confort, les usages et le lien avec leur environnement.</p><Carousel kind="life"/></section>
   <PanafPortfolio/>
-  <section className="sr-location" data-expanded={mapExpanded} aria-label="Plan d’ambiance">
+  <section id="plan-urbain" className="sr-location" data-expanded={mapExpanded} aria-label="Plan d’ambiance">
    <div id="sr-map-art" className="sr-map">
     <Image src={base+'urban-map.svg'} alt="Plan urbain illustratif, réseau de rues, rivière et quartiers dans des tons bleu nuit et cuivre" fill unoptimized sizes="100vw"/>
    </div>
