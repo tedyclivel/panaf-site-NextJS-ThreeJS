@@ -74,7 +74,7 @@ function Rig({progress}:{progress:RefObject<number>}){
  const fit=(ground:boolean,width:number,height:number)=>{let lo=7,hi=60;for(let i=0;i<16;i++){const mid=(lo+hi)/2;place(mid);const e=extent(ground);if(e.width>width||e.height>height)lo=mid;else hi=mid}return hi};
  const residenceRadius=fit(false,wantedWidth,wantedHeight);
  // The plan intentionally extends beyond the top/bottom on wide displays.
- const sheetRadius=fit(true,mobile?1.22:1.06,mobile?1.12:1.33);
+ const sheetRadius=fit(true,mobile?1.35:1.30,mobile?1.28:1.62);
  const initial=mobile?Math.max(residenceRadius*.87,9):9.8;
  const residenceView=THREE.MathUtils.lerp(initial,residenceRadius,reveal);
  place(THREE.MathUtils.lerp(sheetRadius,residenceView,sheetBlend));

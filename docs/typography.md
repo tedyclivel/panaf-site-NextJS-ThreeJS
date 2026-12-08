@@ -1,0 +1,5 @@
+# Typographie PANAF
+
+La palette est extraite des feuilles CSS de référence fournies : bleu #051936, ivoire #f8f0e8, cuivre #cf8f7d, dégradé des boutons 90deg #dda086 / #c1816f, halo externe. Decart Regular est réservé au grand titre d'ouverture et au menu. Gilroy Medium/Bold est déclaré pour les textes et contrôles ; le titre serif du Blueprint est conservé pour respecter la référence Arising. Le fichier Decart fourni ne couvre pas tous les caractères accentués : une police de repli est prévue.
+
+Les trois fichiers de police transmis portent des mentions de copyright. Le dépôt public ne contient donc pas leurs binaires. Si vous disposez des droits d'utilisation web, placez les fichiers originaux dans `public/fonts/` : Gilroy-Medium.woff, Gilroy-Bold.woff et Decart-Regular.woff2. Les déclarations sont activées automatiquement au démarrage/build en présence des fichiers. En leur absence, les polices existantes Inter/Manrope restent disponibles. Ne publiez les binaires qu'avec les droits appropriés.

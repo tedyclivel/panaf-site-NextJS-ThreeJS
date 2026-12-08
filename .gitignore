@@ -12,3 +12,7 @@ test-results/
 # Les archives client brutes et titres fonciers ne doivent pas être ajoutés.
 ONANA.zip
 README-MEDIAS.txt
+
+# Licensed client-provided webfonts: local installation only.
+public/fonts/Gilroy-*.woff
+public/fonts/Decart-*.woff2
