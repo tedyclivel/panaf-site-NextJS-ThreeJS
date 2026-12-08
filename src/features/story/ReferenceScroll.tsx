@@ -11,7 +11,7 @@ const base='/images/reference-scroll/';
 type Photo={file:string;fallback:string;alt:string};
 const photos={
  tower:{file:'tower.webp',fallback:'/images/visit/ref-tower.webp',alt:'Tour aux lignes verticales et à la façade dorée'},
- entrance:{file:enhancedSrc('panaf-projet-hd.webp'),fallback:enhancedSrc('perspective-batiment.webp'),alt:'Perspective architecturale du bâtiment Sa Majesté Nga Ayissi fournie par PANAF'},
+ entrance:{file:'/images/reference-scroll/panaf-projet-hd.svg',fallback:enhancedSrc('perspective-batiment.webp'),alt:'Perspective architecturale du bâtiment Sa Majesté Nga Ayissi fournie par PANAF'},
  architects:{file:enhancedSrc('equipe-terrain.webp'),fallback:'/images/originals/equipe-terrain.webp',alt:'Équipe PANAF sur le terrain'},
  project:{file:enhancedSrc('perspective-batiment.webp'),fallback:'/images/visit/ref-tower.webp',alt:'Perspective de bâtiment fournie par PANAF'},
  couple:{file:enhancedSrc('villa-toit-rouge.webp'),fallback:'/images/concepts/lifestyle.webp',alt:'Perspective résidentielle à toiture rouge'},
@@ -51,7 +51,7 @@ const companyPhoto=(file:string,alt:string):Photo=>({file:enhancedSrc(file),fall
 const life=[
  {title:'Imaginer son habitat',text:'Des perspectives architecturales pour penser les espaces de vie.',photo:companyPhoto('villa-toit-rouge.webp','Perspective résidentielle fournie par PANAF')},
  {title:'Construire ensemble',text:'Le travail des équipes sur le terrain, de l’étude à la préparation des projets.',photo:companyPhoto('equipe-terrain.webp','Équipe PANAF sur le terrain')},
- {title:'Profiter du quotidien',text:'Des projets d’habitat pensés pour les usages et le confort du quotidien.',photo:companyPhoto('panaf-projet-hd.webp','Perspective du bâtiment Sa Majesté Nga Ayissi fournie par PANAF')},
+ {title:'Profiter du quotidien',text:'Des projets d’habitat pensés pour les usages et le confort du quotidien.',photo:photos.entrance},
  {title:'Grandir ensemble',text:'Imaginer des espaces pour les familles et les moments partagés.',photo:companyPhoto('maison-toit-bleu.webp','Perspective de maison à toiture bleue')},
  {title:'Donner forme aux projets',text:'Les métiers et les interventions qui accompagnent la construction.',photo:companyPhoto('chantier.webp','Visuel de chantier fourni par PANAF')},
 ];
