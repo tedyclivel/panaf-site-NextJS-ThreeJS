@@ -160,7 +160,7 @@
 .blueprint-hero .blueprint-visual .scene-shell{background:#1b1b1d;isolation:isolate}
 .blueprint-hero .blueprint-visual .scene-shell::before{
  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
- background-image:linear-gradient(0deg,#1b1b1de8 0%,#1b1b1d85 46%,#1b1b1dba 100%),url("https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=2000&q=70");
+ background-image:linear-gradient(0deg,#111214f4 0%,#151619d9 42%,#191a1eea 100%),url("https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=2000&q=70");
  background-size:cover;background-position:center 48%;
  opacity:var(--bp-final,0);
 }
