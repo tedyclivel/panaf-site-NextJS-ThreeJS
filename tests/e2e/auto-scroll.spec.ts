@@ -27,6 +27,7 @@ test('visite automatique : démarrage, interruption manuelle, reprise et arrêt 
  await control.getByRole('button',{name:'Rejouer la visite automatique'}).click();
  await expect(control).toHaveAttribute('data-mode','playing');
  expect(await page.evaluate(()=>scrollY)).toBeLessThan(150);
+ await expect.poll(()=>page.evaluate(()=>scrollY),{timeout:12000}).toBeGreaterThan(150);
  await page.keyboard.press('Escape');
  await expect(control).toHaveAttribute('data-mode','paused');
 });
