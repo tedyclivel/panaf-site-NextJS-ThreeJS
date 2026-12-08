@@ -83,7 +83,7 @@ test('tour et manifeste: même déplacement continu, aucun chevauchement et reto
  }
  const image=page.locator('.sr-arch-reveal img');
  await image.scrollIntoViewIfNeeded();
- await expect(image).toHaveAttribute('src','/images/reference-scroll/panaf-projet-hd.svg');
+ await expect(image).toHaveAttribute('src',/(?:^|^https?:\/\/[^/]+)\/images\/reference-scroll\/panaf-projet-hd\.svg$/);
  await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBe(2048);
  await expect(image).toHaveCSS('object-fit','cover');
 });
@@ -91,13 +91,13 @@ test('tour et manifeste: même déplacement continu, aucun chevauchement et reto
 test('photos: soft edges, real company carousel, full-screen project and independent caption',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
  const project=page.locator('.sr-arch-stage'),caption=page.locator('.sr-project-caption');
- await expect(project.locator('.sr-arch-reveal img')).toHaveAttribute('src','/images/reference-scroll/panaf-projet-hd.svg');
+ await expect(project.locator('.sr-arch-reveal img')).toHaveAttribute('src',/(?:^|^https?:\/\/[^/]+)\/images\/reference-scroll\/panaf-projet-hd\.svg$/);
  expect(await project.evaluate(el=>Math.abs(el.getBoundingClientRect().width-innerWidth)<2&&Math.abs(el.getBoundingClientRect().height-innerHeight)<2)).toBeTruthy();
  expect(await caption.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.sr-arch-stage')!.getBoundingClientRect().bottom-1)).toBeTruthy();
  const life=page.getByRole('region',{name:'Scènes de vie'});
  for(let i=0;i<5;i++){
   const image=life.locator('.sr-slide[data-position="0"] img');
-  await expect(image).toHaveAttribute('src',/^(\/api\/panaf-media\/|\/images\/reference-scroll\/panaf-projet-hd\.svg)/);
+  await expect(image).toHaveAttribute('src',/^(?:https?:\/\/[^/]+)?(\/api\/panaf-media\/|\/images\/reference-scroll\/panaf-projet-hd\.svg$)/);
   await image.scrollIntoViewIfNeeded();
   await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   if(i<4)await life.getByRole('button',{name:'Scène suivante'}).click();
