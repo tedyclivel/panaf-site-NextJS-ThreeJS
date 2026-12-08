@@ -4,19 +4,16 @@ import Image from 'next/image';
 import {useEffect,useRef} from 'react';
 import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
-import {scrollPacing} from '@/lib/scrollPacing';
 import {MenuArtwork} from '@/components/layout/MenuArtwork';
 export default function LaunchIntro(){
  const root=useRef<HTMLElement>(null);
  useEffect(()=>{const el=root.current;if(!el)return;gsap.registerPlugin(ScrollTrigger);const mm=gsap.matchMedia();
  mm.add('(prefers-reduced-motion: no-preference)',()=>{
  el.classList.add('is-launch-story');
- const state={p:0};
  const update=(p:number)=>{const a=Math.max(0,Math.min(1,(p-.12)/.80));const fade=a*a*a*(a*(a*6-15)+10);el.style.setProperty('--launch-opacity',String(1-fade));el.style.setProperty('--launch-shift',String(fade));el.dataset.launchProgress=p.toFixed(3);el.dataset.launchVisible=String(fade<.999);};
- const animation=gsap.to(state,{p:1,duration:1,ease:'none',paused:true,onUpdate:()=>update(state.p)});
- const st=ScrollTrigger.create({trigger:el,start:()=> 'top top+='+ (document.querySelector('.site-header')?.getBoundingClientRect().height||0),end:'bottom bottom',animation,scrub:scrollPacing.scrub,invalidateOnRefresh:true,onUpdate:s=>{el.dataset.launchTarget=s.progress.toFixed(3)}});
- st.refresh();update(state.p);const refreshFrame=requestAnimationFrame(()=>ScrollTrigger.refresh());
- return()=>{cancelAnimationFrame(refreshFrame);st.kill();animation.kill();el.classList.remove('is-launch-story');el.style.removeProperty('--launch-opacity');el.style.removeProperty('--launch-shift');el.dataset.launchVisible='true'};
+ const st=ScrollTrigger.create({trigger:el,start:()=> 'top top+='+ (document.querySelector('.site-header')?.getBoundingClientRect().height||0),end:'bottom bottom',invalidateOnRefresh:true,onUpdate:s=>{el.dataset.launchTarget=s.progress.toFixed(3);update(s.progress)},onRefresh:s=>{el.dataset.launchTarget=s.progress.toFixed(3);update(s.progress)}});
+ st.refresh();update(st.progress);const refreshFrame=requestAnimationFrame(()=>ScrollTrigger.refresh());
+ return()=>{cancelAnimationFrame(refreshFrame);st.kill();el.classList.remove('is-launch-story');el.style.removeProperty('--launch-opacity');el.style.removeProperty('--launch-shift');el.dataset.launchVisible='true'};
  });
  const io=new IntersectionObserver(entries=>{if(!el.classList.contains('is-launch-story'))el.dataset.launchVisible=String(entries[0].isIntersecting)},{threshold:.05});io.observe(el);
  return()=>{io.disconnect();mm.revert()};

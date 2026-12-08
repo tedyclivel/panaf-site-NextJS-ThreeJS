@@ -3,7 +3,6 @@ import dynamic from 'next/dynamic';
 import {useEffect,useRef,useState} from 'react';
 import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
-import {scrollPacing} from '@/lib/scrollPacing';
 import {SceneGate} from '../shared/SceneGate';
 import {phaseAt} from './model';
 const Scene=dynamic(()=>import('./BlueprintScene'),{ssr:false,loading:()=>null});
@@ -17,11 +16,9 @@ export default function BlueprintHero(){
  const mm=gsap.matchMedia();mm.add('(prefers-reduced-motion: no-preference)',()=>{if(!capable)return;
  section.classList.add('is-scroll-story');setActive(true);
  const update=(p:number)=>{progress.current=p;node.style.setProperty('--hero-progress',String(p));node.dataset.progress=p.toFixed(4);setStage(phaseAt(p))};
- const state={p:0};
- const animation=gsap.to(state,{p:1,duration:1,ease:'none',paused:true,onUpdate:()=>update(state.p)});
- const st=ScrollTrigger.create({trigger:section,start:()=>{const intro=section.parentElement?.querySelector<HTMLElement>('.launch-intro.is-launch-story');const opening=intro?intro.offsetHeight-(intro.querySelector<HTMLElement>('.launch-sticky')?.offsetHeight||0):0;return section.getBoundingClientRect().top+window.scrollY-(document.querySelector('.site-header')?.getBoundingClientRect().height||0)+opening},end:'bottom bottom',animation,scrub:scrollPacing.scrub,invalidateOnRefresh:true,onUpdate:self=>{node.dataset.targetProgress=self.progress.toFixed(4)}});
- st.refresh();update(state.p);
- const stop=()=>{st.kill();animation.kill();section.classList.remove('is-scroll-story');setActive(false);update(0)};
+ const st=ScrollTrigger.create({trigger:section,start:()=>{const intro=section.parentElement?.querySelector<HTMLElement>('.launch-intro.is-launch-story');const opening=intro?intro.offsetHeight-(intro.querySelector<HTMLElement>('.launch-sticky')?.offsetHeight||0):0;return section.getBoundingClientRect().top+window.scrollY-(document.querySelector('.site-header')?.getBoundingClientRect().height||0)+opening},end:'bottom bottom',invalidateOnRefresh:true,onUpdate:self=>{node.dataset.targetProgress=self.progress.toFixed(4);update(self.progress)},onRefresh:self=>{node.dataset.targetProgress=self.progress.toFixed(4);update(self.progress)}});
+ st.refresh();update(st.progress);
+ const stop=()=>{st.kill();section.classList.remove('is-scroll-story');setActive(false);update(0)};
  section.addEventListener('webglcontextlost',stop,true);return()=>{section.removeEventListener('webglcontextlost',stop,true);stop()}});
  return()=>mm.revert()},[]);
  return <section ref={root} id="hero-construction" className="hero blueprint-hero" aria-label="Du plan à la réalité"><span id="construction-start" className="construction-start-anchor" aria-hidden="true"/><div ref={sticky} className="blueprint-sticky" data-stage={stage} style={{'--hero-progress':0} as React.CSSProperties}>
