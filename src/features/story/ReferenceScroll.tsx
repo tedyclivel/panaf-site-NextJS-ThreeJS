@@ -230,4 +230,32 @@ const styles=`
 }
 @media(prefers-reduced-motion:reduce){.sr-carousel-interior .sr-slide{transition:none}.sr-outro-stage{min-height:65svh}.sr-arch-tower .sr-photo{transform:none}}
 
+
+/* The artwork participates in layout: reserve its entire height before the editorial copy.
+   A negative margin provides the title overlap without clipping the lower marble disc. */
+.panaf-scroll .sr-material-track>.sr-material-stage{
+ position:relative;top:auto;height:auto;min-height:100svh;overflow:visible;
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+ padding:clamp(2rem,5svh,5rem) var(--sr-gutter) clamp(3rem,9svh,8rem);
+}
+.panaf-scroll .sr-material-stage h2{flex:none;position:relative;z-index:1}
+.panaf-scroll .sr-material-stage .sr-marble{
+ position:relative;inset:auto;flex:none;width:min(49vw,870px);aspect-ratio:896/741;
+ margin-top:calc(-1 * clamp(2rem,9vw,10rem));z-index:3;
+ transform:none;pointer-events:none;
+}
+.panaf-scroll .sr-material-stage .sr-marble img{object-fit:contain}
+.panaf-scroll.sr-motion .sr-material-stage .sr-marble{
+ transform:translateY(calc((var(--sr-p) - .5)*8svh));
+}
+.panaf-scroll .sr-interior-editorial{position:relative;padding-top:clamp(2rem,6svh,5rem)}
+@media(max-width:767px){
+ .panaf-scroll .sr-material-track>.sr-material-stage{min-height:0;padding:3rem var(--sr-gutter) 4.5rem}
+ .panaf-scroll .sr-material-stage .sr-marble{width:87vw;margin-top:-7vw}
+ .panaf-scroll.sr-motion .sr-material-stage .sr-marble{transform:translateY(calc((var(--sr-p) - .5)*4svh))}
+}
+@media(prefers-reduced-motion:reduce){
+ .panaf-scroll .sr-material-stage .sr-marble{transform:none!important}
+}
+
 `;
