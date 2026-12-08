@@ -74,6 +74,7 @@ function CameraWalk({progress,pointer,controls}:{progress:RefObject<number>;poin
   }else{free.current.spawn=-1;const a=guidedPose(p);const bob=.016*Math.sin(p*420)*(1-smooth(p,.86,.94));position.set(a.x,1.65+bob,a.z);gaze.current.x=THREE.MathUtils.damp(gaze.current.x,pointer.current.x,8,dt);gaze.current.y=THREE.MathUtils.damp(gaze.current.y,pointer.current.y,8,dt);yaw=a.yaw+gaze.current.x*.09;pitch=a.pitch+gaze.current.y*.05}
   look.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)).add(position);camera.position.copy(position);camera.lookAt(look);camera.updateMatrixWorld();
   gl.domElement.dataset.visitX=position.x.toFixed(3);gl.domElement.dataset.visitZ=position.z.toFixed(3);gl.domElement.dataset.visitY=position.y.toFixed(3);
+  gl.domElement.dataset.visitRendered='true';
  });
  return null
 }
