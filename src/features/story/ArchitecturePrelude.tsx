@@ -23,6 +23,6 @@ export default function ArchitecturePrelude(){
  <p className="prelude-manifesto">Imaginer des espaces qui traversent le temps. Réunir la maîtrise du geste, la noblesse des matières et le plaisir d’habiter. PANAF, une vision de l’architecture au service de la vie.</p>
  <div className="prelude-dark" aria-hidden="true"/>
  </div>
- <div className="prelude-cover"><h2>ARCHITECTURE</h2><p>De la conception à la réalisation, nous donnons forme à des espaces pensés pour les usages, la lumière et le confort. Entrez dans une résidence conceptuelle et découvrez ses pièces, à votre rythme.</p><a href="#visite" className="prelude-enter">Découvrir les intérieurs <span aria-hidden="true">↘</span></a></div>
+ <div className="prelude-cover"><h2>ARCHITECTURE</h2><p>De la conception à la réalisation, nous donnons forme à des espaces pensés pour les usages, la lumière et le confort. Découvrez notre univers architectural avant d’entrer dans une résidence conceptuelle, à votre rythme.</p><a href="#art-de-vivre" className="prelude-enter">Découvrir l’art de vivre <span aria-hidden="true">↘</span></a></div>
  </div></section>
 }
