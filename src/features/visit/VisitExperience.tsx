@@ -18,7 +18,7 @@ export default function VisitExperience(){
   gsap.registerPlugin(ScrollTrigger);const mm=gsap.matchMedia();
   mm.add('(prefers-reduced-motion: no-preference)',()=>{
    el.classList.add('is-visit-scroll');
-   const update=(p:number)=>{if(controls.current.active&&Math.abs(p-progress.current)>.002)stopFree();progress.current=p;el.dataset.visitProgress=p.toFixed(4);setChapter(chapterAt(p));const photos=photoLayers(p);for(const [key,v] of Object.entries(photos))view.style.setProperty('--visit-'+key,String(v));view.style.setProperty('--visit-progress',String(p));};
+   const update=(p:number)=>{if(controls.current.active&&Math.abs(p-progress.current)>.002)stopFree();progress.current=p;el.dataset.visitProgress=p.toFixed(4);setChapter(chapterAt(p));const photos=photoLayers(p);for(const [key,v] of Object.entries(photos))view.style.setProperty('--visit-'+key,String(v));view.style.setProperty('--visit-progress',String(p));view.style.setProperty('--visit-chapter-start',String(chapters[chapterAt(p)].start));};
    const st=ScrollTrigger.create({trigger:el,start:'top top',end:'bottom bottom',invalidateOnRefresh:true,onUpdate:s=>update(s.progress),onRefresh:s=>update(s.progress)});
    st.refresh();update(st.progress);const frame=requestAnimationFrame(()=>ScrollTrigger.refresh());
    return()=>{cancelAnimationFrame(frame);st.kill();el.classList.remove('is-visit-scroll');stopFree();update(0)};
