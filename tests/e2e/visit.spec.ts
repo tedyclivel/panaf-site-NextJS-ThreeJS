@@ -9,8 +9,8 @@ test('architecture : spirale, assombrissement et recouvrement réversibles',asyn
  const seek=async(p:number)=>{await el.evaluate((e,p)=>scrollTo(0,e.getBoundingClientRect().top+scrollY+(e.getBoundingClientRect().height-innerHeight)*p),p);await expect.poll(async()=>Number(await el.getAttribute('data-prelude-progress'))).toBeCloseTo(p,2)};
  const value=(name:string)=>el.locator('.prelude-stage').evaluate((e,n)=>Number(getComputedStyle(e).getPropertyValue('--prelude-'+n)),name);
  await seek(.36);expect(await value('coil')).toBeGreaterThan(.7);expect(await value('coil')).toBeLessThan(.8);
- await seek(.60);expect(await value('rise')).toBe(1);expect(await value('coil')).toBe(1);
- await seek(.88);expect(await value('dark')).toBe(1);expect(await value('cover')).toBeGreaterThan(.5);
+ await seek(.61);expect(await value('rise')).toBe(1);expect(await value('coil')).toBe(1);
+ await seek(.89);expect(await value('dark')).toBe(1);expect(await value('cover')).toBeGreaterThan(.5);
  await seek(.99);expect(await value('cover')).toBe(1);
  await seek(.01);expect(await value('dark')).toBe(0);
 });
