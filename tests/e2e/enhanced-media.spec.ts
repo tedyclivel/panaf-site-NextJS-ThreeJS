@@ -51,20 +51,35 @@ test('portfolio: chaque filtre occupe toutes les colonnes, sans chevauchement de
  }
 });
 
-test('le manifeste est sans image dupliquée et le nouveau projet remplace l’entrée',async({page})=>{
+test('tour et manifeste: même déplacement continu, aucun chevauchement et retour réversible',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
  const prelude=page.locator('.architecture-prelude');
  await expect(prelude).toHaveClass(/is-prelude-scroll/);
- for(const p of [.34,.46,.60,.34]){
-  await prelude.evaluate((el,p)=>scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.getBoundingClientRect().height-innerHeight)*p,behavior:'instant'}),p);
-  await expect.poll(async()=>Number(await prelude.getAttribute('data-prelude-progress'))).toBeCloseTo(p,2);
-  const visual=await prelude.evaluate(el=>{
-   const tower=el.querySelector('.prelude-tower')!,text=el.querySelector('.prelude-manifesto')!;
-   const rect=text.getBoundingClientRect(),ribbon=el.querySelector('.prelude-reading-ribbon')!.getBoundingClientRect(),reading=el.querySelector('.prelude-reading')!;
-   return {tower:Number(getComputedStyle(tower).opacity),text:Number(getComputedStyle(reading).opacity),separated:rect.bottom<=ribbon.top+1&&!reading.querySelector('.prelude-reading-photo')};
+ await expect(prelude.locator('.prelude-story .prelude-reading')).toHaveCount(1);
+ await expect(prelude.locator('.prelude-spiral')).toHaveCount(1);
+ await expect(prelude.locator('.prelude-reading-ribbon,.prelude-reading-photo')).toHaveCount(0);
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:850});
+  const seek=async(p:number)=>{
+   await prelude.evaluate((el,p)=>scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.getBoundingClientRect().height-innerHeight)*p,behavior:'instant'}),p);
+   await expect.poll(async()=>Number(await prelude.getAttribute('data-prelude-progress'))).toBeCloseTo(p,2);
+  };
+  const geometry=()=>prelude.evaluate(el=>{
+   const tower=el.querySelector('.prelude-tower')!.getBoundingClientRect(),text=el.querySelector('.prelude-manifesto')!.getBoundingClientRect(),stage=el.querySelector('.prelude-stage')!.getBoundingClientRect();
+   return {towerTop:tower.top,towerBottom:tower.bottom,textTop:text.top,textBottom:text.bottom,stageTop:stage.top,stageBottom:stage.bottom};
   });
-  expect(visual.tower===0||visual.text===0).toBe(true);
-  if(p===.60){expect(visual.text).toBe(1);expect(visual.separated).toBe(true)}
+  await seek(.20);const first=await geometry();
+  await seek(.40);const middle=await geometry();
+  expect(middle.towerTop).toBeLessThan(first.towerTop);
+  expect(middle.textTop).toBeLessThan(first.textTop);
+  expect(middle.textTop-first.textTop).toBeCloseTo(middle.towerTop-first.towerTop,0);
+  expect(middle.textTop).toBeGreaterThan(middle.towerBottom);
+  expect(middle.textTop).toBeLessThan(middle.stageBottom);
+  expect(middle.towerBottom).toBeGreaterThan(middle.stageTop);
+  await seek(.60);const last=await geometry();
+  expect(Math.abs((last.textTop+last.textBottom-last.stageTop-last.stageBottom)/2)).toBeLessThan(5);
+  await seek(.20);const back=await geometry();
+  expect(back.textTop).toBeCloseTo(first.textTop,0);
  }
  const image=page.locator('.sr-arch-reveal img');
  await image.scrollIntoViewIfNeeded();
