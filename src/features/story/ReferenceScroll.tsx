@@ -170,8 +170,15 @@ export default function ReferenceScroll({marbleSrc=base+'marble-hd.svg'}:{marble
   </section>
   <section className="sr-life sr-pad"><div className="sr-life-mosaic"><RefPhoto photo={photos.couple} className="sr-life-large"/><RefPhoto photo={photos.family} className="sr-life-small"/><p>Un lieu de vie se construit aussi autour des moments partagés, des rencontres et des plaisirs simples. PANAF accompagne les projets d’habitat qui s’inscrivent dans le quotidien.</p></div><p className="sr-life-note">Des espaces pensés pour le confort, les usages et le lien avec leur environnement.</p><Carousel kind="life"/></section>
   <section className="sr-location" data-expanded={mapExpanded} aria-label="Plan d’ambiance">
-   <div id="sr-map-art" className="sr-map" aria-hidden="true"><svg viewBox="0 0 1440 460" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#516079" strokeWidth="1" opacity=".5">{Array.from({length:12},(_,i)=><path key={i} d={'M '+(i*132-90)+' -50 Q '+(i*124-100)+' 190 '+(i*132+85)+' 530'}/>)}{Array.from({length:9},(_,i)=><path key={i} d={'M -50 '+(i*70-40)+' Q 700 '+(i*48-30)+' 1490 '+(i*70+100)}/>)}</g><path d="M -60 60 C 410 330 840 -40 1470 260 M 350 -60 C 650 150 420 400 740 510 M 1100 -50 C 900 200 1150 310 1050 510" fill="none" stroke="#52647d" strokeWidth="24"/><path d="M -40 400 Q 480 -40 810 240 T 1480 140 M 80 -40 Q 550 320 960 -60 M 220 510 Q 600 190 1350 30" fill="none" stroke="#cf8f7d" strokeWidth="1.6"/></svg></div>
-   <span className="sr-map-label">SCHÉMA D’AMBIANCE · NON GÉOGRAPHIQUE</span><button type="button" className="sr-button sr-map-button" aria-expanded={mapExpanded} aria-controls="sr-map-art" onClick={()=>setMapExpanded(v=>!v)}>{mapExpanded?"Réduire le plan":"Agrandir le plan"} <span aria-hidden="true">{mapExpanded?"−":"↗"}</span></button>
+   <div id="sr-map-art" className="sr-map">
+    <Image src={base+'urban-map.svg'} alt="Plan urbain illustratif, réseau de rues, rivière et quartiers dans des tons bleu nuit et cuivre" fill unoptimized sizes="100vw"/>
+   </div>
+   <span className="sr-map-label">PLAN D’AMBIANCE · NON GÉOGRAPHIQUE</span>
+   <button type="button" className="sr-button sr-map-button" aria-expanded={mapExpanded} aria-controls="sr-map-art" aria-label={mapExpanded?'Réduire le plan':'Agrandir le plan'} onClick={()=>setMapExpanded(v=>!v)}>
+    <span className="sr-map-arrow" aria-hidden="true">{mapExpanded?'−':'↗'}</span>
+    <span className="sr-map-cta-text">{mapExpanded?'Réduire':'Explorer le plan'}</span>
+    <span className="sr-map-towers"><Image src={base+'map-towers.svg'} alt="" fill unoptimized sizes="159px"/></span>
+   </button>
   </section>
   <section className="sr-soph-track" data-sr-scroll><div className="sr-stage sr-soph-stage"><h2>UNE TOUCHE<br/>DE RAFFINEMENT</h2><p>La rencontre de la matière, du geste et de la lumière, pour une architecture à l’élégance durable.</p><Ribbon name="panaf-soph"/><p className="sr-soph-after">La lumière et les matières dessinent des espaces à découvrir, du premier regard jusqu’aux détails les plus discrets.</p></div></section>
   <section id="sr-interieurs" className="sr-ivory sr-interiors"><div className="sr-material-track" data-sr-scroll><div className="sr-stage sr-material-stage"><h2>INTÉRIEURS</h2><Marble src={marbleSrc}/></div></div><div className="sr-interior-editorial sr-pad"><span className="sr-kicker">03 / AU CŒUR DE LA MATIÈRE</span><p>Les volumes, les ouvertures, la pierre et les finitions métalliques composent des atmosphères singulières. Chaque espace est une invitation à découvrir une autre façon d’habiter.</p><small>Les images présentées illustrent une direction artistique ; elles ne constituent pas des photographies de réalisations PANAF.</small></div><Carousel kind="interior"/></section><section className="sr-outro-track" data-sr-scroll><div className="sr-stage sr-outro-stage"><div className="sr-outro-content"><span>04 / DÉCOUVRIR LES ESPACES</span><h2>VISITE<br/>VIRTUELLE</h2><a href="#visite" className="sr-button">Entrer dans la résidence <span aria-hidden="true">↘</span></a></div></div></section>
@@ -435,6 +442,48 @@ const styles=`
 
 @media(prefers-reduced-motion:reduce){
  .panaf-scroll .sr-carousel-interior .sr-gallery-window .sr-slide{transition:none}
+}
+
+/* Approved city-plan artwork. The CTA is a real control, not part of the image. */
+.panaf-scroll .sr-location{
+ position:relative;display:block;isolation:isolate;overflow:hidden;
+ min-height:clamp(380px,47vw,820px);padding:0;background:#0d1f39;
+ transition:min-height .65s cubic-bezier(.22,.61,.36,1);
+}
+.panaf-scroll .sr-location[data-expanded=true]{min-height:clamp(510px,82svh,1050px)}
+.panaf-scroll .sr-map{position:absolute;inset:0;overflow:hidden}
+.panaf-scroll .sr-map>img{
+ object-fit:cover;object-position:50% 50%;transform:scale(1.025);
+ transition:transform .8s cubic-bezier(.22,.61,.36,1);
+}
+.panaf-scroll .sr-location[data-expanded=true] .sr-map>img{transform:scale(1.25)}
+.panaf-scroll .sr-location::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#0d1f39 0%,#0d1f3960 11%,transparent 32%);z-index:1}
+.panaf-scroll .sr-map-label{z-index:2;left:var(--sr-gutter);bottom:clamp(1rem,3vw,3rem);font-size:clamp(.58rem,.7vw,.75rem);max-width:46%}
+.panaf-scroll .sr-map-button{
+ position:absolute;z-index:3;bottom:clamp(1rem,3vw,3rem);right:var(--sr-gutter);
+ width:clamp(240px,23vw,370px);height:clamp(60px,5.4vw,84px);min-width:0;
+ padding:0 0 0 1rem;justify-content:flex-start;gap:.8rem;isolation:isolate;
+ border:1px solid #e7b39e;background:linear-gradient(100deg,#e0a083,#bd7e6e);color:#102039;
+ box-shadow:0 8px 35px #08152545;overflow:visible;
+}
+.panaf-scroll .sr-map-button:hover{background:linear-gradient(100deg,#eab79d,#c68b79);color:#102039;box-shadow:0 8px 35px #e0a08333}
+.sr-map-arrow{display:grid;place-items:center;flex:none;width:clamp(30px,2.5vw,43px);aspect-ratio:1;border-radius:50%;background:#f8f0e8;color:#102039;font-size:1rem;transition:transform .3s}
+.sr-map-button:hover .sr-map-arrow{transform:translate(2px,-2px)}
+.sr-map-cta-text{font-size:clamp(.62rem,.72vw,.82rem);text-transform:uppercase;letter-spacing:.045em;white-space:nowrap;z-index:2}
+.sr-map-towers{position:absolute;bottom:0;right:8%;width:42%;aspect-ratio:159/137;pointer-events:none}
+.sr-map-towers img{object-fit:contain;object-position:bottom}
+@media(prefers-reduced-motion:no-preference){
+ .panaf-scroll.sr-motion .sr-map>img{translate:0 calc((var(--sr-depth,.5) - .5)*8%);scale:1.10}
+}
+@media(max-width:767px){
+ .panaf-scroll .sr-location{min-height:clamp(360px,115vw,560px)}
+ .panaf-scroll .sr-location[data-expanded=true]{min-height:78svh}
+ .panaf-scroll .sr-map-button{right:5vw;bottom:2.6rem;width:min(74vw,270px);height:64px}
+ .panaf-scroll .sr-map-label{bottom:.65rem;max-width:90%}
+ .sr-map-towers{right:5%;width:39%}
+}
+@media(prefers-reduced-motion:reduce){
+ .panaf-scroll .sr-location,.panaf-scroll .sr-map>img,.sr-map-arrow{transition:none}
 }
 
 `;
