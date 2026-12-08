@@ -51,7 +51,7 @@ test('portfolio: chaque filtre occupe toutes les colonnes, sans chevauchement de
  }
 });
 
-test('le manifeste reste sous le visuel et le nouveau projet remplace l’entrée',async({page})=>{
+test('le manifeste est sans image dupliquée et le nouveau projet remplace l’entrée',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
  const prelude=page.locator('.architecture-prelude');
  await expect(prelude).toHaveClass(/is-prelude-scroll/);
@@ -60,8 +60,8 @@ test('le manifeste reste sous le visuel et le nouveau projet remplace l’entré
   await expect.poll(async()=>Number(await prelude.getAttribute('data-prelude-progress'))).toBeCloseTo(p,2);
   const visual=await prelude.evaluate(el=>{
    const tower=el.querySelector('.prelude-tower')!,text=el.querySelector('.prelude-manifesto')!;
-   const rect=text.getBoundingClientRect(),photo=el.querySelector('.prelude-reading-photo')!.getBoundingClientRect(),reading=el.querySelector('.prelude-reading')!;
-   return {tower:Number(getComputedStyle(tower).opacity),text:Number(getComputedStyle(reading).opacity),separated:rect.top>=photo.bottom-1};
+   const rect=text.getBoundingClientRect(),ribbon=el.querySelector('.prelude-reading-ribbon')!.getBoundingClientRect(),reading=el.querySelector('.prelude-reading')!;
+   return {tower:Number(getComputedStyle(tower).opacity),text:Number(getComputedStyle(reading).opacity),separated:rect.bottom<=ribbon.top+1&&!reading.querySelector('.prelude-reading-photo')};
   });
   expect(visual.tower===0||visual.text===0).toBe(true);
   if(p===.60){expect(visual.text).toBe(1);expect(visual.separated).toBe(true)}
@@ -91,4 +91,15 @@ test('photos: soft edges, real company carousel, full-screen project and indepen
   const node=page.locator(selector).first();await expect(node).toHaveCSS('mask-image',/linear-gradient/);
  }
  await expect(page.locator('.portfolio-logo')).toHaveCSS('mask-image','none');
+});
+
+test('introduction visite : même plan architectural que le deuxième hero',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ const prelude=page.locator('.architecture-prelude');
+ await expect(prelude.locator('.prelude-reading-photo')).toHaveCount(0);
+ await expect(prelude.locator('.prelude-tower-photo')).toHaveCount(1);
+ const outro=page.locator('.sr-outro-blueprint');
+ await expect(outro).toHaveCSS('background-image',/blueprint-night\.svg/);
+ await expect(page.locator('.blueprint-visual .scene-poster')).toHaveCSS('background-image',/blueprint-night\.svg/);
+ await expect(page.locator('.sr-outro-content a')).toHaveAttribute('href','#visite');
 });
