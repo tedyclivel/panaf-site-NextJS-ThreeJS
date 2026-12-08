@@ -8,8 +8,8 @@ export default function ArchitecturePrelude(){
  const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null);
  useEffect(()=>{const el=root.current,view=stage.current;if(!el||!view)return;gsap.registerPlugin(ScrollTrigger);const mm=gsap.matchMedia();mm.add('(prefers-reduced-motion: no-preference)',()=>{
  el.classList.add('is-prelude-scroll');
- const update=(p:number)=>{el.dataset.preludeProgress=p.toFixed(4);const values={rise:ease(p,.0,.43),coil:ease(p,.02,.42),manifesto:ease(p,.32,.49),dark:ease(p,.62,.86),cover:ease(p,.65,.96)};for(const [k,v] of Object.entries(values))view.style.setProperty('--prelude-'+k,String(v))};
- const st=ScrollTrigger.create({trigger:el,start:'top top',end:'bottom bottom',invalidateOnRefresh:true,onUpdate:s=>update(s.progress),onRefresh:s=>update(s.progress)});update(st.progress);return()=>{st.kill();el.classList.remove('is-prelude-scroll')};
+ const update=(p:number)=>{el.dataset.preludeProgress=p.toFixed(4);const values={rise:ease(p,.0,.43),coil:ease(p,.02,.42),manifesto:ease(p,.32,.49),dark:ease(p,.62,.86),cover:ease(p,.65,.96)};for(const [k,v] of Object.entries(values))view.style.setProperty('--prelude-'+k,String(v));const cover=view.querySelector<HTMLElement>('.prelude-cover');if(cover){cover.dataset.coverVisible=String(values.cover>0);cover.inert=values.cover<.85}};
+ const st=ScrollTrigger.create({trigger:el,start:'top top',end:'bottom bottom',invalidateOnRefresh:true,onUpdate:s=>update(s.progress),onRefresh:s=>update(s.progress)});update(st.progress);return()=>{st.kill();el.classList.remove('is-prelude-scroll');const cover=view.querySelector<HTMLElement>('.prelude-cover');if(cover){cover.inert=false;delete cover.dataset.coverVisible}};
  });return()=>mm.revert()},[]);
  return <section ref={root} className="architecture-prelude" id="architecture" aria-labelledby="architecture-intro">
  <div className="prelude-stage" ref={stage}>
