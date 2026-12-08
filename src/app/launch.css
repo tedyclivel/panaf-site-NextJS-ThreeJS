@@ -235,3 +235,36 @@ body:has(.site-header[data-drawer=visible]) .launch-blueprint-sequence .blueprin
 :root{--launch-navy:#051936;--launch-ivory:#f8f0e8;--launch-control-fill:linear-gradient(90deg,#dda086,#c1816f);--launch-control-ink:#051936;--launch-halo:0 0 22px 6px #cb85715c,0 0 50px 12px #a8503d45;--panaf-metal:var(--launch-control-fill);--panaf-metal-ink:#051936;--panaf-metal-edge:#cf8f7d}
 .launch-last{color:#cf8f7d;background:linear-gradient(180deg,#eab6a0 1.14%,#cf8f7d 83.92%);background-clip:text;-webkit-text-fill-color:transparent}
 .launch-project-icon{background:#f8f0e8;color:#051936}
+
+/* PANAF red control palette — color only; keep the existing geometry and motion. */
+:root{
+ --launch-control-fill:linear-gradient(90deg,#c8102e,#a30d25);
+ --launch-control-ink:#fff;
+ --launch-halo:0 0 22px 6px #c8102e50,0 0 50px 12px #c8102e24;
+ --panaf-metal:var(--launch-control-fill);
+ --panaf-metal-ink:#fff;
+ --panaf-metal-edge:#e34a60;
+ --panaf-control-hover:#a30d25;
+}
+body .launch-project-icon{color:#c8102e}
+body .architecture-prelude .prelude-enter,
+body .visit-section .visit-controls>button,
+body .visit-section .visit-dpad button{
+ background:var(--launch-control-fill);color:var(--launch-control-ink);border-color:var(--panaf-metal-edge);
+}
+body .architecture-prelude .prelude-enter:hover,
+body .visit-section .visit-controls>button:hover:not(:disabled),
+body .visit-section .visit-controls>button[aria-pressed=true],
+body .visit-section .visit-dpad button:hover,
+body .visit-section .visit-dpad button:active{
+ background:var(--panaf-control-hover);color:#fff;border-color:#ff758b;
+}
+body .visit-section .visit-rooms button[aria-current=step],
+body .visit-section .visit-rooms button:hover{background:#a30d25;color:#fff}
+body .visit-section .visit-rooms button[aria-current=step] span,
+body .visit-section .visit-rooms button:hover span{color:#fff}
+body .blueprint-hero .blueprint-replay{background:#a30d25;border-color:#e34a60;color:#fff}
+body .blueprint-hero .blueprint-replay:is(:hover,:focus-visible){background:#a30d25;border-color:#e34a60;color:#fff}
+body .blueprint-hero .blueprint-replay .replay-border rect{stroke:#ff758b}
+body .outline{border-color:#e34a60}
+body .outline:is(:hover,[aria-pressed=true]){background:var(--panaf-control-hover);color:#fff}
