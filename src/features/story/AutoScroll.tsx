@@ -43,7 +43,7 @@ export default function AutoScroll(){
   toggle.current=()=>{if(active())stop();else start()};
   const pause=()=>{if(active())stop()};
   const onPointer=(event:PointerEvent)=>{if(!control.current?.contains(event.target as Node))pause()};
-  const onKey=(event:KeyboardEvent)=>{if(['Escape','Tab','ArrowDown','ArrowUp','ArrowLeft','ArrowRight','PageDown','PageUp','Home','End',' '].includes(event.key)&&!control.current?.contains(event.target as Node))pause()};
+  const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape'||event.key==='Tab'||(['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','PageDown','PageUp','Home','End',' '].includes(event.key)&&!control.current?.contains(event.target as Node)))pause()};
   const onScroll=()=>{if(active()&&Math.abs(window.scrollY-written)>6)stop()};
   const onVisibility=()=>{if(document.hidden)pause()};
   const onPreference=()=>{if(preference.matches)pause()};
