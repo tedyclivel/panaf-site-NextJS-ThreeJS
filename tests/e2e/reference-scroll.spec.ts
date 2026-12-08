@@ -22,7 +22,7 @@ test('galeries, plan illustratif et accès à la visite',async({page})=>{
  const life=root.getByRole('region',{name:'Scènes de vie'}),gallery=root.getByRole('region',{name:'Galerie des intérieurs'});
  await expect(life.getByRole('button',{name:'Scène précédente'})).toBeDisabled();
  await life.getByRole('button',{name:'Scène suivante'}).click();
- await expect(life.getByRole('heading',{name:'S’ouvrir à la culture'})).toBeVisible();
+ await expect(life.getByRole('heading',{name:'Construire ensemble'})).toBeVisible();
  await expect(gallery).toHaveAttribute('data-opened','false');
  await gallery.getByRole('button',{name:'Intérieur suivant'}).click();
  await expect(gallery).toHaveAttribute('data-opened','true');
@@ -174,7 +174,7 @@ test('dégradés éditoriaux ciblés et commandes de scènes synchronisées',asy
  await expect(prev).toBeDisabled();await expect(next.locator('svg')).toHaveCount(1);
  await next.click();
  await expect(life.locator('.sr-life-nav>span')).toHaveText('02 / 05');
- await expect(life.getByRole('heading',{name:'S’ouvrir à la culture'})).toBeVisible();
+ await expect(life.getByRole('heading',{name:'Construire ensemble'})).toBeVisible();
  await expect(life.locator('.sr-slide[data-position="0"]')).toHaveCSS('transition-duration','1.35s, 1.35s');
  await expect(life.locator('.sr-life-description')).toHaveCSS('animation-duration','1.35s');
  await expect.poll(()=>life.locator('.sr-life-description').evaluate(el=>getComputedStyle(el).opacity)).toBe('1');
