@@ -3,7 +3,7 @@ import Image from 'next/image';
 import {useEffect,useRef,useState} from 'react';
 import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
-import DecoOrnament from './DecoOrnament';
+
 
 const base='/images/reference-scroll/';
 type Photo={file:string;fallback:string;alt:string};
@@ -33,10 +33,10 @@ function RefPhoto({photo,className='',sizes='(max-width: 767px) 100vw, 55vw'}:{p
 }
 function Marble(){
  const [failed,setFailed]=useState(false);
- return <div className="sr-marble">{failed?<DecoOrnament variant="stone"/>:<Image src={base+'marble.webp'} alt="Deux disques de marbre entourés d’un anneau doré" fill unoptimized sizes="(max-width: 767px) 85vw, 54vw" onError={()=>setFailed(true)}/>}</div>
+ return <div className="sr-marble">{failed?<span className="sr-marble-missing">Visuel original du marbre à intégrer</span>:<Image src={base+'marble.webp'} alt="Deux disques de marbre entourés d’un anneau doré" fill unoptimized sizes="(max-width: 767px) 85vw, 54vw" onError={()=>setFailed(true)}/>}</div>
 }
 function Ribbon({name}:{name:string}){
- const path='M 1070 255 C 910 24 160 200 138 427 C 113 590 1020 339 1101 196 C 1192 21 638 168 366 333';
+ const path=name==='panaf-soph'?'M 985 160 C 730 105 200 236 245 355 C 278 467 652 540 1042 526':'M 835 490 C 1080 350 1230 74 930 130 C 700 170 223 378 174 495 C 135 588 510 420 588 420';
  return <svg className="sr-ribbon" viewBox="0 0 1200 650" fill="none" aria-hidden="true">
   <defs><linearGradient id={name+'-gold'} x1="0" y1="1" x2="1" y2="0"><stop stopColor="#8a423a" stopOpacity=".05"/><stop offset=".25" stopColor="#ef9865"/><stop offset=".48" stopColor="#fff0c0"/><stop offset=".63" stopColor="#ffcf8e"/><stop offset="1" stopColor="#9c4a39" stopOpacity=".15"/></linearGradient><filter id={name+'-glow'} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="15"/></filter></defs>
   <path d={path} pathLength="1" stroke={'url(#'+name+'-gold)'} strokeWidth="33" filter={'url(#'+name+'-glow)'} opacity=".76"/>
@@ -56,15 +56,15 @@ const interiors=[
 ];
 const wrap=(n:number,len:number)=>(n%len+len)%len;
 function Carousel({kind}:{kind:'life'|'interior'}){
- const slides=kind==='life'?life:interiors;const [index,setIndex]=useState(0);const touch=useRef<{x:number;y:number}|null>(null);
- const move=(n:number)=>setIndex(i=>wrap(i+n,slides.length));
- return <section className={'sr-carousel sr-carousel-'+kind} aria-label={kind==='life'?'Scènes de vie':'Galerie des intérieurs'} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}} onTouchStart={e=>{const t=e.touches[0];if(t)touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],s=touch.current;if(t&&s&&Math.abs(t.clientX-s.x)>55&&Math.abs(t.clientX-s.x)>Math.abs(t.clientY-s.y)*1.4)move(t.clientX<s.x?1:-1);touch.current=null}}>
-  {kind==='life'&&<div className="sr-life-copy"><div className="sr-count">0{index+1}<small>SCÈNE DE VIE</small></div><div className="sr-life-text" aria-live="polite"><h3>{slides[index].title}</h3><p>{life[index].text}</p></div><div className="sr-life-nav"><span>0{index+1} / 0{slides.length}</span><button className="sr-button sr-disc" onClick={()=>move(-1)} aria-label="Scène précédente">←</button><button className="sr-button sr-disc" onClick={()=>move(1)} aria-label="Scène suivante">→</button></div></div>}
+ const slides=kind==='life'?life:interiors;const [index,setIndex]=useState(0);const [opened,setOpened]=useState(false);const touch=useRef<{x:number;y:number}|null>(null);
+ const move=(n:number)=>{setOpened(true);setIndex(i=>kind==='life'?Math.max(0,Math.min(slides.length-1,i+n)):wrap(i+n,slides.length))};
+ return <section className={'sr-carousel sr-carousel-'+kind} data-opened={opened} aria-label={kind==='life'?'Scènes de vie':'Galerie des intérieurs'} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}} onTouchStart={e=>{const t=e.touches[0];if(t)touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],s=touch.current;if(t&&s&&Math.abs(t.clientX-s.x)>55&&Math.abs(t.clientX-s.x)>Math.abs(t.clientY-s.y)*1.4)move(t.clientX<s.x?1:-1);touch.current=null}}>
+  {kind==='life'&&<div className="sr-life-copy"><div className="sr-count">0{index+1}<small>SCÈNE DE VIE</small></div><div className="sr-life-text" aria-live="polite"><h3>{slides[index].title}</h3><p>{life[index].text}</p></div><div className="sr-life-nav"><span>0{index+1} / 0{slides.length}</span><button className="sr-button sr-disc" disabled={index===0} onClick={()=>move(-1)} aria-label="Scène précédente">←</button><button className="sr-button sr-disc" disabled={index===slides.length-1} onClick={()=>move(1)} aria-label="Scène suivante">→</button></div></div>}
   <div className="sr-gallery-window">
-   {slides.map((slide,i)=>{const delta=wrap(i-index,slides.length);const pos=delta===0?0:delta===1?1:delta===slides.length-1?-1:2;return <div className="sr-slide" data-position={pos} key={slide.title} aria-hidden={pos!==0}><RefPhoto photo={slide.photo}/></div>})}
+   {slides.map((slide,i)=>{const delta=wrap(i-index,slides.length);const pos=kind==='interior'&&!opened?(i===0?-1:i===1?1:2):delta===0?0:delta===1?1:delta===slides.length-1?-1:2;return <div className="sr-slide" data-position={pos} key={slide.title} aria-hidden={kind==='interior'&&!opened?i>1:pos!==0}><RefPhoto photo={slide.photo}/></div>})}
    {kind==='interior'&&<><button className="sr-button sr-disc sr-prev" onClick={()=>move(-1)} aria-label="Intérieur précédent">←</button><button className="sr-button sr-disc sr-next" onClick={()=>move(1)} aria-label="Intérieur suivant">→</button></>}
   </div>
-  {kind==='interior'&&<p className="sr-gallery-caption" aria-live="polite">0{index+1} / 0{slides.length} — {slides[index].title}</p>}
+  {kind==='interior'&&<p className="sr-gallery-caption" aria-live="polite">{opened?'0'+(index+1)+' / 0'+slides.length+' — '+slides[index].title:'Explorer les quatre ambiances'}</p>}
  </section>
 }
 
@@ -80,11 +80,12 @@ export default function ReferenceScroll(){
    const triggers=Array.from(el.querySelectorAll<HTMLElement>('[data-sr-scroll]')).map(track=>{
     const stage=track.querySelector<HTMLElement>('.sr-stage')||track;
     const update=(p:number)=>{
-     stage.style.setProperty('--sr-p',String(p));stage.style.setProperty('--sr-ring',String(ease(p,0,.65)));stage.style.setProperty('--sr-reveal',String(ease(p,.1,.88)));
-     stage.style.setProperty('--sr-dark',String(ease(p,.85,1)));
-     stage.style.setProperty('--sr-draw',String(ease(p,.06,.77)));
+     stage.style.setProperty('--sr-p',String(p));stage.style.setProperty('--sr-ring',String(ease(p,.03,.47)));stage.style.setProperty('--sr-reveal',String(ease(p,.14,.63)));
+     stage.style.setProperty('--sr-dark',String(ease(p,.87,1)));
+     stage.style.setProperty('--sr-draw',String(ease(p,.18,.72)));
     };
-    const st=ScrollTrigger.create({trigger:track,start:'top top',end:'bottom bottom',invalidateOnRefresh:true,onUpdate:s=>update(s.progress),onRefresh:s=>update(s.progress)});update(st.progress);return st;
+    const pinned=track.matches('.sr-arch-track,.sr-outro-track');
+    const st=ScrollTrigger.create({trigger:track,start:pinned?'top top':'top bottom',end:pinned?'bottom bottom':'bottom top',invalidateOnRefresh:true,onUpdate:s=>update(s.progress),onRefresh:s=>update(s.progress)});update(st.progress);return st;
    });
    const frame=requestAnimationFrame(()=>ScrollTrigger.refresh());
    return()=>{cancelAnimationFrame(frame);triggers.forEach(s=>s.kill());el.classList.remove('sr-motion')};
@@ -94,7 +95,7 @@ export default function ReferenceScroll(){
   <style>{styles}</style>
   <div className="sr-arch-track" data-sr-scroll>
    <div className="sr-arch-stage sr-stage">
-    <div className="sr-arch-tower"><RefPhoto photo={photos.tower}/></div>
+    <div className="sr-arch-tower"><RefPhoto photo={{file:'tower.webp',fallback:'/images/visit/ref-tower.webp',alt:'Étude de silhouette architecturale'}}/></div>
     <div className="sr-arch-paper"/><div className="sr-arch-reveal"><RefPhoto photo={photos.entrance} sizes="100vw"/><div className="sr-arch-shade"/></div>
     <span className="sr-reference">INSPIRATION ARCHITECTURALE · VISUEL DE RÉFÉRENCE</span>
    </div>
@@ -115,8 +116,8 @@ export default function ReferenceScroll(){
    <div id="sr-map-art" className="sr-map" aria-hidden="true"><svg viewBox="0 0 1440 460" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#516079" strokeWidth="1" opacity=".5">{Array.from({length:12},(_,i)=><path key={i} d={'M '+(i*132-90)+' -50 Q '+(i*124-100)+' 190 '+(i*132+85)+' 530'}/>)}{Array.from({length:9},(_,i)=><path key={i} d={'M -50 '+(i*70-40)+' Q 700 '+(i*48-30)+' 1490 '+(i*70+100)}/>)}</g><path d="M -60 60 C 410 330 840 -40 1470 260 M 350 -60 C 650 150 420 400 740 510 M 1100 -50 C 900 200 1150 310 1050 510" fill="none" stroke="#52647d" strokeWidth="24"/><path d="M -40 400 Q 480 -40 810 240 T 1480 140 M 80 -40 Q 550 320 960 -60 M 220 510 Q 600 190 1350 30" fill="none" stroke="#cf8f7d" strokeWidth="1.6"/></svg></div>
    <span className="sr-map-label">SCHÉMA D’AMBIANCE · NON GÉOGRAPHIQUE</span><button type="button" className="sr-button sr-map-button" aria-expanded={mapExpanded} aria-controls="sr-map-art" onClick={()=>setMapExpanded(v=>!v)}>{mapExpanded?"Réduire le plan":"Agrandir le plan"} <span aria-hidden="true">{mapExpanded?"−":"↗"}</span></button>
   </section>
-  <section className="sr-soph-track" data-sr-scroll><div className="sr-stage sr-soph-stage"><h2>UNE TOUCHE<br/>DE RAFFINEMENT</h2><p>La rencontre de la matière, du geste et de la lumière, pour une architecture à l’élégance durable.</p><Ribbon name="panaf-soph"/></div></section>
-  <section id="sr-interieurs" className="sr-ivory sr-interiors"><div className="sr-material-track" data-sr-scroll><div className="sr-stage sr-material-stage"><h2>INTÉRIEURS</h2><Marble/></div></div><div className="sr-interior-editorial sr-pad"><span className="sr-kicker">03 / AU CŒUR DE LA MATIÈRE</span><p>Les volumes, les ouvertures, la pierre et les finitions métalliques composent des atmosphères singulières. Chaque espace est une invitation à découvrir une autre façon d’habiter.</p><small>Les images présentées illustrent une direction artistique ; elles ne constituent pas des photographies de réalisations PANAF.</small></div><Carousel kind="interior"/><div className="sr-visit-link"><a href="#visite" className="sr-button">Entrer dans la visite virtuelle <span aria-hidden="true">↘</span></a></div></section>
+  <section className="sr-soph-track" data-sr-scroll><div className="sr-stage sr-soph-stage"><h2>UNE TOUCHE<br/>DE RAFFINEMENT</h2><p>La rencontre de la matière, du geste et de la lumière, pour une architecture à l’élégance durable.</p><Ribbon name="panaf-soph"/><p className="sr-soph-after">La lumière et les matières dessinent des espaces à découvrir, du premier regard jusqu’aux détails les plus discrets.</p></div></section>
+  <section id="sr-interieurs" className="sr-ivory sr-interiors"><div className="sr-material-track" data-sr-scroll><div className="sr-stage sr-material-stage"><h2>INTÉRIEURS</h2><Marble/></div></div><div className="sr-interior-editorial sr-pad"><span className="sr-kicker">03 / AU CŒUR DE LA MATIÈRE</span><p>Les volumes, les ouvertures, la pierre et les finitions métalliques composent des atmosphères singulières. Chaque espace est une invitation à découvrir une autre façon d’habiter.</p><small>Les images présentées illustrent une direction artistique ; elles ne constituent pas des photographies de réalisations PANAF.</small></div><Carousel kind="interior"/></section><section className="sr-outro-track" data-sr-scroll><div className="sr-stage sr-outro-stage"><div className="sr-outro-content"><span>04 / DÉCOUVRIR LES ESPACES</span><h2>VISITE<br/>VIRTUELLE</h2><a href="#visite" className="sr-button">Entrer dans la résidence <span aria-hidden="true">↘</span></a></div></div></section>
  </section>
 }
 
@@ -137,4 +138,94 @@ const styles=`
 .sr-carousel-interior .sr-gallery-window{height:clamp(350px,49vw,870px)}.sr-carousel-interior .sr-slide{width:50%;left:25%}.sr-carousel-interior .sr-slide .sr-photo img{object-fit:cover;object-position:center 55%}.sr-carousel-interior .sr-slide[data-position="1"]{transform:translateX(103%)}.sr-carousel-interior .sr-slide[data-position="-1"]{transform:translateX(-103%)}.sr-carousel-interior .sr-disc{position:absolute;top:58%;z-index:5;transform:translateY(-50%)}.sr-prev{left:22%}.sr-next{right:22%}.sr-gallery-caption{text-align:center;padding:1.5rem var(--sr-gutter);font-size:.82rem;letter-spacing:.06em}.sr-visit-link{display:flex;justify-content:center;padding:clamp(2rem,6vw,6rem) var(--sr-gutter) clamp(4rem,9vw,10rem)}.sr-visit-link a{border-radius:100px}
 @media(max-width:767px){.panaf-scroll{--sr-gutter:5vw}.sr-motion .sr-arch-track{height:235svh}.sr-arch-tower .sr-photo{width:90vw}.sr-arch-reveal .sr-photo img{object-position:50% 68%}.sr-manifesto{max-width:90%;font-size:clamp(1.55rem,5.6vw,2.8rem)}.sr-architecture-grid{grid-template-columns:1fr}.sr-architecture-copy{gap:2rem;padding-bottom:3.5rem}.sr-atelier{width:65%}.sr-architecture-image{height:105vw}.sr-architecture-disc{left:auto;right:5%;top:53%;transform:none}.sr-motion .sr-joy-track{height:200svh}.sr-joy-stage{align-items:center}.sr-joy-title{font-size:clamp(2.8rem,14vw,8rem);line-height:1.03}.sr-ribbon{inset:15% -12% 0;width:124%;height:70%}.sr-life-mosaic{grid-template-columns:1fr;gap:1.5rem}.sr-life-large{height:110vw;max-height:600px}.sr-life-small{width:55%;height:60vw;max-height:330px}.sr-life-mosaic>p{grid-column:1;margin-top:0!important;font-size:1.65rem}.sr-carousel-life{grid-template-columns:1fr;gap:1.5rem}.sr-life-text{margin-top:1rem;padding:1.2rem 0}.sr-life-nav{justify-content:flex-start}.sr-gallery-window{height:95vw;max-height:550px}.sr-carousel-life .sr-slide{right:0}.sr-location{min-height:260px}.sr-motion .sr-soph-track{height:150svh}.sr-soph-stage{padding-top:24svh}.sr-soph-stage h2{font-size:11.2vw}.sr-soph-stage .sr-ribbon{inset:27% -5% 0 5%;width:100%}.sr-motion .sr-material-track{height:155svh}.sr-material-stage{align-items:flex-start;padding-top:22svh}.sr-material-stage h2{font-size:17vw}.sr-marble{top:34%;width:87vw}.sr-interior-editorial{grid-template-columns:1fr;gap:1.5rem}.sr-interior-editorial>small{grid-column:1;justify-self:start}.sr-carousel-interior .sr-gallery-window{height:114vw;max-height:650px}.sr-carousel-interior .sr-slide{width:84%;left:8%}.sr-prev{left:2%}.sr-next{right:2%}}
 @media(prefers-reduced-motion:reduce){.panaf-scroll .sr-stage{position:relative;min-height:0}.sr-arch-stage{height:75svh}.sr-arch-tower{display:none}.sr-arch-paper,.sr-arch-reveal{clip-path:none!important}.sr-arch-reveal .sr-photo img{transform:none}.sr-joy-stage,.sr-soph-stage{min-height:65svh}.sr-material-stage{height:70svh}.sr-ribbon path{stroke-dashoffset:0!important}.sr-slide,.sr-button,.sr-map svg{transition:none}.sr-marble{transform:translateX(-50%)!important}}
+
+/* Video review: 12–19s / 21–27s / 36–43s / 44–59s.
+   The recording is a visual guide, not a fixed playback timeline. */
+.panaf-scroll .sr-motion{scroll-behavior:auto}
+.sr-motion .sr-arch-track{height:340svh}
+.sr-motion .sr-arch-paper{clip-path:circle(calc(var(--sr-ring)*150vmax) at 50% 100%)}
+.sr-motion .sr-arch-reveal{clip-path:circle(calc(var(--sr-reveal)*150vmax) at 50% 100%)}
+.sr-arch-tower .sr-photo{transform:translateY(calc(22% - var(--sr-p)*125%))}
+.sr-arch-reveal .sr-photo img{transform:scale(calc(1.13 - var(--sr-reveal)*.13));object-position:center 62%}
+.sr-arch-shade{opacity:calc(var(--sr-dark)*.65)}
+.sr-architecture{position:relative;z-index:2}
+.sr-motion :is(.sr-joy-track,.sr-soph-track,.sr-material-track){height:auto}
+.sr-motion :is(.sr-joy-track,.sr-soph-track,.sr-material-track)>.sr-stage{position:relative;top:auto;height:auto;overflow:hidden}
+.sr-motion .sr-joy-stage{display:block;min-height:135svh;padding:8svh var(--sr-gutter) 14svh}
+.sr-motion .sr-joy-title{font-size:clamp(3.4rem,16.2vw,20rem);line-height:1.03;transform:none}
+.sr-joy-title span:nth-child(2){margin-top:3svh}
+.sr-joy-title span:last-child{margin-top:6svh;text-align:right}
+.sr-joy-stage .sr-ribbon{inset:17% 9% auto;width:82%;height:72%;transform:translateY(calc((var(--sr-p) - .35)*28svh)) rotate(-6deg)}
+.sr-joy-stage .sr-joy-kicker{bottom:5svh}
+.sr-life-mosaic{grid-template-columns:1fr 1fr;gap:2.1vw}
+.sr-life-mosaic>p{grid-column:1/-1;margin-top:0!important;max-width:none}
+.sr-life-large{height:clamp(350px,37vw,740px)}
+.sr-life-small{height:clamp(170px,20vw,390px);width:48%}
+.sr-carousel-life{margin-right:calc(-1 * var(--sr-gutter))}
+.sr-carousel-life .sr-slide{right:9%}
+.sr-carousel-life .sr-slide[data-position="1"]{transform:translateX(104%)}
+.sr-life-nav .sr-disc:disabled{opacity:.4;cursor:default;box-shadow:none}
+.sr-motion .sr-soph-stage{min-height:155svh;padding:9svh var(--sr-gutter) 15svh}
+.sr-soph-stage h2{font-size:clamp(2.6rem,11.1vw,14rem);line-height:1.06}
+.sr-soph-stage p{margin-top:13svh}
+.sr-soph-stage .sr-ribbon{inset:31% 11% auto;width:70%;height:51%;transform:translateY(calc((var(--sr-p) - .45)*18svh)) rotate(-10deg)}
+.sr-soph-stage .sr-soph-after{align-self:flex-end;margin-top:65svh;max-width:31ch;text-transform:uppercase;font-size:clamp(1.1rem,2vw,2.1rem)}
+.sr-motion .sr-material-stage{min-height:108svh;padding:8svh var(--sr-gutter) 0}
+.sr-material-stage h2{font-size:clamp(3rem,17vw,22rem);position:relative;z-index:1}
+.sr-marble{width:min(49vw,870px);top:23svh}
+.sr-motion .sr-marble{transform:translate(-50%,calc((.5 - var(--sr-p))*10svh));}
+.sr-marble-missing{display:grid;place-items:center;position:absolute;inset:0;font-size:.8rem;color:#6e6258}
+.sr-interior-editorial{padding-top:0;min-height:65svh;align-content:center}
+.sr-carousel-interior .sr-gallery-window{height:min(82svh,72vw);min-height:350px}
+.sr-carousel-interior .sr-slide{width:42%;left:29%;transition:transform 1.05s cubic-bezier(.22,.61,.36,1),opacity .5s,width 1.05s,left 1.05s}
+.sr-carousel-interior .sr-slide .sr-photo img{object-fit:cover;object-position:center}
+.sr-carousel-interior .sr-slide[data-position="1"]{transform:translateX(103%)}
+.sr-carousel-interior .sr-slide[data-position="-1"]{transform:translateX(-103%)}
+.sr-carousel-interior[data-opened=false] .sr-slide{width:25.5%;left:37.25%}
+.sr-carousel-interior[data-opened=false] .sr-slide[data-position="-1"]{transform:translateX(-146.08%);opacity:1}
+.sr-carousel-interior[data-opened=false] .sr-slide[data-position="1"]{transform:translateX(146.08%);opacity:1}
+.sr-carousel-interior[data-opened=true] .sr-prev{left:26%}
+.sr-carousel-interior[data-opened=true] .sr-next{right:26%}
+.sr-carousel-interior[data-opened=false] .sr-prev{left:23%}
+.sr-carousel-interior[data-opened=false] .sr-next{right:10%}
+.sr-carousel-interior .sr-disc{width:clamp(54px,6.3vw,110px)}
+.sr-gallery-caption{padding-bottom:4rem}
+.sr-outro-track{position:relative;background:var(--sr-ivory)}
+.sr-motion .sr-outro-track{height:185svh}
+.sr-outro-stage{display:grid;place-items:center;background:#303032;color:#f8f0e8;min-height:75svh}
+.sr-motion .sr-outro-stage::after{content:'';position:absolute;inset:0;background:var(--sr-ivory);opacity:calc(1 - var(--sr-reveal));pointer-events:none}
+.sr-outro-content{width:100%;padding:var(--sr-gutter);text-align:center;position:relative;z-index:1}
+.sr-motion .sr-outro-content{opacity:var(--sr-reveal);transform:translateY(calc((1 - var(--sr-reveal))*12svh))}
+.sr-outro-content>span{font-size:.75rem;letter-spacing:.15em}
+.sr-outro-content h2{font-size:clamp(3.5rem,13vw,15rem);line-height:.96;margin:1.5rem 0 2.5rem}
+.sr-outro-content .sr-button{border-radius:100px}
+@media(max-width:767px){
+ .sr-motion .sr-arch-track{height:260svh}
+ .sr-motion .sr-joy-stage{min-height:115svh;padding-top:18svh}
+ .sr-motion .sr-joy-title{font-size:clamp(2.6rem,15vw,7rem);line-height:1.15}
+ .sr-joy-stage .sr-ribbon{inset:18% -12% auto;width:124%;height:58%}
+ .sr-life-mosaic{grid-template-columns:1fr;gap:1.5rem}
+ .sr-life-large{height:min(100vw,600px)}
+ .sr-life-small{height:min(62vw,330px);width:55%}
+ .sr-carousel-life{margin-right:0}
+ .sr-carousel-life .sr-slide{right:0}
+ .sr-motion .sr-soph-stage{min-height:125svh;padding-top:15svh}
+ .sr-soph-stage h2{font-size:11vw}
+ .sr-soph-stage .sr-ribbon{inset:25% -10% auto;width:115%;height:52%}
+ .sr-soph-stage .sr-soph-after{margin-top:48svh}
+ .sr-motion .sr-material-stage{min-height:82svh;padding-top:18svh}
+ .sr-material-stage h2{font-size:17vw}
+ .sr-marble{top:27svh;width:87vw}
+ .sr-interior-editorial{padding-top:2rem;min-height:0}
+ .sr-carousel-interior .sr-gallery-window{height:min(112vw,650px);min-height:310px}
+ .sr-carousel-interior .sr-slide,.sr-carousel-interior[data-opened=false] .sr-slide{width:82%;left:9%}
+ .sr-carousel-interior[data-opened=false] .sr-slide[data-position="-1"]{transform:none}
+ .sr-carousel-interior[data-opened=false] .sr-slide[data-position="1"]{transform:translateX(105%)}
+ .sr-carousel-interior:is([data-opened=false],[data-opened=true]) .sr-prev{left:2%}
+ .sr-carousel-interior:is([data-opened=false],[data-opened=true]) .sr-next{right:2%}
+ .sr-carousel-interior .sr-disc{width:50px}
+ .sr-motion .sr-outro-track{height:150svh}
+}
+@media(prefers-reduced-motion:reduce){.sr-carousel-interior .sr-slide{transition:none}.sr-outro-stage{min-height:65svh}.sr-arch-tower .sr-photo{transform:none}}
+
 `;
