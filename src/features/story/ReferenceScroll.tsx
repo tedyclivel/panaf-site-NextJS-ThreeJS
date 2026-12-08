@@ -32,7 +32,7 @@ function RefPhoto({photo,className='',sizes='(max-width: 767px) 100vw, 55vw'}:{p
  </figure>
 }
 function Marble({src}:{src:string}){
- const preview=base+'marble-preview.svg';
+ const preview=base+'marble-hd.svg';
  const [failed,setFailed]=useState(false);
  return <div className="sr-marble"><Image src={failed?preview:src} alt="Deux disques de marbre entourés d’un anneau doré" fill unoptimized sizes="(max-width: 767px) 87vw, 49vw" onError={()=>setFailed(true)}/></div>
 }
@@ -87,7 +87,7 @@ function Carousel({kind}:{kind:'life'|'interior'}){
 
 const clamp=(n:number)=>Math.min(1,Math.max(0,n));
 const ease=(p:number,a:number,b:number)=>{const t=clamp((p-a)/(b-a));return t*t*(3-2*t)};
-export default function ReferenceScroll({marbleSrc=base+'marble-preview.svg'}:{marbleSrc?:string}){
+export default function ReferenceScroll({marbleSrc=base+'marble-hd.svg'}:{marbleSrc?:string}){
  const root=useRef<HTMLElement>(null);const [mapExpanded,setMapExpanded]=useState(false);
  useEffect(()=>{const frame=requestAnimationFrame(()=>ScrollTrigger.refresh());return()=>cancelAnimationFrame(frame)},[mapExpanded]);
  useEffect(()=>{
@@ -105,8 +105,15 @@ export default function ReferenceScroll({marbleSrc=base+'marble-preview.svg'}:{m
     const pinned=track.matches('.sr-arch-track,.sr-outro-track');
     const st=ScrollTrigger.create({trigger:track,start:pinned?'top top':'top bottom',end:pinned?'bottom bottom':'bottom top',invalidateOnRefresh:true,onUpdate:s=>update(s.progress),onRefresh:s=>update(s.progress)});update(st.progress);return st;
    });
+   // One trigger per editorial composition, not per image. All layers use native scroll progress.
+   const depthNodes=Array.from(el.querySelectorAll<HTMLElement>('.sr-architecture,.sr-life-mosaic,.sr-carousel,.sr-location,.sr-interior-editorial'));
+   const depthTriggers=depthNodes.map(node=>{
+    const update=(p:number)=>node.style.setProperty('--sr-depth',String(p));
+    const st=ScrollTrigger.create({trigger:node,start:'top bottom',end:'bottom top',invalidateOnRefresh:true,onUpdate:s=>update(s.progress),onRefresh:s=>update(s.progress)});
+    update(st.progress);return st;
+   });
    const frame=requestAnimationFrame(()=>ScrollTrigger.refresh());
-   return()=>{cancelAnimationFrame(frame);triggers.forEach(s=>s.kill());const outro=el.querySelector<HTMLElement>('.sr-outro-content');if(outro)outro.inert=false;el.classList.remove('sr-motion')};
+   return()=>{cancelAnimationFrame(frame);[...triggers,...depthTriggers].forEach(s=>s.kill());depthNodes.forEach(node=>node.style.removeProperty('--sr-depth'));const outro=el.querySelector<HTMLElement>('.sr-outro-content');if(outro)outro.inert=false;el.classList.remove('sr-motion')};
   });return()=>mm.revert();
  },[]);
  return <section ref={root} id="art-de-vivre" className="panaf-scroll" aria-label="Architecture, art de vivre et intérieurs">
@@ -335,6 +342,58 @@ const styles=`
 }
 @media(prefers-reduced-motion:reduce){
  .panaf-scroll .sr-carousel-interior .sr-slide,.sr-follow-cursor,.sr-follow-cursor svg{transition:none}
+}
+
+
+/* Parallax: independent visual layers; no scroll hijacking or layout shifts.
+   Photo overscan covers the whole mask throughout travel. The marble itself
+   stays in normal flow, with reserved space for its complete silhouette. */
+@media(prefers-reduced-motion:no-preference){
+ .panaf-scroll.sr-motion{--sr-depth-motion:1}
+ .panaf-scroll.sr-motion .sr-material-stage{
+  padding-bottom:clamp(4rem,12svh,10rem);
+ }
+ .panaf-scroll.sr-motion .sr-material-stage h2{
+  translate:0 calc((.5 - var(--sr-p)) * 4svh);
+ }
+ .panaf-scroll.sr-motion .sr-material-stage .sr-marble{
+  width:min(49vw,896px);margin-top:calc(-1 * clamp(3rem,11vw,12rem));
+  transform:translateY(calc((var(--sr-p) - .5)*18svh));
+ }
+ .panaf-scroll.sr-motion :is(.sr-architecture,.sr-life-mosaic,.sr-carousel) .sr-photo img{
+  scale:1.14;translate:0 calc((var(--sr-depth,.5) - .5)*10%);transform-origin:center;
+ }
+ .panaf-scroll.sr-motion .sr-life-small img{
+  translate:0 calc((.5 - var(--sr-depth,.5))*10%);
+ }
+ .panaf-scroll.sr-motion .sr-carousel-interior .sr-slide[data-position="1"] img{
+  translate:0 calc((.5 - var(--sr-depth,.5))*10%);
+ }
+ .panaf-scroll.sr-motion .sr-architecture-copy>p{
+  translate:0 calc((var(--sr-depth,.5) - .5)*4svh);
+ }
+ .panaf-scroll.sr-motion .sr-manifesto{
+  translate:0 calc((.5 - var(--sr-depth,.5))*4svh);
+ }
+ .panaf-scroll.sr-motion .sr-joy-title{
+  translate:0 calc((.5 - var(--sr-p))*7svh);
+ }
+ .panaf-scroll.sr-motion .sr-soph-stage h2{
+  translate:0 calc((.5 - var(--sr-p))*5svh);
+ }
+ .panaf-scroll.sr-motion .sr-map svg{
+  scale:1.10;translate:0 calc((var(--sr-depth,.5) - .5)*6%);
+ }
+ .panaf-scroll.sr-motion .sr-interior-editorial>p{
+  translate:0 calc((var(--sr-depth,.5) - .5)*3svh);
+ }
+ @media(max-width:767px){
+  .panaf-scroll.sr-motion .sr-material-stage{padding-bottom:4.5rem}
+  .panaf-scroll.sr-motion .sr-material-stage h2{translate:0 calc((.5 - var(--sr-p))*2svh)}
+  .panaf-scroll.sr-motion .sr-material-stage .sr-marble{width:87vw;margin-top:-10vw;transform:translateY(calc((var(--sr-p) - .5)*6svh))}
+  .panaf-scroll.sr-motion .sr-joy-title,.panaf-scroll.sr-motion .sr-soph-stage h2{translate:0 calc((.5 - var(--sr-p))*2svh)}
+  .panaf-scroll.sr-motion :is(.sr-manifesto,.sr-architecture-copy>p,.sr-interior-editorial>p){translate:none}
+ }
 }
 
 `;
