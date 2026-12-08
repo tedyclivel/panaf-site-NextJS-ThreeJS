@@ -1,5 +1,5 @@
 /* PANAF / Architecture éditoriale — nouvelle direction */
-:root{--red:#b64e5a;--paper:#f7f6f3;--line:#d7d1cb;--header-h:88px}
+:root{--red:#913b47;--paper:#f7f6f3;--line:#d7d1cb;--header-h:88px}
 body{background:white}.site-header{height:var(--header-h);padding-inline:4.5vw;background:#fffffffa;backdrop-filter:blur(14px)}
 .site-header .desktop-nav a:last-child{background:var(--red);color:#fff;border-radius:0}
 .blueprint-hero.hero{display:block;position:relative;min-height:0;background:var(--paper);overflow:visible}
