@@ -27,11 +27,11 @@ const photos={
  elevator:{file:enhancedSrc('chambre.webp'),fallback:'/images/concepts/bedroom.webp',alt:'Ambiance de chambre fournie par PANAF'},
 } satisfies Record<string,Photo>;
 
-function RefPhoto({photo,className='',sizes='(max-width: 767px) 100vw, 55vw'}:{photo:Photo;className?:string;sizes?:string}){
+function RefPhoto({photo,className='',sizes='(max-width: 767px) 100vw, 55vw',showFallbackCaption=true}:{photo:Photo;className?:string;sizes?:string;showFallbackCaption?:boolean}){
  const [failed,setFailed]=useState(false);
  return <figure className={'sr-photo '+className} data-reference-fallback={failed}>
   <Image src={failed?photo.fallback:photo.file.startsWith('/')?photo.file:base+photo.file} alt={failed?'Illustration de remplacement — visuel de référence':photo.alt} fill unoptimized sizes={sizes} onError={()=>setFailed(true)}/>
-  {failed&&<figcaption>Visuel de remplacement · non contractuel</figcaption>}
+  {failed&&showFallbackCaption&&<figcaption>Visuel de remplacement · non contractuel</figcaption>}
  </figure>
 }
 function Marble({src}:{src:string}){
@@ -47,12 +47,13 @@ function Ribbon({name}:{name:string}){
   {Array.from({length:6},(_,i)=><path key={i} d={path} transform={'translate(0 '+(i-2.5)*3+')'} pathLength="1" stroke={'url(#'+name+'-gold)'} strokeWidth={i===3?5:1.8} opacity={.5+i*.07} strokeLinecap="round"/>)}
  </svg>
 }
+const companyPhoto=(file:string,alt:string):Photo=>({file:enhancedSrc(file),fallback:enhancedSrc('perspective-batiment.webp'),alt});
 const life=[
- {title:'Bouger en plein air',text:'Prendre le temps de marcher, courir et se retrouver.',photo:photos.sport},
- {title:'S’ouvrir à la culture',text:'Partager des moments de découverte et d’inspiration.',photo:photos.culture},
- {title:'Profiter du quotidien',text:'Retrouver les commerces et les services qui rythment la vie.',photo:photos.shopping},
- {title:'Grandir ensemble',text:'Imaginer des espaces pour les familles et les moments partagés.',photo:photos.child},
- {title:'Vivre son quartier',text:'Rencontrer, échanger et apprécier les plaisirs simples.',photo:photos.market},
+ {title:'Imaginer son habitat',text:'Des perspectives architecturales pour penser les espaces de vie.',photo:companyPhoto('villa-toit-rouge.webp','Perspective résidentielle fournie par PANAF')},
+ {title:'Construire ensemble',text:'Le travail des équipes sur le terrain, de l’étude à la préparation des projets.',photo:companyPhoto('equipe-terrain.webp','Équipe PANAF sur le terrain')},
+ {title:'Profiter du quotidien',text:'Des projets d’habitat pensés pour les usages et le confort du quotidien.',photo:companyPhoto('panaf-projet-hd.webp','Perspective du bâtiment Sa Majesté Nga Ayissi fournie par PANAF')},
+ {title:'Grandir ensemble',text:'Imaginer des espaces pour les familles et les moments partagés.',photo:companyPhoto('maison-toit-bleu.webp','Perspective de maison à toiture bleue')},
+ {title:'Donner forme aux projets',text:'Les métiers et les interventions qui accompagnent la construction.',photo:companyPhoto('chantier.webp','Visuel de chantier fourni par PANAF')},
 ];
 const interiors=[
  {title:'Le hall',photo:photos.hall},{title:'Le salon',photo:photos.lounge},
@@ -79,7 +80,7 @@ function Carousel({kind}:{kind:'life'|'interior'}){
  };
  const activeInterior=interiorSlot(interiorIndex);
  return <section className={'sr-carousel sr-carousel-'+kind} data-opened={kind==='interior'&&activeInterior!==null} aria-label={kind==='life'?'Scènes de vie':'Galerie des intérieurs'} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}} onTouchStart={e=>{const t=e.touches[0];if(t)touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],s=touch.current;if(t&&s&&Math.abs(t.clientX-s.x)>55&&Math.abs(t.clientX-s.x)>Math.abs(t.clientY-s.y)*1.4)move(t.clientX<s.x?1:-1);touch.current=null}}>
-  {kind==='life'&&<div className="sr-life-copy"><div className="sr-count">0{index+1}<small>SCÈNE DE VIE</small></div><div className="sr-life-text" aria-live="polite"><div className="sr-life-description" key={index}><h3>{slides[index].title}</h3><p>{life[index].text}</p></div></div><div className="sr-life-nav"><span>0{index+1} / 0{slides.length}</span><div className="sr-life-controls"><button type="button" disabled={index===0} onClick={()=>move(-1)} aria-label="Scène précédente"><svg viewBox="0 0 32 20" width="32" height="20" fill="none" aria-hidden="true"><path d="M29 10H4m8-7-8 7 8 7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></button><button type="button" disabled={index===slides.length-1} onClick={()=>move(1)} aria-label="Scène suivante"><svg viewBox="0 0 32 20" width="32" height="20" fill="none" aria-hidden="true"><path d="M3 10h25m-8-7 8 7-8 7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div></div></div>}
+  {kind==='life'&&<div className="sr-life-copy"><div className="sr-count">0{index+1}<small>UNIVERS PANAF</small></div><div className="sr-life-text" aria-live="polite"><div className="sr-life-description" key={index}><h3>{slides[index].title}</h3><p>{life[index].text}</p><small className="sr-life-source">Visuel fourni par PANAF · non contractuel</small></div></div><div className="sr-life-nav"><span>0{index+1} / 0{slides.length}</span><div className="sr-life-controls"><button type="button" disabled={index===0} onClick={()=>move(-1)} aria-label="Scène précédente"><svg viewBox="0 0 32 20" width="32" height="20" fill="none" aria-hidden="true"><path d="M29 10H4m8-7-8 7 8 7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></button><button type="button" disabled={index===slides.length-1} onClick={()=>move(1)} aria-label="Scène suivante"><svg viewBox="0 0 32 20" width="32" height="20" fill="none" aria-hidden="true"><path d="M3 10h25m-8-7 8 7-8 7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div></div></div>}
   <div className="sr-gallery-window" data-interior-index={kind==='interior'?interiorIndex:undefined}
    data-interior-phase={kind==='interior'?(activeInterior===null?'opening':'photo'):undefined}
    onPointerMove={kind==='interior'?e=>{
@@ -100,7 +101,7 @@ function Carousel({kind}:{kind:'life'|'interior'}){
     return <div className="sr-slide" data-position={pos} data-photo-index={photoIndex} style={{left:interiorLeft(slot,interiorIndex)}} key={slot} aria-hidden={Math.abs(pos)>1}><RefPhoto photo={slide.photo}/></div>
    }):slides.map((slide,i)=>{
     const pos=Math.max(-2,Math.min(2,i-index));
-    return <div className="sr-slide" data-position={pos} key={slide.title} aria-hidden={pos!==0}><RefPhoto photo={slide.photo}/></div>
+    return <div className="sr-slide" data-position={pos} key={slide.title} aria-hidden={pos!==0}><RefPhoto photo={slide.photo} showFallbackCaption={false}/></div>
    })}
    {kind==='interior'&&<>
     <button type="button" className="sr-button sr-disc sr-prev" onClick={()=>move(-1)} aria-label="Intérieur précédent"><span aria-hidden="true">←</span></button>
@@ -156,10 +157,10 @@ export default function ReferenceScroll({marbleSrc=base+'marble-hd.svg'}:{marble
   <div className="sr-arch-track" data-sr-scroll>
    <div className="sr-arch-stage sr-stage">
     <div className="sr-arch-tower"><RefPhoto photo={{file:'tower.webp',fallback:'/images/visit/ref-tower.webp',alt:'Étude de silhouette architecturale'}}/></div>
-    <div className="sr-arch-paper"/><div className="sr-arch-reveal"><RefPhoto photo={photos.entrance} sizes="100vw"/><div className="sr-arch-shade"/></div>
-    <span className="sr-reference">PERSPECTIVE FOURNIE PAR PANAF · VISUEL NON CONTRACTUEL</span>
+    <div className="sr-arch-paper"/><div className="sr-arch-reveal"><RefPhoto photo={photos.entrance} sizes="100vw" showFallbackCaption={false}/><div className="sr-arch-shade"/></div>
    </div>
   </div>
+  <section className="sr-project-caption" aria-label="Présentation du projet"><div><span>PROJET ARCHITECTURAL · PERSPECTIVE FOURNIE</span><h2>Sa Majesté Nga Ayissi</h2></div><p>Une perspective architecturale fournie par PANAF.<small>Visuel de référence · non contractuel</small></p></section>
   <section className="sr-ivory sr-architecture">
    <p className="sr-manifesto">L’architecture traverse le temps. Elle donne forme aux usages, à la lumière et à la beauté des espaces que nous habitons.</p>
    <div className="sr-architecture-grid">
@@ -553,6 +554,29 @@ const styles=`
   transform:scale(calc(1 - (1 - var(--sr-reveal))*.035));
   translate:0 calc((1 - var(--sr-reveal))*2svh);
  }
+}
+
+/* Full-screen project visual, followed by an independent editorial caption. */
+.panaf-scroll .sr-arch-stage,.panaf-scroll.sr-motion .sr-arch-track>.sr-stage{height:100svh;background:var(--sr-navy)}
+.panaf-scroll .sr-arch-reveal .sr-photo{background:transparent}
+.panaf-scroll .sr-arch-reveal .sr-photo img{object-fit:cover;object-position:50% 50%;transform:none;translate:none}
+.panaf-scroll.sr-motion .sr-arch-reveal .sr-photo img{transform:scale(calc(1 + (1 - var(--sr-reveal))*.035));translate:none}
+.sr-project-caption{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(1.5rem,5vw,6rem);align-items:center;padding:clamp(2rem,5vw,5rem) var(--sr-gutter);background:var(--sr-navy)}
+.sr-project-caption span{display:block;letter-spacing:.12em;font-size:.68rem;color:#f8f0e8}
+.sr-project-caption span:before{content:'';display:inline-block;width:3rem;height:1px;vertical-align:middle;margin-right:.8rem;background:#e34a60}
+.panaf-scroll .sr-project-caption h2{font-size:clamp(2rem,4vw,5rem);line-height:1.1;margin-top:.8rem}
+.sr-project-caption p{border-left:1px solid #f8f0e840;padding-left:clamp(1rem,4vw,4rem);line-height:1.6}
+.sr-project-caption small,.sr-life-source{display:block;color:#f8f0e8aa;font-size:.72rem;margin-top:.7rem}
+.panaf-scroll .sr-life-mosaic{grid-template-columns:1.2fr .8fr;align-items:start;gap:clamp(1.5rem,4vw,5rem)}
+.panaf-scroll .sr-life-mosaic .sr-life-small{width:100%;height:clamp(220px,30vw,520px)}
+.panaf-scroll .sr-life-mosaic>p{grid-column:1/-1;margin-top:0!important;max-width:92%}
+@media(max-width:767px){
+ .sr-project-caption{grid-template-columns:1fr;gap:1rem}
+ .sr-project-caption p{border-left:0;padding-left:0}
+ .panaf-scroll .sr-life-mosaic{grid-template-columns:1fr}
+ .panaf-scroll .sr-life-mosaic .sr-life-small{width:72%;height:65vw}
+ .panaf-scroll .sr-life-mosaic>p{max-width:100%}
+ .panaf-scroll .sr-arch-reveal .sr-photo img{object-position:50% 50%}
 }
 
 `;
