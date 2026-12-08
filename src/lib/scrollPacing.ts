@@ -1,12 +1,12 @@
 // One application-wide pacing profile. Values are viewport heights, pixels and seconds.
 export const scrollPacing={
- openingDesktop:8.4,
- openingMobile:7.2,
- blueprint:32,
- wheelMultiplier:.45,
- smoothingSeconds:.38,
- maxPixelsPerSecond:650,
- maxQueuedViewports:1.1,
+ openingDesktop:4.2,
+ openingMobile:3.6,
+ blueprint:12,
+ wheelMultiplier:.85,
+ smoothingSeconds:.24,
+ maxPixelsPerSecond:1500,
+ maxQueuedViewports:1.8,
  scrub:true,
 } as const;
 export const scrollVariables={
