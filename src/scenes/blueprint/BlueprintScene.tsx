@@ -90,9 +90,9 @@ function Rig({progress}:{progress:RefObject<number>}){
  const angle=THREE.MathUtils.lerp(.46,THREE.MathUtils.lerp(-.62,.58,turn),sheetBlend);
  const elevation=THREE.MathUtils.lerp(1.43,THREE.MathUtils.lerp(.60,.34,turn),sheetBlend);
  direction.set(Math.sin(angle)*Math.cos(elevation),Math.sin(elevation),Math.cos(angle)*Math.cos(elevation));
- target.set(0,THREE.MathUtils.lerp(.06,THREE.MathUtils.lerp(mobile?1.0:2.65,2.35,reveal),sheetBlend),0);
  // A modest rightward composition for the final left-hand editorial text.
- const offset=mobile?0:-.85*smooth(p,.66,.88);target.x+=Math.cos(angle)*offset;target.z-=Math.sin(angle)*offset;
+ const offset=mobile?0:-.85*smooth(p,.66,.88);
+ target.set(Math.cos(angle)*offset,THREE.MathUtils.lerp(.06,THREE.MathUtils.lerp(mobile?1.0:2.65,2.35,reveal),sheetBlend),-Math.sin(angle)*offset);
  const place=(radius:number)=>{camera.position.copy(direction).multiplyScalar(radius).add(target);camera.lookAt(target);camera.updateMatrixWorld()};
  const extent=(onlyGround:boolean)=>{let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const v of (onlyGround?groundBounds:bounds)){projected.copy(v).project(camera);minX=Math.min(minX,projected.x);maxX=Math.max(maxX,projected.x);minY=Math.min(minY,projected.y);maxY=Math.max(maxY,projected.y)}return {width:(maxX-minX)/2,height:(maxY-minY)/2,minY,maxY}};
  // Fit to the projected geometry, never shrink to a miniature at the final keyframe.
