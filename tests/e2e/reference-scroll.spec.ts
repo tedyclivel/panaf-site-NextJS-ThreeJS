@@ -80,3 +80,27 @@ test('galerie intérieure : espace permanent et curseur directionnel',async({pag
  await expect.poll(async()=>(await split()).gap).toBeGreaterThan(minimumGap);
  const edges=await split();expect(edges.left).toBeLessThan(2);expect(edges.right).toBeLessThan(2);
 });
+
+
+test('marbre HD : résolution originale et parallaxe réversible',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
+ const root=page.locator('#art-de-vivre'),track=root.locator('.sr-material-track'),stage=track.locator('.sr-material-stage');
+ await expect(root).toHaveClass(/sr-motion/);
+ const img=stage.locator('.sr-marble img');await img.scrollIntoViewIfNeeded();
+ await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThanOrEqual(896);
+ const seek=async(p:number)=>{
+  await track.evaluate((el,p)=>scrollTo(0,el.getBoundingClientRect().top+scrollY-innerHeight+(el.getBoundingClientRect().height+innerHeight)*p),p);
+  await expect.poll(()=>stage.evaluate(el=>Number(getComputedStyle(el).getPropertyValue('--sr-p'))),{timeout:15000}).toBeCloseTo(p,2);
+ };
+ const transforms=()=>stage.evaluate(el=>({
+  artwork:new DOMMatrix(getComputedStyle(el.querySelector('.sr-marble')!).transform).m42,
+  title:parseFloat(getComputedStyle(el.querySelector('h2')!).translate.split(' ')[1]||'0')
+ }));
+ await seek(.25);const first=await transforms();
+ await seek(.75);const second=await transforms();
+ expect(second.artwork).toBeGreaterThan(first.artwork);expect(second.title).toBeLessThan(first.title);
+ await seek(.25);expect((await transforms()).artwork).toBeCloseTo(first.artwork,0);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(stage.locator('.sr-marble')).toHaveCSS('transform','none');
+ await expect(stage.locator('h2')).toHaveCSS('translate','none');
+});
