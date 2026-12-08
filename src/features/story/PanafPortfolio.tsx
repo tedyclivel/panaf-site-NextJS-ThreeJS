@@ -4,9 +4,18 @@ import {useEffect,useRef,useState} from 'react';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {enhancedMedia,enhancedSrc,type EnhancedItem} from '@/lib/enhancedMedia';
 const categories=['Architecture','Chantiers','Industrie','Intérieurs','Publications'] as const;
+const categoryIds:Record<EnhancedItem['category'],string>={Architecture:'portfolio-architecture',Chantiers:'portfolio-chantiers',Industrie:'portfolio-industrie',Intérieurs:'portfolio-interieurs',Publications:'portfolio-publications'};
 export default function PanafPortfolio(){
  const [category,setCategory]=useState<EnhancedItem['category']>('Architecture');
  const root=useRef<HTMLElement>(null);
+ useEffect(()=>{
+  const sync=()=>{const match=categories.find(c=>'#'+categoryIds[c]===window.location.hash);if(match)setCategory(match)};
+  sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync);
+ },[]);
+ const choose=(c:EnhancedItem['category'])=>{
+  setCategory(c);
+  if(window.location.hash.startsWith('#portfolio-'))window.history.replaceState(window.history.state,'','#'+categoryIds[c]);
+ };
  const selected=enhancedMedia.filter(item=>item.category===category);
  // Balance complete rows: 4 → 2+2; 7 → 3+2+2; 3 → 3; 6 → 3+3.
  const twoColumnTail=selected.length===1?1:selected.length%3===1?4:selected.length%3===2?2:0;
@@ -36,7 +45,7 @@ export default function PanafPortfolio(){
    <div className="portfolio-intro-visual"><Image className="portfolio-logo" src={enhancedSrc('logo.png')} width={1270} height={340} alt="Groupe Panafricain" unoptimized sizes="(max-width: 767px) 45vw, 18vw"/><div className="portfolio-intro-photo"><Image src="/images/reference-scroll/panaf-projet-hd.svg" alt="Perspective architecturale du bâtiment Sa Majesté Nga Ayissi" fill unoptimized sizes="(max-width: 767px) 90vw, 52vw"/></div><small>Perspective fournie par PANAF · non contractuelle</small></div>
   </header>
   <div className="portfolio-heading"><span>LES VISUELS DU GROUPE</span><h3>Notre Portfolio</h3><p>Explorez les projets, les équipes et les activités présentés par PANAF.</p></div>
-  <div className="portfolio-tabs" role="group" aria-label="Catégories des images">{categories.map(c=><button key={c} type="button" aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div>
+  <div className="portfolio-tabs" role="group" aria-label="Catégories des images">{categories.map(c=><button key={c} id={categoryIds[c]} type="button" aria-pressed={category===c} onClick={()=>choose(c)}>{c}</button>)}</div>
   <div className="portfolio-grid" aria-live="polite">{selected.map((item,i)=><figure key={item.file} className={'portfolio-card '+(i===0&&category!=='Publications'?'portfolio-featured':'')} data-portfolio-photo data-wide={i>=twoColumnStart&&twoColumnTail>0}>
    <div className={'portfolio-image '+(category==='Publications'?'portfolio-document':'')}><Image src={enhancedSrc(item.file)} alt={item.title} fill unoptimized sizes="(max-width: 480px) 90vw, (max-width: 767px) 45vw, 46vw"/></div>
    <figcaption><strong>{item.title}</strong><small>{category==='Publications'?'Support fourni · informations commerciales non vérifiées':item.illustrative?'Visuel de référence · non contractuel':'Photographie fournie par PANAF'}</small></figcaption>
