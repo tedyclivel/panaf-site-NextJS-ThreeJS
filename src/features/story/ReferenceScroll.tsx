@@ -77,10 +77,11 @@ export default function ReferenceScroll(){
   mm.add('(prefers-reduced-motion: no-preference)',()=>{
    el.classList.add('sr-motion');
    const triggers=Array.from(el.querySelectorAll<HTMLElement>('[data-sr-scroll]')).map(track=>{
+    const stage=track.querySelector<HTMLElement>('.sr-stage')||track;
     const update=(p:number)=>{
-     track.style.setProperty('--sr-p',String(p));track.style.setProperty('--sr-ring',String(ease(p,0,.65)));track.style.setProperty('--sr-reveal',String(ease(p,.1,.88)));
-     track.style.setProperty('--sr-dark',String(ease(p,.85,1)));
-     track.style.setProperty('--sr-draw',String(ease(p,.06,.77)));
+     stage.style.setProperty('--sr-p',String(p));stage.style.setProperty('--sr-ring',String(ease(p,0,.65)));stage.style.setProperty('--sr-reveal',String(ease(p,.1,.88)));
+     stage.style.setProperty('--sr-dark',String(ease(p,.85,1)));
+     stage.style.setProperty('--sr-draw',String(ease(p,.06,.77)));
     };
     const st=ScrollTrigger.create({trigger:track,start:'top top',end:'bottom bottom',invalidateOnRefresh:true,onUpdate:s=>update(s.progress),onRefresh:s=>update(s.progress)});update(st.progress);return st;
    });
@@ -106,7 +107,7 @@ export default function ReferenceScroll(){
    </div>
   </section>
   <section className="sr-joy-track" data-sr-scroll>
-   <div className="sr-stage sr-joy-stage"><h2 className="sr-joy-title"><span>LA JOIE</span><span>DE <i>CHAQUE</i></span><span>JOUR</span><span>DE VIE</span></h2><Ribbon name="panaf-joy"/><span className="sr-joy-kicker">02 / L’ART DE VIVRE</span></div>
+   <div className="sr-stage sr-joy-stage"><h2 className="sr-joy-title"><span>LA JOIE</span><span>DE <i>CHAQUE</i></span><span>JOUR</span></h2><Ribbon name="panaf-joy"/><span className="sr-joy-kicker">02 / L’ART DE VIVRE</span></div>
   </section>
   <section className="sr-life sr-pad"><div className="sr-life-mosaic"><RefPhoto photo={photos.couple} className="sr-life-large"/><RefPhoto photo={photos.family} className="sr-life-small"/><p>Un lieu de vie se construit aussi autour des moments partagés, des rencontres et des plaisirs simples. PANAF accompagne les projets d’habitat qui s’inscrivent dans le quotidien.</p></div><p className="sr-life-note">Des espaces pensés pour le confort, les usages et le lien avec leur environnement.</p><Carousel kind="life"/></section>
   <section className="sr-location" aria-label="Découvrir les terrains">
