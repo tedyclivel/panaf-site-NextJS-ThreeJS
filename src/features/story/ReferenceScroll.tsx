@@ -1,0 +1,138 @@
+'use client';
+import Image from 'next/image';
+import {useEffect,useRef,useState} from 'react';
+import {gsap} from 'gsap';
+import {ScrollTrigger} from 'gsap/ScrollTrigger';
+import DecoOrnament from './DecoOrnament';
+
+const base='/images/reference-scroll/';
+type Photo={file:string;fallback:string;alt:string};
+const photos={
+ tower:{file:'tower.webp',fallback:'/images/visit/ref-tower.webp',alt:'Tour aux lignes verticales et à la façade dorée'},
+ entrance:{file:'entrance.webp',fallback:'/images/concepts/entrance.webp',alt:'Entrée monumentale avec arches, colonnes et végétation'},
+ architects:{file:'architects.webp',fallback:'/images/originals/atelier.webp',alt:'Portrait de référence dans un atelier d’architecture'},
+ couple:{file:'couple.webp',fallback:'/images/concepts/lifestyle.webp',alt:'Couple en promenade'},
+ family:{file:'family.webp',fallback:'/images/concepts/garden.webp',alt:'Parent et enfant en plein air'},
+ sport:{file:'sport.webp',fallback:'/images/concepts/sport.webp',alt:'Couple pratiquant une activité sportive'},
+ shopping:{file:'shopping.webp',fallback:'/images/concepts/lifestyle.webp',alt:'Couple dans un espace commercial'},
+ child:{file:'child.webp',fallback:'/images/concepts/garden.webp',alt:'Moment de complicité entre parent et enfant'},
+ culture:{file:'culture.jpg',fallback:'/images/concepts/detail.webp',alt:'Musicienne pendant une répétition'},
+ market:{file:'market.jpg',fallback:'/images/concepts/lifestyle.webp',alt:'Scène de marché et de vie de quartier'},
+ lounge:{file:'lobby-lounge.webp',fallback:'/images/concepts/interior.webp',alt:'Salon d’accueil aux matériaux clairs et lustre sculptural'},
+ hall:{file:'lobby-hall.webp',fallback:'/images/concepts/entrance.webp',alt:'Hall traversant avec mobilier et personnes en mouvement'},
+ mail:{file:'lobby-mail.webp',fallback:'/images/concepts/detail.webp',alt:'Espace courrier avec boiseries et métal doré'},
+ elevator:{file:'lobby-elevator.webp',fallback:'/images/concepts/bedroom.webp',alt:'Palier et portes d’ascenseur aux finitions métalliques'},
+} satisfies Record<string,Photo>;
+
+function RefPhoto({photo,className='',sizes='(max-width: 767px) 100vw, 55vw'}:{photo:Photo;className?:string;sizes?:string}){
+ const [failed,setFailed]=useState(false);
+ return <figure className={'sr-photo '+className} data-reference-fallback={failed}>
+  <Image src={failed?photo.fallback:base+photo.file} alt={failed?'Illustration de remplacement — visuel de référence':photo.alt} fill unoptimized sizes={sizes} onError={()=>setFailed(true)}/>
+  {failed&&<figcaption>Visuel de remplacement · non contractuel</figcaption>}
+ </figure>
+}
+function Marble(){
+ const [failed,setFailed]=useState(false);
+ return <div className="sr-marble">{failed?<DecoOrnament variant="stone"/>:<Image src={base+'marble.webp'} alt="Deux disques de marbre entourés d’un anneau doré" fill unoptimized sizes="(max-width: 767px) 85vw, 54vw" onError={()=>setFailed(true)}/>}</div>
+}
+function Ribbon({name}:{name:string}){
+ const path='M 1070 255 C 910 24 160 200 138 427 C 113 590 1020 339 1101 196 C 1192 21 638 168 366 333';
+ return <svg className="sr-ribbon" viewBox="0 0 1200 650" fill="none" aria-hidden="true">
+  <defs><linearGradient id={name+'-gold'} x1="0" y1="1" x2="1" y2="0"><stop stopColor="#8a423a" stopOpacity=".05"/><stop offset=".25" stopColor="#ef9865"/><stop offset=".48" stopColor="#fff0c0"/><stop offset=".63" stopColor="#ffcf8e"/><stop offset="1" stopColor="#9c4a39" stopOpacity=".15"/></linearGradient><filter id={name+'-glow'} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="15"/></filter></defs>
+  <path d={path} pathLength="1" stroke={'url(#'+name+'-gold)'} strokeWidth="33" filter={'url(#'+name+'-glow)'} opacity=".76"/>
+  {Array.from({length:6},(_,i)=><path key={i} d={path} transform={'translate(0 '+(i-2.5)*3+')'} pathLength="1" stroke={'url(#'+name+'-gold)'} strokeWidth={i===3?5:1.8} opacity={.5+i*.07} strokeLinecap="round"/>)}
+ </svg>
+}
+const life=[
+ {title:'Bouger en plein air',text:'Prendre le temps de marcher, courir et se retrouver.',photo:photos.sport},
+ {title:'S’ouvrir à la culture',text:'Partager des moments de découverte et d’inspiration.',photo:photos.culture},
+ {title:'Profiter du quotidien',text:'Retrouver les commerces et les services qui rythment la vie.',photo:photos.shopping},
+ {title:'Grandir ensemble',text:'Imaginer des espaces pour les familles et les moments partagés.',photo:photos.child},
+ {title:'Vivre son quartier',text:'Rencontrer, échanger et apprécier les plaisirs simples.',photo:photos.market},
+];
+const interiors=[
+ {title:'Le hall',photo:photos.hall},{title:'Le salon d’accueil',photo:photos.lounge},
+ {title:'L’espace courrier',photo:photos.mail},{title:'Les circulations',photo:photos.elevator},
+];
+const wrap=(n:number,len:number)=>(n%len+len)%len;
+function Carousel({kind}:{kind:'life'|'interior'}){
+ const slides=kind==='life'?life:interiors;const [index,setIndex]=useState(0);const touch=useRef<{x:number;y:number}|null>(null);
+ const move=(n:number)=>setIndex(i=>wrap(i+n,slides.length));
+ return <section className={'sr-carousel sr-carousel-'+kind} aria-label={kind==='life'?'Scènes de vie':'Galerie des intérieurs'} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}} onTouchStart={e=>{const t=e.touches[0];if(t)touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],s=touch.current;if(t&&s&&Math.abs(t.clientX-s.x)>55&&Math.abs(t.clientX-s.x)>Math.abs(t.clientY-s.y)*1.4)move(t.clientX<s.x?1:-1);touch.current=null}}>
+  {kind==='life'&&<div className="sr-life-copy"><div className="sr-count">0{index+1}<small>SCÈNE DE VIE</small></div><div className="sr-life-text" aria-live="polite"><h3>{slides[index].title}</h3><p>{life[index].text}</p></div><div className="sr-life-nav"><span>0{index+1} / 0{slides.length}</span><button className="sr-button sr-disc" onClick={()=>move(-1)} aria-label="Scène précédente">←</button><button className="sr-button sr-disc" onClick={()=>move(1)} aria-label="Scène suivante">→</button></div></div>}
+  <div className="sr-gallery-window">
+   {slides.map((slide,i)=>{const delta=wrap(i-index,slides.length);const pos=delta===0?0:delta===1?1:delta===slides.length-1?-1:2;return <div className="sr-slide" data-position={pos} key={slide.title} aria-hidden={pos!==0}><RefPhoto photo={slide.photo}/></div>})}
+   {kind==='interior'&&<><button className="sr-button sr-disc sr-prev" onClick={()=>move(-1)} aria-label="Intérieur précédent">←</button><button className="sr-button sr-disc sr-next" onClick={()=>move(1)} aria-label="Intérieur suivant">→</button></>}
+  </div>
+  {kind==='interior'&&<p className="sr-gallery-caption" aria-live="polite">0{index+1} / 0{slides.length} — {slides[index].title}</p>}
+ </section>
+}
+
+const clamp=(n:number)=>Math.min(1,Math.max(0,n));
+const ease=(p:number,a:number,b:number)=>{const t=clamp((p-a)/(b-a));return t*t*(3-2*t)};
+export default function ReferenceScroll(){
+ const root=useRef<HTMLElement>(null);
+ useEffect(()=>{
+  const el=root.current;if(!el)return;gsap.registerPlugin(ScrollTrigger);const mm=gsap.matchMedia();
+  mm.add('(prefers-reduced-motion: no-preference)',()=>{
+   el.classList.add('sr-motion');
+   const triggers=Array.from(el.querySelectorAll<HTMLElement>('[data-sr-scroll]')).map(track=>{
+    const update=(p:number)=>{
+     track.style.setProperty('--sr-p',String(p));track.style.setProperty('--sr-ring',String(ease(p,0,.65)));track.style.setProperty('--sr-reveal',String(ease(p,.1,.88)));
+     track.style.setProperty('--sr-dark',String(ease(p,.85,1)));
+     track.style.setProperty('--sr-draw',String(ease(p,.06,.77)));
+    };
+    const st=ScrollTrigger.create({trigger:track,start:'top top',end:'bottom bottom',invalidateOnRefresh:true,onUpdate:s=>update(s.progress),onRefresh:s=>update(s.progress)});update(st.progress);return st;
+   });
+   const frame=requestAnimationFrame(()=>ScrollTrigger.refresh());
+   return()=>{cancelAnimationFrame(frame);triggers.forEach(s=>s.kill());el.classList.remove('sr-motion')};
+  });return()=>mm.revert();
+ },[]);
+ return <section ref={root} id="art-de-vivre" className="panaf-scroll" aria-label="Architecture, art de vivre et intérieurs">
+  <style>{styles}</style>
+  <div className="sr-arch-track" data-sr-scroll>
+   <div className="sr-arch-stage sr-stage">
+    <div className="sr-arch-tower"><RefPhoto photo={photos.tower}/></div>
+    <div className="sr-arch-paper"/><div className="sr-arch-reveal"><RefPhoto photo={photos.entrance} sizes="100vw"/><div className="sr-arch-shade"/></div>
+    <span className="sr-reference">INSPIRATION ARCHITECTURALE · VISUEL DE RÉFÉRENCE</span>
+   </div>
+  </div>
+  <section className="sr-ivory sr-architecture">
+   <p className="sr-manifesto">L’architecture traverse le temps. Elle donne forme aux usages, à la lumière et à la beauté des espaces que nous habitons.</p>
+   <div className="sr-architecture-grid">
+    <div className="sr-architecture-copy"><span className="sr-kicker">01 / ARCHITECTURE</span><p>Nous imaginons des espaces où chaque détail participe à une vision d’ensemble : les lignes, les matières, la lumière et les proportions.</p><div className="sr-atelier"><span>REGARD SUR L’ARCHITECTURE</span><RefPhoto photo={photos.architects}/><small>Visuel d’inspiration · sans affiliation revendiquée</small></div></div>
+    <RefPhoto photo={photos.tower} className="sr-architecture-image"/>
+    <a className="sr-button sr-disc sr-architecture-disc" href="#sr-interieurs">ARCHITECTURE <span aria-hidden="true">↘</span></a>
+   </div>
+  </section>
+  <section className="sr-joy-track" data-sr-scroll>
+   <div className="sr-stage sr-joy-stage"><h2 className="sr-joy-title"><span>LA JOIE</span><span>DE <i>CHAQUE</i></span><span>JOUR</span><span>DE VIE</span></h2><Ribbon name="panaf-joy"/><span className="sr-joy-kicker">02 / L’ART DE VIVRE</span></div>
+  </section>
+  <section className="sr-life sr-pad"><div className="sr-life-mosaic"><RefPhoto photo={photos.couple} className="sr-life-large"/><RefPhoto photo={photos.family} className="sr-life-small"/><p>Un lieu de vie se construit aussi autour des moments partagés, des rencontres et des plaisirs simples. PANAF accompagne les projets d’habitat qui s’inscrivent dans le quotidien.</p></div><p className="sr-life-note">Des espaces pensés pour le confort, les usages et le lien avec leur environnement.</p><Carousel kind="life"/></section>
+  <section className="sr-location" aria-label="Découvrir les terrains">
+   <div className="sr-map" aria-hidden="true"><svg viewBox="0 0 1440 460" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#516079" strokeWidth="1" opacity=".5">{Array.from({length:12},(_,i)=><path key={i} d={'M '+(i*132-90)+' -50 Q '+(i*124-100)+' 190 '+(i*132+85)+' 530'}/>)}{Array.from({length:9},(_,i)=><path key={i} d={'M -50 '+(i*70-40)+' Q 700 '+(i*48-30)+' 1490 '+(i*70+100)}/>)}</g><path d="M -60 60 C 410 330 840 -40 1470 260 M 350 -60 C 650 150 420 400 740 510 M 1100 -50 C 900 200 1150 310 1050 510" fill="none" stroke="#52647d" strokeWidth="24"/><path d="M -40 400 Q 480 -40 810 240 T 1480 140 M 80 -40 Q 550 320 960 -60 M 220 510 Q 600 190 1350 30" fill="none" stroke="#cf8f7d" strokeWidth="1.6"/></svg></div>
+   <span className="sr-map-label">SCHÉMA D’AMBIANCE · NON GÉOGRAPHIQUE</span><a className="sr-button sr-map-button" href="/terrains">Explorer les terrains <span aria-hidden="true">↗</span></a>
+  </section>
+  <section className="sr-soph-track" data-sr-scroll><div className="sr-stage sr-soph-stage"><h2>UNE TOUCHE<br/>DE RAFFINEMENT</h2><p>La rencontre de la matière, du geste et de la lumière, pour une architecture à l’élégance durable.</p><Ribbon name="panaf-soph"/></div></section>
+  <section id="sr-interieurs" className="sr-ivory sr-interiors"><div className="sr-material-track" data-sr-scroll><div className="sr-stage sr-material-stage"><h2>INTÉRIEURS</h2><Marble/></div></div><div className="sr-interior-editorial sr-pad"><span className="sr-kicker">03 / AU CŒUR DE LA MATIÈRE</span><p>Les volumes, les ouvertures, la pierre et les finitions métalliques composent des atmosphères singulières. Chaque espace est une invitation à découvrir une autre façon d’habiter.</p><small>Les images présentées illustrent une direction artistique ; elles ne constituent pas des photographies de réalisations PANAF.</small></div><Carousel kind="interior"/><div className="sr-visit-link"><a href="#visite" className="sr-button">Entrer dans la visite virtuelle <span aria-hidden="true">↘</span></a></div></section>
+ </section>
+}
+
+const styles=`
+.panaf-scroll{--sr-navy:#0d1f39;--sr-ivory:#f8f0e8;--sr-copper:#cf8f7d;--sr-gutter:4.15vw;background:var(--sr-navy);color:var(--sr-ivory);overflow:clip;font-family:'PANAF Gilroy',var(--font-inter),Arial,sans-serif;isolation:isolate}
+.panaf-scroll :is(h2,h3,p,figure){margin:0}.panaf-scroll h2,.sr-manifesto,.sr-interior-editorial>p,.sr-life-mosaic>p{font-family:'PANAF Decart',var(--font-manrope),Arial,sans-serif;font-weight:300;letter-spacing:-.04em}.sr-pad{padding:clamp(4rem,8vw,9rem) var(--sr-gutter)}.sr-ivory{background:var(--sr-ivory);color:var(--sr-navy)}.sr-kicker{font-size:.75rem;letter-spacing:.09em;color:#a04a39}.sr-photo{position:relative;overflow:hidden;min-width:0;background:#26384b}.sr-photo img{object-fit:cover}.sr-photo figcaption{position:absolute;bottom:0;left:0;max-width:100%;padding:.4rem .6rem;font-size:.65rem;background:#0d1f39;color:#fff;z-index:2}.sr-reference{position:absolute;bottom:2%;left:var(--sr-gutter);z-index:4;font-size:.65rem;letter-spacing:.07em;background:#0d1f39dc;padding:.35rem .55rem}
+.sr-button{display:inline-flex;align-items:center;justify-content:center;gap:.75rem;background:linear-gradient(90deg,#c8102e,#a30d25);color:#fff;border:1px solid #e34a60;min-height:48px;padding:.8rem 1.4rem;text-decoration:none;font:inherit;cursor:pointer;transition:box-shadow .25s,background .25s}.sr-button:hover{background:#a30d25;color:white;box-shadow:0 0 24px #c8102e48}.sr-button:focus-visible{outline:3px solid #ff758b;outline-offset:4px}.sr-disc{border-radius:50%;aspect-ratio:1;width:clamp(54px,6vw,112px);padding:0;flex-shrink:0;font-size:1.5rem}
+.sr-stage{position:relative;isolation:isolate;overflow:hidden;min-height:75svh;--sr-p:0;--sr-ring:0;--sr-reveal:0;--sr-dark:0;--sr-draw:1}.sr-motion [data-sr-scroll]>.sr-stage{position:sticky;top:0;height:100svh;min-height:0}
+.sr-arch-track{position:relative}.sr-motion .sr-arch-track{height:300svh}.sr-arch-stage{height:100svh}.sr-arch-tower{position:absolute;inset:0;background:var(--sr-navy);display:grid;place-items:center}.sr-arch-tower .sr-photo{width:min(60vw,780px);height:100%;background:transparent;transform:translateY(calc(var(--sr-p)*-22%))}.sr-arch-tower .sr-photo img{object-fit:contain;object-position:center top}.sr-arch-paper,.sr-arch-reveal,.sr-arch-reveal .sr-photo,.sr-arch-shade{position:absolute;inset:0}.sr-arch-paper{background:var(--sr-ivory)}.sr-motion .sr-arch-paper{clip-path:circle(calc(9vmax + var(--sr-ring)*145vmax) at 50% 100%)}.sr-motion .sr-arch-reveal{clip-path:circle(calc(var(--sr-reveal)*152vmax) at 50% 100%)}.sr-arch-reveal .sr-photo img{object-position:50% 65%;transform:scale(calc(1.1 - var(--sr-reveal)*.1))}.sr-arch-shade{background:#0d1f39;opacity:calc(var(--sr-dark)*.5);pointer-events:none}
+.sr-architecture{position:relative;padding-top:clamp(5rem,13vw,14rem);background-image:radial-gradient(ellipse at 50% -50%,transparent 69%,#cf8f7d35 69.1%,transparent 69.3%)}.sr-manifesto{text-transform:uppercase;text-align:center;font-size:clamp(1.8rem,3.15vw,4.3rem);line-height:1.22;max-width:80%;margin:0 auto clamp(5rem,13vw,15rem)!important}.sr-architecture-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:stretch}.sr-architecture-copy{padding:3vw var(--sr-gutter);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:clamp(3rem,10vw,11rem)}.sr-architecture-copy>p{text-transform:uppercase;font-size:clamp(1rem,1.45vw,1.55rem);max-width:27ch;line-height:1.45}.sr-atelier{width:min(58%,400px);display:grid;gap:.65rem;font-size:.65rem;letter-spacing:.06em}.sr-atelier .sr-photo{aspect-ratio:516/338}.sr-atelier small{font-size:.6rem}.sr-architecture-image{height:clamp(450px,58vw,980px)}.sr-architecture-image img{object-position:center 60%}.sr-architecture-disc{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:clamp(95px,10vw,185px);font-size:clamp(.6rem,.8vw,.85rem);flex-direction:column;z-index:3}
+.sr-joy-track,.sr-soph-track,.sr-material-track{position:relative}.sr-motion .sr-joy-track{height:255svh}.sr-joy-stage{display:flex;align-items:center;padding:var(--sr-gutter);background:var(--sr-navy)}.sr-joy-title{width:100%;position:relative;z-index:2;display:grid;line-height:.91;color:var(--sr-copper);font-size:clamp(3rem,14vw,17rem);text-transform:uppercase}.sr-joy-title span{display:block}.sr-joy-title span:nth-child(2){display:flex;justify-content:space-between;white-space:nowrap}.sr-joy-title i{font-style:normal}.sr-joy-title span:last-child{text-align:right}.sr-motion .sr-joy-title{transform:translateY(calc((.5 - var(--sr-p))*23svh))}.sr-ribbon{position:absolute;inset:12% 10% 0;width:80%;height:88%;z-index:1;pointer-events:none;mix-blend-mode:screen;overflow:visible;transform:translateY(calc((.5 - var(--sr-p))*16svh)) rotate(-8deg)}.sr-motion .sr-ribbon path{stroke-dasharray:1 1;stroke-dashoffset:calc(1 - var(--sr-draw))}.sr-joy-kicker{position:absolute;left:var(--sr-gutter);bottom:4%;font-size:.7rem;letter-spacing:.1em}
+.sr-life{padding-top:2vw}.sr-life-mosaic{display:grid;grid-template-columns:1.05fr 1fr;gap:3vw;align-items:start}.sr-life-large{height:clamp(300px,43vw,710px)}.sr-life-small{height:clamp(160px,22vw,355px);width:48%;justify-self:end}.sr-life-mosaic>p{grid-column:2;font-size:clamp(1.45rem,2.65vw,3.5rem);line-height:1.16;text-transform:uppercase;margin-top:-18vw!important}.sr-life-note{margin:clamp(2.5rem,6vw,6rem) 0 0 auto!important;max-width:38ch;font-size:clamp(.9rem,1vw,1.15rem);line-height:1.5}
+.sr-carousel{position:relative}.sr-carousel-life{display:grid;grid-template-columns:.95fr 1.05fr;gap:2vw;margin-top:clamp(4rem,9vw,10rem)}.sr-life-copy{display:flex;flex-direction:column;min-height:100%;padding-right:1vw}.sr-count{font-weight:300;font-size:clamp(4.8rem,10vw,12rem);line-height:1;color:var(--sr-copper);display:flex;align-items:flex-start;gap:1rem;font-variant-numeric:tabular-nums}.sr-count small{font:500 .7rem/1.5 'PANAF Gilroy',var(--font-inter),sans-serif;color:var(--sr-ivory);margin-top:1rem}.sr-life-text{padding:2.5rem 0;border-top:1px solid #f8f0e845;margin-top:2rem}.sr-life-text h3{font-weight:400;font-size:clamp(1.2rem,2vw,2.6rem);text-transform:uppercase;margin-bottom:1rem}.sr-life-text p{max-width:34ch;line-height:1.5}.sr-life-nav{margin-top:auto;display:flex;align-items:center;justify-content:flex-end;gap:.6rem}.sr-life-nav>span{margin-right:1rem;font-size:.75rem;letter-spacing:.1em}.sr-life-nav .sr-disc{width:56px}.sr-gallery-window{position:relative;overflow:hidden;touch-action:pan-y;height:clamp(310px,44vw,750px)}.sr-slide{position:absolute;inset:0;transition:transform .9s cubic-bezier(.22,.61,.36,1),opacity .65s;pointer-events:none;will-change:transform}.sr-slide .sr-photo{width:100%;height:100%}.sr-slide[data-position="0"]{transform:translateX(0);opacity:1;z-index:2}.sr-slide[data-position="1"]{transform:translateX(105%);opacity:.8}.sr-slide[data-position="-1"]{transform:translateX(-105%);opacity:.8}.sr-slide[data-position="2"]{transform:translateX(210%);opacity:0}.sr-carousel-life .sr-slide{right:5%}
+.sr-location{position:relative;min-height:clamp(220px,30vw,470px);display:flex;align-items:center;justify-content:flex-end;padding:var(--sr-gutter)}.sr-map{position:absolute;inset:0;overflow:hidden}.sr-map svg{width:100%;height:100%;display:block}.sr-map-label{position:absolute;left:var(--sr-gutter);bottom:1rem;color:#c2cedb;font-size:.65rem;letter-spacing:.07em}.sr-map-button{position:relative;z-index:2;border-radius:100px;min-width:min(300px,80vw)}
+.sr-motion .sr-soph-track{height:200svh}.sr-soph-stage{padding:clamp(3rem,7vw,8rem) var(--sr-gutter);min-height:85svh;display:flex;flex-direction:column;justify-content:flex-start}.sr-soph-stage h2{font-size:clamp(2.7rem,10.5vw,13rem);line-height:.98;text-align:center;text-transform:uppercase;color:var(--sr-copper);z-index:2;position:relative}.sr-soph-stage p{position:relative;z-index:2;max-width:24ch;line-height:1.5;margin-top:clamp(3rem,10vw,11rem)}.sr-soph-stage .sr-ribbon{inset:25% 5% -20% 30%;width:65%;height:85%;opacity:.8}
+.sr-motion .sr-material-track{height:185svh}.sr-material-stage{height:100svh;display:flex;align-items:flex-start;justify-content:center;background:var(--sr-ivory);color:var(--sr-navy);padding:3vw var(--sr-gutter)}.sr-material-stage h2{font-size:clamp(3rem,17vw,22rem);line-height:1;white-space:nowrap;letter-spacing:-.055em}.sr-marble{position:absolute;z-index:2;left:50%;top:23%;width:min(55vw,920px);aspect-ratio:896/741;transform:translateX(-50%);pointer-events:none}.sr-marble img{object-fit:contain}.sr-motion .sr-marble{transform:translate(-50%,calc((.5 - var(--sr-p))*18svh)) rotate(calc((var(--sr-p) - .5)*8deg))}.sr-marble .deco-ornament{height:100%;width:100%}.sr-marble .deco-fallback,.sr-marble .deco-webgl{width:100%;height:100%}
+.sr-interior-editorial{display:grid;grid-template-columns:.6fr 1.4fr;gap:4vw;padding-top:clamp(3rem,8vw,9rem)}.sr-interior-editorial>p{font-size:clamp(1.5rem,2.7vw,3.5rem);line-height:1.25;text-transform:uppercase}.sr-interior-editorial>small{grid-column:2;max-width:36ch;justify-self:end;font-size:.9rem;line-height:1.5}
+.sr-carousel-interior .sr-gallery-window{height:clamp(350px,49vw,870px)}.sr-carousel-interior .sr-slide{width:50%;left:25%}.sr-carousel-interior .sr-slide .sr-photo img{object-fit:cover;object-position:center 55%}.sr-carousel-interior .sr-slide[data-position="1"]{transform:translateX(103%)}.sr-carousel-interior .sr-slide[data-position="-1"]{transform:translateX(-103%)}.sr-carousel-interior .sr-disc{position:absolute;top:58%;z-index:5;transform:translateY(-50%)}.sr-prev{left:22%}.sr-next{right:22%}.sr-gallery-caption{text-align:center;padding:1.5rem var(--sr-gutter);font-size:.82rem;letter-spacing:.06em}.sr-visit-link{display:flex;justify-content:center;padding:clamp(2rem,6vw,6rem) var(--sr-gutter) clamp(4rem,9vw,10rem)}.sr-visit-link a{border-radius:100px}
+@media(max-width:767px){.panaf-scroll{--sr-gutter:5vw}.sr-motion .sr-arch-track{height:235svh}.sr-arch-tower .sr-photo{width:90vw}.sr-arch-reveal .sr-photo img{object-position:50% 68%}.sr-manifesto{max-width:90%;font-size:clamp(1.55rem,5.6vw,2.8rem)}.sr-architecture-grid{grid-template-columns:1fr}.sr-architecture-copy{gap:2rem;padding-bottom:3.5rem}.sr-atelier{width:65%}.sr-architecture-image{height:105vw}.sr-architecture-disc{left:auto;right:5%;top:53%;transform:none}.sr-motion .sr-joy-track{height:200svh}.sr-joy-stage{align-items:center}.sr-joy-title{font-size:clamp(2.8rem,14vw,8rem);line-height:1.03}.sr-ribbon{inset:15% -12% 0;width:124%;height:70%}.sr-life-mosaic{grid-template-columns:1fr;gap:1.5rem}.sr-life-large{height:110vw;max-height:600px}.sr-life-small{width:55%;height:60vw;max-height:330px}.sr-life-mosaic>p{grid-column:1;margin-top:0!important;font-size:1.65rem}.sr-carousel-life{grid-template-columns:1fr;gap:1.5rem}.sr-life-text{margin-top:1rem;padding:1.2rem 0}.sr-life-nav{justify-content:flex-start}.sr-gallery-window{height:95vw;max-height:550px}.sr-carousel-life .sr-slide{right:0}.sr-location{min-height:260px}.sr-motion .sr-soph-track{height:150svh}.sr-soph-stage{padding-top:24svh}.sr-soph-stage h2{font-size:11.2vw}.sr-soph-stage .sr-ribbon{inset:27% -5% 0 5%;width:100%}.sr-motion .sr-material-track{height:155svh}.sr-material-stage{align-items:flex-start;padding-top:22svh}.sr-material-stage h2{font-size:17vw}.sr-marble{top:34%;width:87vw}.sr-interior-editorial{grid-template-columns:1fr;gap:1.5rem}.sr-interior-editorial>small{grid-column:1;justify-self:start}.sr-carousel-interior .sr-gallery-window{height:114vw;max-height:650px}.sr-carousel-interior .sr-slide{width:84%;left:8%}.sr-prev{left:2%}.sr-next{right:2%}}
+@media(prefers-reduced-motion:reduce){.panaf-scroll .sr-stage{position:relative;min-height:0}.sr-arch-stage{height:75svh}.sr-arch-tower{display:none}.sr-arch-paper,.sr-arch-reveal{clip-path:none!important}.sr-arch-reveal .sr-photo img{transform:none}.sr-joy-stage,.sr-soph-stage{min-height:65svh}.sr-material-stage{height:70svh}.sr-ribbon path{stroke-dashoffset:0!important}.sr-slide,.sr-button{transition:none}.sr-marble{transform:translateX(-50%)!important}}
+`;
