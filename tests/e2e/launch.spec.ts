@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';import AxeBuilder from '@axe-core/playwright';
 test('écran d’ouverture et transition vers le plan',async({page})=>{await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');const intro=page.locator('.launch-intro');await expect(intro).toHaveClass(/is-launch-story/);await expect(page.getByText('BÂTIR',{exact:true})).toBeVisible();const top=await page.locator('#construction-start').evaluate(el=>el.getBoundingClientRect().top+scrollY);await page.evaluate(y=>scrollTo(0,y*.5),top);await expect.poll(async()=>Number(await intro.getAttribute('data-launch-progress'))).toBeGreaterThan(.3);await page.evaluate(y=>scrollTo(0,y),top);await expect.poll(async()=>Number(await intro.getAttribute('data-launch-progress'))).toBeGreaterThan(.94);await expect(page.locator('.blueprint-sticky')).toBeInViewport()});
-test('menu plein écran, navigation et fermeture clavier',async({page})=>{await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');const trigger=page.getByRole('button',{name:'Menu',exact:true});await trigger.click();const dialog=page.getByRole('dialog',{name:'Menu PANAF'});await expect(dialog).toBeVisible();await expect(trigger).toHaveAttribute('aria-expanded','true');const report=await new AxeBuilder({page}).include('#panaf-menu').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();expect(report.violations.filter(v=>v.impact==='critical'||v.impact==='serious').map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);await page.keyboard.press('Escape');await expect(dialog).not.toBeVisible();await expect(trigger).toBeFocused();await trigger.click();await dialog.getByRole('navigation').getByRole('link',{name:'Accueil',exact:true}).click();await expect(page).toHaveURL(/\/$/);await expect(dialog).not.toBeVisible()});
+test('menu plein écran, navigation et fermeture clavier',async({page})=>{await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');const trigger=page.getByRole('button',{name:'Menu',exact:true});await trigger.click();const dialog=page.getByRole('dialog',{name:'Menu PANAF'});await expect(dialog).toBeVisible();await expect(trigger).toHaveAttribute('aria-expanded','true');const report=await new AxeBuilder({page}).include('#panaf-menu').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();expect(report.violations.filter(v=>v.impact==='critical'||v.impact==='serious').map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);await page.keyboard.press('Escape');await expect(dialog).not.toBeVisible();await expect(trigger).toBeFocused();await trigger.click();await dialog.getByRole('navigation',{name:'Navigation principale'}).getByRole('link',{name:'Accueil',exact:true}).click();await expect(page).toHaveURL(/\/$/);await expect(dialog).not.toBeVisible()});
 
 test('proportions desktop et continuité de la barre de navigation',async({page})=>{await page.setViewportSize({width:1920,height:944});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');const header=page.locator('.panaf-header'),intro=page.locator('.launch-sticky');const h=await header.boundingBox(),s=await intro.boundingBox();expect(h).not.toBeNull();expect(s).not.toBeNull();expect(h!.height).toBeCloseTo(120,0);expect(Math.abs(s!.y)).toBeLessThan(2);expect(Math.abs(s!.height-944)).toBeLessThan(2);await expect(header.getByRole('button',{name:'Menu',exact:true})).toHaveCSS('background-image',/linear-gradient/);await header.getByRole('button',{name:'Menu',exact:true}).click();await expect(page.locator('.era-menu-disc.primary')).toHaveCSS('background-image',/linear-gradient/);await expect(page.locator('.ribbon-core')).toBeVisible()});
 
@@ -73,4 +73,31 @@ test('palette de référence et absence de bande réservée au header',async({pa
  await expect(page.locator('.launch-project')).toHaveCSS('background-image','linear-gradient(90deg, rgb(200, 16, 46), rgb(163, 13, 37))');
  await page.locator('.blueprint-sticky').scrollIntoViewIfNeeded();
  await expect.poll(()=>page.locator('.blueprint-sticky').evaluate(el=>Math.abs(el.getBoundingClientRect().height-innerHeight))).toBeLessThan(3);
+});
+test('menu complet : destinations présentes et filtres accessibles sur ordinateur et mobile',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:850});
+  const trigger=page.getByRole('button',{name:'Menu',exact:true});
+  await page.evaluate(()=>scrollTo(0,0));await trigger.click();
+  const dialog=page.getByRole('dialog',{name:'Menu PANAF'});
+  const main=dialog.getByRole('navigation',{name:'Navigation principale'});
+  await expect(main.getByRole('link')).toHaveCount(7);
+  const missing=await dialog.locator('a[href^="/#"]').evaluateAll(links=>links.map(link=>link.getAttribute('href')!.slice(2)).filter(id=>!document.getElementById(id)));
+  expect(missing).toEqual([]);
+  await expect(dialog.locator('a[href^="mailto:"]')).toHaveCount(1);
+  await expect(dialog.locator('a[href^="tel:"]')).toHaveCount(2);
+  expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+  await dialog.getByRole('navigation',{name:'Catégories du portfolio'}).getByRole('link',{name:'Industrie',exact:true}).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page).toHaveURL(/#portfolio-industrie$/);
+  await expect(page.locator('#portfolio-industrie')).toHaveAttribute('aria-pressed','true');
+  await page.locator('#portfolio-chantiers').click();
+  await expect(page).toHaveURL(/#portfolio-chantiers$/);
+  await page.evaluate(()=>scrollTo(0,0));
+  await trigger.click();
+  await main.getByRole('link',{name:'Visite virtuelle',exact:true}).click();
+  await expect(page).toHaveURL(/#visite$/);
+  await expect(dialog).not.toBeVisible();
+ }
 });
