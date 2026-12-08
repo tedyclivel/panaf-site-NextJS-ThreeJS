@@ -80,7 +80,7 @@ export default function AutoScroll(){
    return false;
   };
   const change=(next:Mode)=>{state=next;setMode(next);if(next==='playing')document.documentElement.dataset.panafAutoTour='playing';else{delete document.documentElement.dataset.panafAutoTour;visitMessage(null);setCarouselState(null)}};
-  const cancel=()=>{if(frame)cancelAnimationFrame(frame);if(timer)window.clearTimeout(timer);frame=0;timer=0;previous=0;holdSince=0};
+  const cancel=()=>{if(frame)cancelAnimationFrame(frame);if(timer)window.clearTimeout(timer);frame=0;timer=0;previous=0;holdSince=0;replayUntil=0};
   const stop=(next:Mode='paused')=>{cancel();change(next)};
   const active=()=>state==='waiting'||state==='playing';
   knownMax=maxScroll();
@@ -90,6 +90,11 @@ export default function AutoScroll(){
    if(document.hidden||document.querySelector('dialog[open],.visit-sticky[data-free="true"]')){stop();return}
    // Native scroll is the only animation clock. Never move GSAP timelines independently.
    if(!syncPosition()){stop();return}
+   // Replay gives the opening the same reading time as the initial launch.
+   if(now<replayUntil){
+    window.scrollTo({top:0,left:0,behavior:'instant'});target=written=window.scrollY;
+    previous=now;frame=requestAnimationFrame(tick);return;
+   }
    const max=maxScroll();
    if(window.scrollY>=max-1){stop('finished');return}
    const dt=previous?Math.min((now-previous)/1000,.5):0;
@@ -128,11 +133,11 @@ export default function AutoScroll(){
    if(document.hidden||document.querySelector('dialog[open],.visit-sticky[data-free="true"]')){change('paused');return}
    const replay=state==='finished'||window.scrollY>=maxScroll()-1;
    // Set scroll anchoring policy before jumping back to the opening.
-   change('playing');replayUntil=replay?performance.now()+750:0;
+   change('playing');replayUntil=replay?performance.now()+START_DELAY:0;
    if(replay){window.scrollTo({top:0,left:0,behavior:'instant'})}
    target=written=window.scrollY;knownMax=maxScroll();
    carouselNodes=Array.from(document.querySelectorAll<HTMLElement>('[data-auto-carousel]'));
-   if(window.scrollY<=4){completed.clear();current=null}
+   if(replay||window.scrollY<=4){completed.clear();current=null}
    if(current){
     if(Math.abs(carouselAnchor(current.node)-window.scrollY)>window.innerHeight*.4)current=null;
     else requestStep(current,performance.now());
