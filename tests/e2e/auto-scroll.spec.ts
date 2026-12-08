@@ -24,10 +24,21 @@ test('visite automatique : démarrage, interruption manuelle, reprise et arrêt 
  await expect(control).toHaveAttribute('data-mode','finished',{timeout:10000});
  expect(await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight-scrollY)).toBeLessThan(3);
  await expect(page.locator('.panaf-footer')).toBeInViewport();
+ // Record real native scroll events in the browser, not a late snapshot
+ // delivered after the renderer has already resumed the tour.
+ await page.evaluate(()=>{
+  const trace=document.createElement('script');
+  trace.id='replay-scroll-trace';trace.type='application/json';trace.textContent='[]';
+  document.body.appendChild(trace);
+  const samples:number[]=[];
+  window.addEventListener('scroll',()=>{samples.push(window.scrollY);trace.textContent=JSON.stringify(samples)},{passive:true});
+ });
  await control.getByRole('button',{name:'Rejouer la visite automatique'}).click();
  await expect(control).toHaveAttribute('data-mode','playing');
- expect(await page.evaluate(()=>scrollY)).toBeLessThan(150);
- await expect.poll(()=>page.evaluate(()=>scrollY),{timeout:12000}).toBeGreaterThan(150);
+ const trace=page.locator('#replay-scroll-trace');
+ const samples=async()=>JSON.parse((await trace.textContent())||'[]') as number[];
+ await expect.poll(async()=>(await samples()).some(y=>y<=4),{timeout:12000}).toBe(true);
+ await expect.poll(async()=>{const values=await samples();const first=values.findIndex(y=>y<=4);return first>=0&&values.slice(first+1).some(y=>y>150)},{timeout:20000}).toBe(true);
  await page.keyboard.press('Escape');
  await expect(control).toHaveAttribute('data-mode','paused');
 });
