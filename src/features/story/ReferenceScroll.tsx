@@ -74,12 +74,26 @@ function interiorLeft(slot:number,center:number){
 }
 function Carousel({kind}:{kind:'life'|'interior'}){
  const slides=kind==='life'?life:interiors;const [index,setIndex]=useState(0);const [interiorIndex,setInteriorIndex]=useState(0);const touch=useRef<{x:number;y:number}|null>(null);
+ const carousel=useRef<HTMLElement>(null);
+ // The automatic tour uses the same React state and transitions as manual navigation.
+ // The interior cycle includes the opening and closing empty slot, but only once in a demo.
+ const demoSteps=kind==='life'?life.length:interiorCycle.length+1;
+ useEffect(()=>{
+  const el=carousel.current;if(!el)return;
+  const seek=(event:Event)=>{
+   const step=(event as CustomEvent<number>).detail;
+   if(!Number.isInteger(step)||step<0||step>=demoSteps)return;
+   if(kind==='life')setIndex(step);else setInteriorIndex(step);
+  };
+  el.addEventListener('panaf:auto-carousel',seek);
+  return()=>el.removeEventListener('panaf:auto-carousel',seek);
+ },[kind,demoSteps]);
  const move=(n:number)=>{
   if(kind==='life'){setIndex(i=>Math.max(0,Math.min(slides.length-1,i+n)));return}
   setInteriorIndex(i=>i+n);
  };
  const activeInterior=interiorSlot(interiorIndex);
- return <section className={'sr-carousel sr-carousel-'+kind} data-opened={kind==='interior'&&activeInterior!==null} aria-label={kind==='life'?'Scènes de vie':'Galerie des intérieurs'} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}} onTouchStart={e=>{const t=e.touches[0];if(t)touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],s=touch.current;if(t&&s&&Math.abs(t.clientX-s.x)>55&&Math.abs(t.clientX-s.x)>Math.abs(t.clientY-s.y)*1.4)move(t.clientX<s.x?1:-1);touch.current=null}}>
+ return <section ref={carousel} data-auto-carousel={kind} data-auto-steps={demoSteps} data-auto-step={kind==='life'?index:interiorIndex} className={'sr-carousel sr-carousel-'+kind} data-opened={kind==='interior'&&activeInterior!==null} aria-label={kind==='life'?'Scènes de vie':'Galerie des intérieurs'} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}} onTouchStart={e=>{const t=e.touches[0];if(t)touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],s=touch.current;if(t&&s&&Math.abs(t.clientX-s.x)>55&&Math.abs(t.clientX-s.x)>Math.abs(t.clientY-s.y)*1.4)move(t.clientX<s.x?1:-1);touch.current=null}}>
   {kind==='life'&&<div className="sr-life-copy"><div className="sr-count">0{index+1}<small>UNIVERS PANAF</small></div><div className="sr-life-text" aria-live="polite"><div className="sr-life-description" key={index}><h3>{slides[index].title}</h3><p>{life[index].text}</p><small className="sr-life-source">Visuel fourni par PANAF · non contractuel</small></div></div><div className="sr-life-nav"><span>0{index+1} / 0{slides.length}</span><div className="sr-life-controls"><button type="button" disabled={index===0} onClick={()=>move(-1)} aria-label="Scène précédente"><svg viewBox="0 0 32 20" width="32" height="20" fill="none" aria-hidden="true"><path d="M29 10H4m8-7-8 7 8 7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></button><button type="button" disabled={index===slides.length-1} onClick={()=>move(1)} aria-label="Scène suivante"><svg viewBox="0 0 32 20" width="32" height="20" fill="none" aria-hidden="true"><path d="M3 10h25m-8-7 8 7-8 7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div></div></div>}
   <div className="sr-gallery-window" data-interior-index={kind==='interior'?interiorIndex:undefined}
    data-interior-phase={kind==='interior'?(activeInterior===null?'opening':'photo'):undefined}
