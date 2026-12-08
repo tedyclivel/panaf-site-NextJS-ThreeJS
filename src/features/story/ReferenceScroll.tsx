@@ -79,7 +79,7 @@ function Carousel({kind}:{kind:'life'|'interior'}){
  };
  const activeInterior=interiorSlot(interiorIndex);
  return <section className={'sr-carousel sr-carousel-'+kind} data-opened={kind==='interior'&&activeInterior!==null} aria-label={kind==='life'?'Scènes de vie':'Galerie des intérieurs'} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}} onTouchStart={e=>{const t=e.touches[0];if(t)touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],s=touch.current;if(t&&s&&Math.abs(t.clientX-s.x)>55&&Math.abs(t.clientX-s.x)>Math.abs(t.clientY-s.y)*1.4)move(t.clientX<s.x?1:-1);touch.current=null}}>
-  {kind==='life'&&<div className="sr-life-copy"><div className="sr-count">0{index+1}<small>SCÈNE DE VIE</small></div><div className="sr-life-text" aria-live="polite"><h3>{slides[index].title}</h3><p>{life[index].text}</p></div><div className="sr-life-nav"><span>0{index+1} / 0{slides.length}</span><button className="sr-button sr-disc" disabled={index===0} onClick={()=>move(-1)} aria-label="Scène précédente">←</button><button className="sr-button sr-disc" disabled={index===slides.length-1} onClick={()=>move(1)} aria-label="Scène suivante">→</button></div></div>}
+  {kind==='life'&&<div className="sr-life-copy"><div className="sr-count">0{index+1}<small>SCÈNE DE VIE</small></div><div className="sr-life-text" aria-live="polite"><div className="sr-life-description" key={index}><h3>{slides[index].title}</h3><p>{life[index].text}</p></div></div><div className="sr-life-nav"><span>0{index+1} / 0{slides.length}</span><div className="sr-life-controls"><button type="button" disabled={index===0} onClick={()=>move(-1)} aria-label="Scène précédente"><svg viewBox="0 0 32 20" width="32" height="20" fill="none" aria-hidden="true"><path d="M29 10H4m8-7-8 7 8 7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></button><button type="button" disabled={index===slides.length-1} onClick={()=>move(1)} aria-label="Scène suivante"><svg viewBox="0 0 32 20" width="32" height="20" fill="none" aria-hidden="true"><path d="M3 10h25m-8-7 8 7-8 7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div></div></div>}
   <div className="sr-gallery-window" data-interior-index={kind==='interior'?interiorIndex:undefined}
    data-interior-phase={kind==='interior'?(activeInterior===null?'opening':'photo'):undefined}
    onPointerMove={kind==='interior'?e=>{
@@ -99,7 +99,7 @@ function Carousel({kind}:{kind:'life'|'interior'}){
     const slide=interiors[photoIndex],pos=slot-interiorIndex;
     return <div className="sr-slide" data-position={pos} data-photo-index={photoIndex} style={{left:interiorLeft(slot,interiorIndex)}} key={slot} aria-hidden={Math.abs(pos)>1}><RefPhoto photo={slide.photo}/></div>
    }):slides.map((slide,i)=>{
-    const delta=wrap(i-index,slides.length),pos=delta===0?0:delta===1?1:delta===slides.length-1?-1:2;
+    const pos=Math.max(-2,Math.min(2,i-index));
     return <div className="sr-slide" data-position={pos} key={slide.title} aria-hidden={pos!==0}><RefPhoto photo={slide.photo}/></div>
    })}
    {kind==='interior'&&<>
@@ -494,5 +494,52 @@ const styles=`
 .panaf-scroll .sr-architecture-image{height:auto;aspect-ratio:16/11;align-self:center}
 .panaf-scroll .sr-architecture-image img{object-position:50% 50%}
 @media(max-width:767px){.panaf-scroll .sr-architecture-image{aspect-ratio:4/3;height:auto}}
+
+/* The red gradient is scoped to the two requested story headings.
+   Each joy line is its own clipping box so the oversized flex line stays intact. */
+.panaf-scroll .sr-joy-title>span,.panaf-scroll .sr-soph-stage h2{
+ color:#e34a60;
+ background:linear-gradient(175deg,#ff8b9b 0%,#e34a60 46%,#c8102e 100%);
+ background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.panaf-scroll .sr-joy-title i{color:inherit;-webkit-text-fill-color:inherit}
+@media(forced-colors:active){
+ .panaf-scroll .sr-joy-title>span,.panaf-scroll .sr-soph-stage h2{
+  background:none;color:CanvasText;-webkit-text-fill-color:CanvasText;
+ }
+}
+/* The lifestyle controls use one architectural outline, a fine central rule
+   and long arrows instead of two filled circular buttons. */
+.panaf-scroll .sr-life-nav{gap:1.2rem}
+.panaf-scroll .sr-life-nav>span{margin-right:0;font-variant-numeric:tabular-nums}
+.sr-life-controls{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid #f8f0e878;border-radius:100px;overflow:hidden}
+.sr-life-controls button{width:clamp(68px,5.6vw,92px);min-height:52px;display:grid;place-items:center;background:transparent;color:#f8f0e8;border:0;cursor:pointer;transition:background .25s,color .25s}
+.sr-life-controls button+button{border-left:1px solid #f8f0e850}
+.sr-life-controls button:not(:disabled):hover{background:#c8102e;color:white}
+.sr-life-controls button:disabled{color:#f8f0e84d;cursor:default;background:transparent}
+.sr-life-controls button:focus-visible{outline:2px solid #ff8b9b;outline-offset:-4px}
+.panaf-scroll .sr-carousel-life .sr-slide[data-position="-2"]{transform:translateX(-210%);opacity:0}
+.panaf-scroll .sr-carousel-life .sr-life-text{min-height:clamp(160px,17vw,240px)}
+@media(prefers-reduced-motion:no-preference){
+ .panaf-scroll.sr-motion .sr-arch-track{height:calc(100svh + var(--app-reveal-desktop,380svh))}
+ .panaf-scroll.sr-motion .sr-outro-track{height:calc(100svh + var(--app-outro-desktop,160svh))}
+ .panaf-scroll.sr-motion .sr-joy-stage{min-height:165svh;padding-top:14svh;padding-bottom:20svh}
+ .panaf-scroll.sr-motion .sr-soph-stage{min-height:195svh;padding-top:14svh;padding-bottom:20svh}
+ .panaf-scroll.sr-motion .sr-soph-stage .sr-soph-after{margin-top:80svh}
+ .panaf-scroll .sr-carousel{--sr-slide-time:1.35s;--sr-slide-ease:cubic-bezier(.22,.61,.36,1)}
+ .panaf-scroll .sr-carousel-life .sr-slide{transition:transform var(--sr-slide-time) var(--sr-slide-ease),opacity var(--sr-slide-time) var(--sr-slide-ease)}
+ .panaf-scroll .sr-carousel-interior .sr-gallery-window .sr-slide{transition:left var(--sr-slide-time) var(--sr-slide-ease)}
+ .sr-life-description{animation:sr-life-arrive 1.35s cubic-bezier(.22,.61,.36,1) both}
+ @keyframes sr-life-arrive{0%{opacity:0;transform:translateY(12px)}20%{opacity:.25}100%{opacity:1;transform:none}}
+ @media(max-width:767px){
+  .panaf-scroll.sr-motion .sr-arch-track{height:calc(100svh + var(--app-reveal-mobile,270svh))}
+  .panaf-scroll.sr-motion .sr-outro-track{height:calc(100svh + var(--app-outro-mobile,120svh))}
+  .panaf-scroll.sr-motion .sr-joy-stage{min-height:140svh;padding-top:20svh}
+  .panaf-scroll.sr-motion .sr-soph-stage{min-height:155svh;padding-top:18svh}
+  .panaf-scroll.sr-motion .sr-soph-stage .sr-soph-after{margin-top:60svh}
+ }
+}
+@media(max-width:767px){.panaf-scroll .sr-life-nav{gap:.85rem}.sr-life-controls button{width:65px;min-height:48px}.panaf-scroll .sr-carousel-life .sr-life-text{min-height:125px}}
+@media(prefers-reduced-motion:reduce){.sr-life-controls button{transition:none}.sr-life-description{animation:none}}
 
 `;
