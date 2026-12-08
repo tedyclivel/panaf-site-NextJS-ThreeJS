@@ -1,0 +1,1 @@
+'use client';import {motion,useReducedMotion} from 'motion/react';import type {ReactNode} from 'react';export default function Template({children}:{children:ReactNode}){const reduced=useReducedMotion();return <motion.div initial={false} animate={reduced?{}:{opacity:[.78,1],y:[5,0]}} transition={{duration:.38,ease:[.22,1,.36,1]}}>{children}</motion.div>}

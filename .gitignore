@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.env*
+!.env.example
+.DS_Store
+
+# Média client à valider avant ajout explicite au dépôt public
+public/images/originals/
+README-MEDIAS.txt
