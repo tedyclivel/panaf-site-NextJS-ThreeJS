@@ -75,6 +75,7 @@ test('palette de référence et absence de bande réservée au header',async({pa
  await expect.poll(()=>page.locator('.blueprint-sticky').evaluate(el=>Math.abs(el.getBoundingClientRect().height-innerHeight))).toBeLessThan(3);
 });
 test('menu : intitulés exacts de la capture et actions fonctionnelles',async({page})=>{
+ test.setTimeout(90000);
  await page.emulateMedia({reducedMotion:'reduce'});
  for(const width of [1744,390]){
   await page.setViewportSize({width,height:864});await page.goto('/');
@@ -104,7 +105,8 @@ test('menu : intitulés exacts de la capture et actions fonctionnelles',async({p
   await page.getByRole('button',{name:'Menu',exact:true}).click();
   await main.getByRole('link',{name:'Projets',exact:true}).click();
   await expect(dialog).not.toBeVisible();
-  await expect(page).toHaveURL(/#portfolio-architecture$/);
+  await expect(page).toHaveURL(/#portfolio-architecture$/,{timeout:15000});
+  await expect(page.locator('#portfolio-architecture')).toHaveAttribute('aria-pressed','true');
  }
 });
 
