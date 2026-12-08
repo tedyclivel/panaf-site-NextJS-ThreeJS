@@ -61,9 +61,25 @@ function Carousel({kind}:{kind:'life'|'interior'}){
  const move=(n:number)=>{setOpened(true);setIndex(i=>kind==='life'?Math.max(0,Math.min(slides.length-1,i+n)):wrap(i+n,slides.length))};
  return <section className={'sr-carousel sr-carousel-'+kind} data-opened={opened} aria-label={kind==='life'?'Scènes de vie':'Galerie des intérieurs'} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}} onTouchStart={e=>{const t=e.touches[0];if(t)touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],s=touch.current;if(t&&s&&Math.abs(t.clientX-s.x)>55&&Math.abs(t.clientX-s.x)>Math.abs(t.clientY-s.y)*1.4)move(t.clientX<s.x?1:-1);touch.current=null}}>
   {kind==='life'&&<div className="sr-life-copy"><div className="sr-count">0{index+1}<small>SCÈNE DE VIE</small></div><div className="sr-life-text" aria-live="polite"><h3>{slides[index].title}</h3><p>{life[index].text}</p></div><div className="sr-life-nav"><span>0{index+1} / 0{slides.length}</span><button className="sr-button sr-disc" disabled={index===0} onClick={()=>move(-1)} aria-label="Scène précédente">←</button><button className="sr-button sr-disc" disabled={index===slides.length-1} onClick={()=>move(1)} aria-label="Scène suivante">→</button></div></div>}
-  <div className="sr-gallery-window">
-   {slides.map((slide,i)=>{const delta=wrap(i-index,slides.length);const pos=kind==='interior'&&!opened?(i===0?-1:i===1?1:2):delta===0?0:delta===1?1:delta===slides.length-1?-1:2;return <div className="sr-slide" data-position={pos} key={slide.title} aria-hidden={kind==='interior'&&!opened?i>1:pos!==0}><RefPhoto photo={slide.photo}/></div>})}
-   {kind==='interior'&&<><button className="sr-button sr-disc sr-prev" onClick={()=>move(-1)} aria-label="Intérieur précédent">←</button><button className="sr-button sr-disc sr-next" onClick={()=>move(1)} aria-label="Intérieur suivant">→</button></>}
+  <div className="sr-gallery-window"
+   onPointerMove={kind==='interior'?e=>{
+    if(e.pointerType!=='mouse')return;
+    const el=e.currentTarget,rect=el.getBoundingClientRect();
+    const x=e.clientX-rect.left,y=e.clientY-rect.top;
+    el.style.setProperty('--sr-cursor-x',x+'px');
+    el.style.setProperty('--sr-cursor-y',y+'px');
+    el.dataset.direction=x<rect.width/2?'prev':'next';
+    el.dataset.pointer='true';
+   }:undefined}
+   onPointerLeave={kind==='interior'?e=>{delete e.currentTarget.dataset.pointer}:undefined}
+   onPointerCancel={kind==='interior'?e=>{delete e.currentTarget.dataset.pointer}:undefined}
+   onPointerDown={kind==='interior'?e=>{if(e.pointerType!=='mouse')delete e.currentTarget.dataset.pointer}:undefined}>
+   {slides.map((slide,i)=>{const delta=wrap(i-index,slides.length);const pos=kind==='interior'?(delta===0?-1:delta===1?1:delta===slides.length-1?-2:2):delta===0?0:delta===1?1:delta===slides.length-1?-1:2;return <div className="sr-slide" data-position={pos} key={slide.title} aria-hidden={kind==='interior'?Math.abs(pos)!==1:pos!==0}><RefPhoto photo={slide.photo}/></div>})}
+   {kind==='interior'&&<>
+    <button type="button" className="sr-button sr-disc sr-prev" onClick={()=>move(-1)} aria-label="Intérieur précédent"><span aria-hidden="true">←</span></button>
+    <button type="button" className="sr-button sr-disc sr-next" onClick={()=>move(1)} aria-label="Intérieur suivant"><span aria-hidden="true">→</span></button>
+    <span className="sr-follow-cursor" aria-hidden="true"><svg viewBox="0 0 32 20" width="32" height="20" fill="none"><path d="M3 10h25m-8-7 8 7-8 7" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+   </>}
   </div>
   {kind==='interior'&&<p className="sr-gallery-caption" aria-live="polite">{opened?'0'+(index+1)+' / 0'+slides.length+' — '+slides[index].title:'Explorer les quatre ambiances'}</p>}
  </section>
@@ -256,6 +272,69 @@ const styles=`
 }
 @media(prefers-reduced-motion:reduce){
  .panaf-scroll .sr-material-stage .sr-marble{transform:none!important}
+}
+
+
+/* Interior gallery: two permanent side panels and a large ivory interval.
+   Mouse interaction is implemented with two accessible half-width hit zones,
+   plus one purely decorative cursor that never intercepts clicks. */
+.panaf-scroll .sr-carousel-interior .sr-gallery-window{
+ --sr-panel:25.5%;--sr-cursor-size:clamp(72px,6.3vw,112px);
+ position:relative;isolation:isolate;overflow:hidden;background:var(--sr-ivory);
+ height:clamp(350px,82svh,950px);touch-action:pan-y;
+}
+.panaf-scroll .sr-carousel-interior .sr-slide{
+ inset:0 auto 0 0;width:var(--sr-panel);opacity:0;transform:none;
+ transition:left .9s cubic-bezier(.22,.61,.36,1),opacity .35s ease;
+ will-change:left,opacity;
+}
+.panaf-scroll .sr-carousel-interior .sr-slide[data-position="-1"]{left:0;opacity:1;z-index:2;transform:none}
+.panaf-scroll .sr-carousel-interior .sr-slide[data-position="1"]{left:calc(100% - var(--sr-panel));opacity:1;z-index:2;transform:none}
+.panaf-scroll .sr-carousel-interior .sr-slide[data-position="-2"]{left:calc(-1 * var(--sr-panel));opacity:0;transform:none}
+.panaf-scroll .sr-carousel-interior .sr-slide[data-position="2"]{left:100%;opacity:0;transform:none}
+.panaf-scroll .sr-carousel-interior .sr-slide .sr-photo img{object-fit:cover;object-position:center}
+.panaf-scroll .sr-carousel-interior .sr-gallery-window .sr-disc{
+ top:58%;width:var(--sr-cursor-size);min-height:0;aspect-ratio:1;z-index:5;
+ transform:translateY(-50%);border-radius:50%;padding:0;
+}
+.panaf-scroll .sr-carousel-interior .sr-gallery-window .sr-prev{left:calc(var(--sr-panel) - var(--sr-cursor-size)/2);right:auto}
+.panaf-scroll .sr-carousel-interior .sr-gallery-window .sr-next{right:calc(var(--sr-panel) - var(--sr-cursor-size)/2);left:auto}
+.sr-follow-cursor{
+ display:none;position:absolute;top:0;left:0;z-index:7;
+ width:var(--sr-cursor-size);height:var(--sr-cursor-size);border-radius:50%;
+ color:#fff;background:linear-gradient(90deg,#c8102e,#a30d25);
+ border:1px solid #e34a60;align-items:center;justify-content:center;
+ pointer-events:none;opacity:0;
+ transform:translate3d(calc(var(--sr-cursor-x,50%) - 50%),calc(var(--sr-cursor-y,50%) - 50%),0);
+ transition:opacity .16s ease;
+}
+.sr-follow-cursor svg{transition:transform .2s ease}
+.sr-gallery-window[data-direction=prev] .sr-follow-cursor svg{transform:rotate(180deg)}
+@media(hover:hover) and (pointer:fine){
+ .panaf-scroll .sr-carousel-interior .sr-gallery-window .sr-disc{
+  inset:0 auto 0 0;width:50%;height:100%;aspect-ratio:auto;transform:none;
+  background:none;border:0;border-radius:0;box-shadow:none;cursor:pointer;outline:none;
+ }
+ .panaf-scroll .sr-carousel-interior .sr-gallery-window .sr-next{left:50%;right:0}
+ .panaf-scroll .sr-carousel-interior .sr-gallery-window .sr-disc>span{
+  position:absolute;top:58%;width:var(--sr-cursor-size);height:var(--sr-cursor-size);
+  display:grid;place-items:center;border-radius:50%;background:linear-gradient(90deg,#c8102e,#a30d25);
+  border:1px solid #e34a60;transform:translate(-50%,-50%);opacity:0;pointer-events:none;
+ }
+ .panaf-scroll .sr-carousel-interior .sr-gallery-window .sr-prev>span{left:51%}
+ .panaf-scroll .sr-carousel-interior .sr-gallery-window .sr-next>span{left:49%}
+ .panaf-scroll .sr-carousel-interior .sr-gallery-window .sr-disc:focus-visible>span{opacity:1;outline:3px solid #ff758b;outline-offset:4px}
+ .panaf-scroll .sr-carousel-interior .sr-gallery-window[data-pointer=true] .sr-disc{cursor:none}
+ .sr-follow-cursor{display:flex}
+ .sr-gallery-window[data-pointer=true] .sr-follow-cursor{opacity:1}
+}
+@media(max-width:767px){
+ .panaf-scroll .sr-carousel-interior .sr-gallery-window{
+  --sr-panel:40%;--sr-cursor-size:50px;height:clamp(310px,105vw,570px)
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .panaf-scroll .sr-carousel-interior .sr-slide,.sr-follow-cursor,.sr-follow-cursor svg{transition:none}
 }
 
 `;
