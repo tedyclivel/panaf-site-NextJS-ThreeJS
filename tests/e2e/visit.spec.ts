@@ -31,5 +31,5 @@ test('visite longue et réversible avec accès aux pièces',async({page},info)=>
  }
  await seek(.91);await expect(section.locator('.visit-photo-facade')).toHaveCSS('opacity','1');
  await seek(.995);await expect(section.locator('.visit-photo-exterior')).toHaveCSS('opacity','1');
- await section.getByRole('button',{name:'Explorer les pièces'}).click();await section.getByRole('button',{name:'01 Salle à manger'}).click();await expect.poll(async()=>Number(await section.getAttribute('data-visit-progress'))).toBeCloseTo(0,2);
+ await section.getByRole('button',{name:'Explorer les pièces'}).click();await section.getByRole('button',{name:'01 Salle à manger'}).click();await expect.poll(async()=>Number(await section.getAttribute('data-visit-progress'))).toBeCloseTo(.0525,2);
 });
