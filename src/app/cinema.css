@@ -1,5 +1,5 @@
 /* Editorial reference prototype, isolated from the Blueprint and other routes. */
-.cinema-story{--navy:#051936;--ivory:#f8f0e8;--copper:#b76a74;--metal:linear-gradient(110deg,#f2b8a4,#d88e86 60%,#bf6973);background:var(--navy);color:var(--ivory);font-family:var(--font-manrope),Arial,sans-serif;overflow:clip;scroll-margin-top:var(--header-h)}
+.cinema-story{--navy:#051936;--ivory:#f8f0e8;--copper:#e34a60;--metal:linear-gradient(110deg,#f2b8a4,#d88e86 60%,#bf6973);background:var(--navy);color:var(--ivory);font-family:var(--font-manrope),Arial,sans-serif;overflow:clip;scroll-margin-top:var(--header-h)}
 .cinema-story h2,.cinema-story h3,.cinema-story p{margin:0}.cinema-story p{line-height:1.55}.cinema-story figure{margin:0;position:relative;overflow:hidden}.cinema-story figure img{object-fit:cover}.cinema-section{position:relative;padding:clamp(4rem,8vw,9rem) 4.15vw}.cinema-display{font-weight:300;font-size:clamp(3rem,13.4vw,15rem);line-height:.92;letter-spacing:-.055em}.cinema-credit{position:absolute;bottom:.65rem;left:.65rem;background:#051936ea;color:#fff;font-size:.62rem;padding:.45rem .6rem;z-index:3;max-width:95%}.cinema-small{font-size:.8rem;color:#d0c5bd;margin-top:1.2rem!important}.cinema-link{display:inline-flex;align-items:center;min-height:44px;border-bottom:1px solid currentColor;font-size:.86rem;margin-top:1.6rem}.cinema-disc{display:grid;place-content:center;text-align:center;width:clamp(88px,9vw,158px);aspect-ratio:1;border-radius:50%;background:var(--metal);color:#101b2c;border:1px solid #e6b6a7;font-size:clamp(.65rem,.8vw,.9rem);text-transform:uppercase;line-height:1.4;cursor:pointer;position:relative;z-index:3}.cinema-disc:hover{background:#f3c1af}
 .cinema-intro{padding-top:13vw;min-height:115svh;isolation:isolate}.cinema-intro-title{font-weight:300;font-size:clamp(3rem,6.6vw,8rem);line-height:.98;letter-spacing:-.045em;position:relative;z-index:2}.cinema-intro-photo{width:49%;height:clamp(290px,42vw,760px);margin:-3vw auto 0!important}.cinema-intro-light{position:absolute;top:10%;left:8%;width:64%;height:44%;z-index:1;mix-blend-mode:screen;pointer-events:none}.cinema-intro-light img,.cinema-ribbon-image img{object-fit:contain}.cinema-manifesto{max-width:1320px;text-align:center;margin:9vw auto 3vw}.cinema-manifesto p{font-size:clamp(1.6rem,3.1vw,3.8rem);font-weight:300;line-height:1.23;color:#e5a18f}
 .cinema-scroll{position:relative;height:230svh;background:var(--navy)}.cinema-stage{position:sticky;top:var(--header-h);height:calc(100svh - var(--header-h));overflow:hidden;isolation:isolate;padding:4vw 4.15vw}.cinema-tower-heading{position:relative;z-index:2;font-size:clamp(3rem,13.25vw,15.6rem);white-space:nowrap}.cinema-tower-copy{position:relative;z-index:2;width:25%;font-size:clamp(.75rem,.9vw,1rem);margin-top:2.5vw!important}.cinema-tower-image{position:absolute!important;bottom:-20%;left:22%;width:56%;height:120%;z-index:1;mask-image:linear-gradient(180deg,#000 85%,transparent)}.cinema-tower-image img{mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}.cinema-tower .cinema-disc{position:absolute;right:5%;bottom:10%}
@@ -95,7 +95,7 @@ body:has(.cinema-story[data-cinema-visible=true]) .site-header.panaf-header{back
 @media(prefers-reduced-motion:reduce){.deco-fallback,.lifestyle-strip{transition:none}.lifestyle-text-change{animation:none}}
 
 /* Reference-derived palette scoped to the narrative after Blueprint. */
-.cinema-story .cinema-disc{background:linear-gradient(112deg,#d39da4,#b76a74 48%,#c07863);color:#051936}
+.cinema-story .cinema-disc{background:linear-gradient(112deg,#ffabb5,#e34a60 48%,#c07863);color:#051936}
 .cinema-story .cinema-manifesto p{color:var(--copper)}
 .cinema-motion-ready .cinema-architecture-sequence .cinema-arch-image{clip-path:inset(100% 50% 0% 50% round 50% 50% 0% 0%)}
 .cinema-interiors{--interior-shade:0}
@@ -118,9 +118,9 @@ body:has(.cinema-story[data-cinema-visible=true]) .site-header.panaf-header{back
 .cinema-life-layout .cinema-life-secondary{margin-top:clamp(2rem,8vw,9rem);width:min(100%,250px)}
 .cinema-life-layout>p{max-width:34ch;margin-left:auto;line-height:1.18}
 .cinema-lifestyle-carousel{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(2rem,4vw,5rem);margin-right:-4.15vw;margin-top:clamp(5rem,11vw,12rem)}
-.lifestyle-index{border-top:1px solid #b76a7466;padding-top:clamp(1rem,3vw,3rem)}
+.lifestyle-index{border-top:1px solid #e34a6066;padding-top:clamp(1rem,3vw,3rem)}
 .lifestyle-total{font-variant-numeric:tabular-nums;font-size:clamp(4rem,10vw,11rem)}
-.lifestyle-controls{width:100%;border-top:1px solid #b76a7455}
+.lifestyle-controls{width:100%;border-top:1px solid #e34a6055}
 .lifestyle-controls>span{margin-right:auto}
 .cinema-interior-gallery{margin-top:clamp(2rem,6vw,7rem)}
 .cinema-interior-frames{height:clamp(340px,48vw,800px)}
@@ -224,17 +224,17 @@ body:has(.cinema-story[data-cinema-visible=true]) .site-header.panaf-header{back
 
 /* Verified reference palette — only post-architecture editorial chapters. */
 .cinema-story{
- --editorial-button:linear-gradient(90deg,#c58a91,#a45b65);
- --editorial-title:linear-gradient(180deg,#d39da4 1.14%,#b76a74 83.92%);
- --editorial-title-deep:linear-gradient(180deg,#b76a74 1.14%,#c07863 83.92%);
+ --editorial-button:linear-gradient(90deg,#ff8a9c,#d32d47);
+ --editorial-title:linear-gradient(180deg,#ffabb5 1.14%,#e34a60 83.92%);
+ --editorial-title-deep:linear-gradient(180deg,#e34a60 1.14%,#c07863 83.92%);
 }
 .cinema-story :is(.story-expertise,.cinema-land,.cinema-sophistication,.cinema-interiors,.cinema-projects,.cinema-finale) .cinema-disc,
-.cinema-story .era-film-control{background:var(--editorial-button);color:#051936;border-color:#c58a91}
+.cinema-story .era-film-control{background:var(--editorial-button);color:#051936;border-color:#ff8a9c}
 .cinema-story :is(.story-expertise,.cinema-land,.cinema-sophistication,.cinema-interiors,.cinema-projects,.cinema-finale) .cinema-disc:hover,
-.cinema-story .era-film-control:hover{background:#d39da4}
+.cinema-story .era-film-control:hover{background:#ffabb5}
 .cinema-story :is(.cinema-life,.cinema-land,.cinema-projects,.cinema-finale,.cinema-joy,.cinema-sophistication),
 .cinema-story .lifestyle-slide{background-color:#051936}
-.cinema-story .cinema-land-plan{background:linear-gradient(180deg,#051936 28.58%,#b76a74 122.12%)}
+.cinema-story .cinema-land-plan{background:linear-gradient(180deg,#051936 28.58%,#e34a60 122.12%)}
 .cinema-story .cinema-ivory{background-color:#f8f0e8}
 @supports (background-clip:text){
  .cinema-story .cinema-joy-title>span,.cinema-story .cinema-joy-title i,.cinema-story .cinema-sophistication h2>span{background:var(--editorial-title);background-clip:text;-webkit-text-fill-color:transparent}
