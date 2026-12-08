@@ -1,5 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import {useEffect,useRef,useState} from 'react';
 import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
@@ -43,8 +44,8 @@ export default function VisitExperience(){
  return <section id="visite" className="visit-section" ref={root} aria-labelledby="visit-heading">
  <div ref={stage} className="visit-sticky" data-visit-ready={ready} data-free={free}>
  <div className="visit-world"><SceneGate poster={visitImages.interior} label="Référence de salle à manger" caption="RECONSTITUTION CONCEPTUELLE"><Scene progress={progress} pointer={pointer} controls={controls}/></SceneGate></div>
- {Object.entries(visitImages).map(([key,src])=><div key={key} className={'visit-photo visit-photo-'+key} aria-hidden="true" style={{backgroundImage:'url('+src+')',opacity:free?0:undefined}}/>)}
- {!ready&&<div className={'visit-photo visit-fallback '+(chapter<8?'visit-fallback-portrait':'')} aria-hidden="true" style={{backgroundImage:'url('+chapters[chapter].image+')'}}/>}
+ {Object.entries(visitImages).map(([key,src])=><div key={key} className={'visit-photo visit-photo-'+key} aria-hidden="true" style={{opacity:free?0:undefined}}><Image src={src} alt="" width={1200} height={1600} unoptimized sizes="(max-width:767px) 94vw, 48vw" className="visit-photo-art"/></div>)}
+ {!ready&&<div className={'visit-photo visit-fallback '+(chapter<8?'visit-fallback-portrait':'')} aria-hidden="true"><Image src={chapters[chapter].image} alt="" width={1200} height={1600} unoptimized sizes="100vw" className="visit-photo-art"/></div>}
  <div className="visit-shade" aria-hidden="true"/><div className="visit-frame" aria-hidden="true"/>
  <div className="visit-top"><span className="visit-sheet-index">{String(chapter+1).padStart(2,'0')} / {chapters.length} — {chapters[chapter].name.toUpperCase()}<i aria-hidden="true"/></span><span>ÉTUDE V–01<br/>VISITE CONCEPTUELLE</span></div>
  <div className="visit-copy" data-chapter={chapter} key={chapter}><span className="visit-index">{String(chapter+1).padStart(2,'0')} — {chapters[chapter].name}</span><h2 id="visit-heading">{chapters[chapter].title}</h2><p>{chapters[chapter].detail}</p></div>
