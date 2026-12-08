@@ -268,3 +268,42 @@ body .blueprint-hero .blueprint-replay:is(:hover,:focus-visible){background:#a30
 body .blueprint-hero .blueprint-replay .replay-border rect{stroke:#ff758b}
 body .outline{border-color:#e34a60}
 body .outline:is(:hover,[aria-pressed=true]){background:var(--panaf-control-hover);color:#fff}
+
+
+/* Complete full-screen navigation — editorial index and compact service/contact panel. */
+.era-menu-dialog .era-menu-body{grid-template-columns:minmax(0,1fr) minmax(240px,29%);gap:clamp(2rem,6vw,7rem);padding-top:clamp(1.5rem,4svh,4rem);align-items:start}
+.era-menu-eyebrow{display:block;color:#ffabb5;font-size:.68rem;letter-spacing:.16em;margin-bottom:1.3rem}
+.era-menu-dialog .era-menu-links nav{align-items:stretch;gap:0}
+.era-menu-dialog .era-menu-links nav a{display:grid;grid-template-columns:2.2rem minmax(0,1fr) auto;align-items:center;gap:.65rem;border-bottom:1px solid #f8f0e82b;padding:clamp(.5rem,1.25svh,1rem) 0;font-size:clamp(1.6rem,3.1vw,3.8rem);line-height:1.1;min-height:44px;transform:none;text-decoration:none}
+.era-menu-number{font:500 .67rem/1.4 ui-monospace,monospace;color:#ffabb5;letter-spacing:.06em}
+.era-menu-link-arrow{font-size:clamp(1.1rem,1.7vw,1.8rem);color:#f8f0e890;transition:transform .25s,color .25s}
+.era-menu-dialog .era-menu-links nav a:is(:hover,[aria-current]){color:#ffabb5}
+.era-menu-links nav a:is(:hover,:focus-visible) .era-menu-link-arrow{color:#ffabb5;transform:translate(3px,-3px)}
+.era-menu-aside{display:grid;gap:clamp(1.1rem,3svh,2.5rem);min-width:0;padding-top:.25rem}
+.era-menu-aside h2{margin:0 0 .85rem;font:500 .72rem/1.4 'PANAF Gilroy',var(--font-inter),sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffabb5}
+.era-menu-quick nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.era-menu-quick nav a,.era-menu-map-link{display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:.55rem .75rem;min-height:44px;border:1px solid #f8f0e845;border-radius:30px;font-size:.82rem;color:#f8f0e8;text-decoration:none}
+.era-menu-map-link{margin-top:.5rem}
+.era-menu-quick a:hover{background:#c8102e;border-color:#e34a60}
+.era-menu-dialog .era-menu-actions{align-items:stretch}
+.era-menu-dialog .era-menu-disc.primary{width:100%;height:auto;min-height:52px;white-space:normal;justify-content:space-between;text-align:left;line-height:1.3;text-decoration:none}
+.era-menu-contact{display:grid;gap:.3rem;border-top:1px solid #f8f0e840;padding-top:1.15rem;font-size:.86rem;line-height:1.5}
+.era-menu-contact h2{margin-bottom:.25rem}
+.era-menu-contact p{margin:0;color:#f8f0e8bf}
+.era-menu-contact a{width:fit-content;color:#f8f0e8;min-height:30px;display:flex;align-items:center;overflow-wrap:anywhere}
+.era-menu-dialog a:focus-visible,.era-menu-dialog button:focus-visible{outline:2px solid #ffabb5;outline-offset:3px}
+.portfolio-tabs button[id^="portfolio-"],#panaf-activites,#plan-urbain{scroll-margin-top:calc(var(--header-h) + 16px)}
+@media(max-width:900px){
+ .era-menu-dialog .era-menu-body{grid-template-columns:minmax(0,1fr) minmax(220px,34%);gap:2rem}
+ .era-menu-dialog .era-menu-links nav a{font-size:clamp(1.5rem,3.5vw,2.7rem)}
+}
+@media(max-width:650px){
+ .era-menu-dialog .era-menu-body{grid-template-columns:1fr;gap:2rem;padding:1.1rem 5vw 2.5rem}
+ .era-menu-dialog .era-menu-links nav a{grid-template-columns:1.6rem minmax(0,1fr) auto;font-size:clamp(1.4rem,6.1vw,2.5rem);padding:.65rem 0}
+ .era-menu-eyebrow{margin-bottom:.65rem}
+ .era-menu-aside{gap:1.5rem;padding:0}
+ .era-menu-quick nav a,.era-menu-map-link{font-size:.84rem}
+ .era-menu-dialog .era-menu-actions{display:flex;flex-direction:column}
+ .era-menu-art .era-artwork{opacity:.38}
+}
+@media(prefers-reduced-motion:reduce){.era-menu-link-arrow{transition:none}}
