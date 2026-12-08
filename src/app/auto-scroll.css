@@ -1,0 +1,28 @@
+/* A small persistent control independent of the disappearing header. */
+.panaf-autoscroll{position:fixed;right:4.15vw;bottom:clamp(72px,10svh,110px);z-index:19;display:flex;align-items:center;font-family:'PANAF Gilroy',var(--font-inter),sans-serif}
+.panaf-autoscroll button{display:inline-flex;align-items:center;gap:.55rem;min-height:44px;padding:.65rem 1.05rem;border:1px solid #f8f0e855;border-radius:99px;background:#142338ed;color:#f8f0e8;font:500 .68rem/1.25 'PANAF Gilroy',var(--font-inter),sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 14px #0002;transition:background .2s}
+.panaf-autoscroll[data-mode=playing] button,.panaf-autoscroll[data-mode=waiting] button{background:#c8102e;color:white;border-color:#e34a60}
+.panaf-autoscroll button:hover{background:#a30d25;color:white}
+.panaf-autoscroll button:focus-visible{outline:2px solid #f8f0e8;outline-offset:3px}
+.panaf-autoscroll svg{width:17px;height:17px;flex:none}
+.panaf-auto-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:767px){.panaf-autoscroll{right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}.panaf-autoscroll button{min-height:44px;padding:.6rem .8rem}}
+@media(prefers-reduced-motion:reduce){.panaf-autoscroll button{transition:none}}
+
+/* During automatic playback the photographs complement the moving 3D camera
+   instead of covering the scene. Manual and free exploration remain unchanged. */
+html[data-panaf-auto-tour=playing] .visit-sticky[data-visit-ready=true][data-free=false] .visit-photo:not(.visit-fallback){opacity:calc(.52 * var(--auto-visit-photo,0))}
+html[data-panaf-auto-tour=playing] .visit-photo-interior{--auto-visit-photo:var(--visit-interior)}
+html[data-panaf-auto-tour=playing] .visit-photo-kitchen{--auto-visit-photo:var(--visit-kitchen)}
+html[data-panaf-auto-tour=playing] .visit-photo-bedroom{--auto-visit-photo:var(--visit-bedroom)}
+html[data-panaf-auto-tour=playing] .visit-photo-bedroom2{--auto-visit-photo:var(--visit-bedroom2)}
+html[data-panaf-auto-tour=playing] .visit-photo-bathroom{--auto-visit-photo:var(--visit-bathroom)}
+html[data-panaf-auto-tour=playing] .visit-photo-bathroom2{--auto-visit-photo:var(--visit-bathroom2)}
+html[data-panaf-auto-tour=playing] .visit-photo-lounge{--auto-visit-photo:var(--visit-lounge)}
+html[data-panaf-auto-tour=playing] .visit-photo-facade{--auto-visit-photo:var(--visit-facade)}
+html[data-panaf-auto-tour=playing] .visit-photo-exterior{--auto-visit-photo:var(--visit-exterior)}
+html[data-panaf-auto-tour=playing] .visit-sticky[data-visit-ready=true][data-free=false] :is(.visit-photo-facade,.visit-photo-exterior){opacity:calc(.28 * var(--auto-visit-photo,0))}
+.panaf-autoscroll[data-visit-state=fallback] button::after{content:' · Images';font-size:.62rem}
+
+/* Prevent browser scroll anchoring from fighting the automatic tour. */
+html[data-panaf-auto-tour=playing]{overflow-anchor:none}

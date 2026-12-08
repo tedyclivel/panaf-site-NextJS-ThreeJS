@@ -1,0 +1,171 @@
+/* Full-bleed architectural drawing: desktop layout based on the approved reference. */
+.blueprint-hero.hero,.blueprint-sticky,.blueprint-visual .scene-shell{background:#1b1b1d}
+.blueprint-sticky{isolation:isolate;color:#f5f3ef}
+.blueprint-sticky::after{content:"";position:absolute;inset:12px;border:1px solid #ffffff13;pointer-events:none;z-index:2}
+.blueprint-visual{inset:0;z-index:-1;pointer-events:none}
+.blueprint-visual .scene-poster{background-color:#1b1b1d!important;background-size:cover!important}
+.blueprint-visual .scene-shell::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#1b1b1d66,transparent 42%),linear-gradient(90deg,#1b1b1d22,transparent 50%)}
+.blueprint-top{top:24px;left:3.8vw;right:3.8vw;font:500 .66rem/1.8 ui-monospace,monospace;letter-spacing:.16em;color:#d6ccc4}
+.sheet-index{display:flex;gap:1rem;align-items:center}.sheet-index::after{content:"";width:58px;height:1px;background:#82766d80}
+.sheet-meta{text-align:right}
+.blueprint-content{top:auto;bottom:12%;left:3.8vw;transform:none;width:60vw;max-width:60vw}
+.blueprint-hero .blueprint-content h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(4rem,8.2vw,10.5rem);line-height:.94;letter-spacing:-.065em;font-weight:400;text-shadow:0 2px 20px #1b1b1d80;white-space:nowrap}
+.blueprint-content h1 em{color:#f5f3ef;font-style:normal}
+.blueprint-description{position:absolute;right:3.8vw;bottom:12%;width:min(24vw,340px);color:#ded7cf;text-shadow:0 2px 10px #1b1b1d}
+.blueprint-description p{font-size:clamp(.9rem,1.25vw,1.2rem);line-height:1.5}
+.blueprint-actions{margin-top:1.1rem;gap:.7rem}.blueprint-actions .cta{background:#c8102e;padding:.7rem 1rem;font-size:.72rem}.blueprint-actions .secondary{font-size:.72rem}
+.blueprint-stage{display:none}
+.blueprint-footer{background:transparent;border:0;min-height:45px;bottom:14px;padding:0 3.8vw;font:500 .62rem/1.4 ui-monospace,monospace;color:#d6ccc4;letter-spacing:.12em}
+.blueprint-steps{gap:.8rem}.blueprint-steps button{min-height:44px;color:#c6bdb5;font-family:inherit;font-size:.62rem;gap:.35rem}.blueprint-steps button[aria-current=step]{color:#ff8a9c}.blueprint-steps button[aria-current=step]:before{background:#ff8a9c}
+.blueprint-scroll{position:absolute;left:50%;transform:translateX(-50%);color:#d6ccc4;display:block}.blueprint-skip{color:#d6ccc4;margin-left:auto}
+.blueprint-meter{bottom:0;height:1px;background:#ffffff15}.blueprint-meter span{background:#c8102e}
+.blueprint-visual .scene-caption{bottom:64px;right:3.8vw;left:auto;background:none;border:0;font:500 .6rem/1.5 ui-monospace,monospace;color:#d6ccc4;letter-spacing:.13em;padding:0}
+@media(min-width:1001px){body:has(.blueprint-hero) .site-header{height:var(--header-h);background:#1b1b1d;border:0;padding-inline:3.8vw}body:has(.blueprint-hero){--header-h:68px}body:has(.blueprint-hero) .desktop-nav a:last-child{background:transparent;border:1px dashed #ffffff50;color:#f5f3ef}}
+@media(min-width:768px) and (max-width:1050px){.blueprint-hero .blueprint-content h1{font-size:clamp(3.4rem,8vw,5.4rem)}.blueprint-description{width:28vw}.blueprint-scroll{display:none}}
+@media(max-width:767px){.blueprint-sticky{min-height:570px}.blueprint-visual{inset:0}.blueprint-visual .scene-poster{background-size:cover!important}.blueprint-top{top:15px;left:5vw;right:5vw;font-size:.52rem;letter-spacing:.07em}.sheet-index::after{display:none}.blueprint-content{top:auto;bottom:31%;left:5vw;right:5vw;width:auto;max-width:90vw;transform:none}.blueprint-hero .blueprint-content h1{font-size:clamp(2.7rem,10vw,5rem);white-space:normal;line-height:.97}.blueprint-description{bottom:12%;left:5vw;right:5vw;width:auto;max-width:90vw}.blueprint-description p{display:block;font-size:.82rem;max-width:34ch}.blueprint-actions{margin-top:.7rem}.blueprint-footer{bottom:10px;padding:0 4vw;min-height:44px;letter-spacing:0;gap:.4rem}.blueprint-steps{gap:.5rem}.blueprint-steps button{font-size:.54rem;min-height:44px;min-width:36px}.blueprint-scroll{display:none}.blueprint-visual .scene-caption{bottom:58px;right:5vw;font-size:.47rem}.blueprint-skip{font-size:.58rem;max-width:none}}
+@media(max-height:650px) and (max-width:767px){.blueprint-sticky{min-height:0}.blueprint-content{bottom:34%}.blueprint-description{bottom:12%}.blueprint-hero .blueprint-content h1{font-size:clamp(2.4rem,9vw,4rem)}.blueprint-description p{font-size:.73rem}.blueprint-visual .scene-caption{display:none}}
+@media(prefers-reduced-motion:reduce){.blueprint-sticky{min-height:570px}}
+/* Secondary route accessibility, including earlier failed contrast checks. */
+.land-section .editorial-kicker b,.blueprint-steps button[aria-current=step],.blueprint-stage-no,.values-band small,.check-list li:before{color:#ff8a9c}
+
+/* Approved screenshot composition: a single full-bleed sheet, no hero card or CTA cluster. */
+.blueprint-hero.is-scroll-story{height:calc(100svh + var(--app-blueprint-travel,800svh))}
+.blueprint-hero .blueprint-sticky{height:100svh;min-height:0}
+.blueprint-content{left:3.8vw;bottom:12%;width:56vw;max-width:56vw}
+.blueprint-hero .blueprint-content h1{font-size:clamp(4rem,8.5vw,11rem);letter-spacing:-.055em;line-height:.91}
+.blueprint-hero .blueprint-content h1 em{color:#f5f3ef}
+.blueprint-description{right:3.8vw;bottom:11%;width:20vw;max-width:380px}
+.blueprint-description p{font-size:clamp(.9rem,1.1vw,1.2rem);line-height:1.48}
+.blueprint-footer{justify-content:center;bottom:5.6%;min-height:30px;padding:0;pointer-events:none}
+.blueprint-scroll{position:static;transform:none;display:flex;flex-direction:column;align-items:center;gap:9px;min-height:44px;justify-content:center;pointer-events:auto;text-decoration:none}
+.blueprint-scroll span{height:12px;width:1px;background:linear-gradient(#b6a99c,transparent)}
+.blueprint-visual .scene-caption{bottom:2.7%;right:3.8vw;max-width:34%;font-size:.52rem}
+.sheet-bottom{position:absolute;right:3.8vw;bottom:5.1%;display:grid;text-align:right;gap:.3rem;color:#c4b9af;font:500 .6rem/1.3 ui-monospace,monospace;letter-spacing:.13em;pointer-events:none}
+.blueprint-visual .scene-shell::after{background:linear-gradient(0deg,#1b1b1d66,transparent 32%),linear-gradient(90deg,#1b1b1d18,transparent 42%)}
+@media(max-width:767px){.blueprint-hero.is-scroll-story{height:calc(100svh + var(--app-blueprint-travel,800svh))}.blueprint-content{bottom:25%;width:90vw;max-width:90vw;left:5vw}.blueprint-hero .blueprint-content h1{font-size:clamp(3rem,12vw,5.4rem);line-height:.96}.blueprint-description{bottom:10%;width:90vw;max-width:90vw;left:5vw;right:auto}.blueprint-description p{font-size:.8rem;max-width:37ch}.blueprint-footer{bottom:1.8%}.blueprint-visual .scene-caption{bottom:2%;font-size:.45rem;max-width:28%}.sheet-bottom{display:none}}
+@media(max-height:500px) and (max-width:767px){.blueprint-content{bottom:34%}.blueprint-hero .blueprint-content h1{font-size:clamp(2.4rem,8vw,3.7rem)}.blueprint-description{bottom:14%}.blueprint-visual .scene-caption{display:none}}
+@media(prefers-reduced-motion:reduce){.blueprint-hero.is-scroll-story{height:auto}.blueprint-hero .blueprint-sticky{min-height:480px}}
+
+/* Keep the architectural visual at the full available size, including on narrow screens. */
+.blueprint-hero .blueprint-visual{position:absolute;inset:0;width:100%;height:100%}
+.blueprint-hero .blueprint-visual .scene-shell,.blueprint-hero .blueprint-visual .scene-canvas{width:100%;height:100%;min-height:0}
+
+.is-scroll-story .blueprint-sticky{top:0}
+
+/* Reference screenshots: large opening typography at lower left, compact
+   chapter captions at right, final editorial block at lower left.
+   No change to the first hero, navbar, scroll travel or model geometry. */
+.blueprint-hero .blueprint-sticky{--bp-intro:1;--bp-plan:0;--bp-structure:0;--bp-materials:0;--bp-final:0}
+.blueprint-hero .sheet-index::after{background:linear-gradient(90deg,#bca17c calc(var(--hero-progress,0)*100%),#82766d55 0)}
+.blueprint-hero .blueprint-content,.blueprint-hero .blueprint-description{opacity:var(--bp-intro);pointer-events:none;transform:translateY(calc((1 - var(--bp-intro))*-16px))}
+.blueprint-hero .blueprint-footer{opacity:var(--bp-intro)}
+.blueprint-hero .blueprint-footer[inert]{pointer-events:none}
+.blueprint-hero .blueprint-footer .blueprint-scroll{visibility:visible}
+.blueprint-hero .blueprint-footer:not(:focus-within){visibility:visible}
+.blueprint-hero .blueprint-footer:focus-within{opacity:1}
+.blueprint-hero .blueprint-chapter{--chapter-opacity:0;position:absolute;right:3.8vw;top:61%;width:clamp(235px,18.5vw,360px);z-index:3;opacity:var(--chapter-opacity);transform:translateY(calc(-50% + (1 - var(--chapter-opacity))*18px));pointer-events:none;text-shadow:0 2px 14px #1b1b1d}
+.blueprint-hero .blueprint-chapter-0{--chapter-opacity:var(--bp-plan);top:53%}
+.blueprint-hero .blueprint-chapter-1{--chapter-opacity:var(--bp-structure)}
+.blueprint-hero .blueprint-chapter-2{--chapter-opacity:var(--bp-materials)}
+.blueprint-hero .blueprint-chapter-index{display:block;color:#d2ab7d;font:500 .65rem/1.5 ui-monospace,monospace;letter-spacing:.13em;margin-bottom:1.05rem}
+.blueprint-hero .blueprint-chapter-title,.blueprint-hero .blueprint-finale-title{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:#f5f3ef;letter-spacing:-.045em;text-shadow:0 2px 18px #1b1b1d90}
+.blueprint-hero .blueprint-chapter-title{font-size:clamp(1.85rem,2.16vw,2.75rem);line-height:1.12;margin:0}
+.blueprint-hero .blueprint-chapter-description{font-family:'PANAF Gilroy',var(--font-inter),Arial,sans-serif;font-size:clamp(.82rem,.91vw,1.04rem);line-height:1.55;color:#ded7cf;margin:1.25rem 0 0}
+.blueprint-hero .blueprint-finale{position:absolute;left:3.8vw;bottom:7.4%;width:min(46vw,850px);z-index:4;opacity:var(--bp-final);transform:translateY(calc((1 - var(--bp-final))*22px));pointer-events:auto}
+.blueprint-hero .blueprint-finale[inert]{pointer-events:none}
+.blueprint-hero .blueprint-finale-title{font-size:clamp(3.4rem,5vw,6.5rem);line-height:.99;margin:0}
+.blueprint-hero .blueprint-finale-bottom{display:flex;flex-wrap:wrap;align-items:center;gap:1.3rem;margin-top:1.7rem}
+.blueprint-hero .blueprint-replay{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:1.4rem;padding:0 1.4rem;border:1px dashed #bca17caa;font-family:'PANAF Gilroy',var(--font-inter),Arial,sans-serif;color:#f5f3ef;font-size:.78rem;background:#1b1b1d35}
+.blueprint-hero .blueprint-replay:hover{background:#bca17c19;border-color:#d2ab7d}
+.blueprint-hero .blueprint-replay:focus-visible{outline:2px solid #f8f0e8;outline-offset:4px}
+.blueprint-hero .blueprint-finale-label{font:500 .58rem/1.5 ui-monospace,monospace;letter-spacing:.10em;color:#d6ccc4}
+@media(max-width:767px){
+ .blueprint-hero .blueprint-chapter{top:auto;bottom:12%;left:5vw;right:5vw;width:auto;max-width:90vw;transform:translateY(calc((1 - var(--chapter-opacity))*15px))}
+ .blueprint-hero .blueprint-chapter-title{font-size:clamp(1.65rem,7vw,2.6rem);max-width:21ch}
+ .blueprint-hero .blueprint-chapter-description{max-width:36ch;font-size:.82rem;margin-top:.65rem}
+ .blueprint-hero .blueprint-chapter-index{font-size:.57rem;margin-bottom:.6rem}
+ .blueprint-hero .blueprint-finale{left:5vw;bottom:10%;width:90vw}
+ .blueprint-hero .blueprint-finale-title{font-size:clamp(2.9rem,10vw,4.7rem)}
+ .blueprint-hero .blueprint-finale-bottom{gap:.65rem;margin-top:1rem}
+ .blueprint-hero .blueprint-finale-label{font-size:.48rem}
+ .blueprint-hero .blueprint-replay{font-size:.72rem;padding-inline:1rem}
+}
+@media(max-height:500px){
+ .blueprint-hero .blueprint-finale-title{font-size:clamp(2rem,8svh,3.8rem)}
+ .blueprint-hero .blueprint-finale-bottom{margin-top:.65rem}
+ .blueprint-hero .blueprint-chapter-title{font-size:1.65rem}
+ .blueprint-hero .blueprint-chapter-description{margin-top:.5rem}
+}
+@media(prefers-reduced-motion:reduce){.blueprint-hero .blueprint-chapter,.blueprint-hero .blueprint-finale{display:none}}
+
+/* Blueprint final CTA: one fast perimeter lap, then copper fill, then drafting ticks. */
+.blueprint-hero .blueprint-finale-bottom{gap:clamp(1.2rem,1.6vw,2rem)}
+.blueprint-hero .blueprint-replay{
+ position:relative;isolation:isolate;overflow:visible;flex-shrink:0;
+ min-width:clamp(232px,15vw,290px);min-height:58px;
+ padding:0 1.65rem;gap:1.6rem;font-size:clamp(.92rem,1vw,1.08rem);
+ border:1px dashed #bca17caa;border-radius:0;background:#1b1b1d35;
+ color:#f5f3ef;text-decoration:none;transition:color .16s ease;
+ --replay-lap:360ms;--replay-fill-duration:180ms;--replay-marker-duration:120ms;
+}
+.blueprint-hero .blueprint-finale-label{font-size:clamp(.72rem,.82vw,.9rem);line-height:1.55;letter-spacing:.09em;min-width:0}
+.blueprint-replay .replay-text,.blueprint-replay .replay-arrow{position:relative;z-index:2}
+.blueprint-replay .replay-arrow{font-size:1.15em;line-height:1}
+.blueprint-replay .replay-fill{
+ position:absolute;inset:-1px;z-index:0;pointer-events:none;opacity:0;
+ background:var(--launch-control-fill,linear-gradient(90deg,#ff8a9c,#d32d47));
+}
+.blueprint-replay .replay-border{
+ position:absolute;inset:-.5px;width:calc(100% + 1px);height:calc(100% + 1px);
+ z-index:3;overflow:visible;pointer-events:none;opacity:0;
+}
+.blueprint-replay .replay-border rect{
+ stroke:#ffabb5;stroke-width:1px;vector-effect:non-scaling-stroke;
+ stroke-dasharray:18 82;stroke-dashoffset:0;stroke-linecap:butt;
+}
+.blueprint-replay .replay-marker{
+ position:absolute;z-index:4;display:block;width:13px;height:1px;
+ background:#f8f0e8;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scaleX(0);
+}
+.blueprint-replay .replay-marker-top{left:50%;top:-1px}
+.blueprint-replay .replay-marker-right{left:calc(100% + 1px);top:50%}
+.blueprint-replay .replay-marker-bottom{left:50%;top:calc(100% + 1px)}
+.blueprint-replay .replay-marker-left{left:-1px;top:50%}
+.blueprint-hero .blueprint-replay:is(:hover,:focus-visible){
+ background:#1b1b1d35;border-color:#bca17caa;color:#051936;
+ transition:color .14s ease calc(var(--replay-lap) + 55ms);
+}
+.blueprint-replay:is(:hover,:focus-visible) .replay-border{animation:replay-lap-opacity var(--replay-lap) linear both}
+.blueprint-replay:is(:hover,:focus-visible) .replay-border rect{animation:replay-lap var(--replay-lap) linear both}
+.blueprint-replay:is(:hover,:focus-visible) .replay-fill{animation:replay-fill var(--replay-fill-duration) ease-out var(--replay-lap) both}
+.blueprint-replay:is(:hover,:focus-visible) .replay-marker{animation:replay-tick var(--replay-marker-duration) ease-out calc(var(--replay-lap) + var(--replay-fill-duration)) both}
+@keyframes replay-lap{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+@keyframes replay-lap-opacity{0%,92%{opacity:1}100%{opacity:0}}
+@keyframes replay-fill{from{opacity:0}to{opacity:1}}
+@keyframes replay-tick{from{opacity:0;transform:translate(-50%,-50%) scaleX(0)}to{opacity:1;transform:translate(-50%,-50%) scaleX(1)}}
+@media(max-width:767px){
+ .blueprint-hero .blueprint-finale-bottom{gap:.9rem}
+ .blueprint-hero .blueprint-replay{min-width:210px;min-height:52px;padding-inline:1.2rem;font-size:.9rem}
+ .blueprint-hero .blueprint-finale-label{font-size:.7rem;max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ .blueprint-hero .blueprint-replay:is(:hover,:focus-visible){transition:none}
+ .blueprint-replay:is(:hover,:focus-visible) .replay-border,.blueprint-replay:is(:hover,:focus-visible) .replay-border rect{animation:none;opacity:0}
+ .blueprint-replay:is(:hover,:focus-visible) .replay-fill{animation:none;opacity:1}
+ .blueprint-replay:is(:hover,:focus-visible) .replay-marker{animation:none;opacity:1;transform:translate(-50%,-50%) scaleX(1)}
+}
+
+/* Final residence: photographic backdrop behind the transparent WebGL canvas.
+   The solid drafting background is retained if the external photograph fails. */
+.blueprint-hero .blueprint-visual .scene-shell{background:#1b1b1d;isolation:isolate}
+.blueprint-hero .blueprint-visual .scene-shell::before{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background-image:linear-gradient(0deg,#111214f4 0%,#151619d9 42%,#191a1eea 100%),url("https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=2000&q=70");
+ background-size:cover;background-position:center 48%;
+ opacity:var(--bp-final,0);
+}
+.blueprint-hero .blueprint-visual .scene-shell:has(.scene-canvas canvas) .scene-poster{opacity:0}
+.blueprint-hero .blueprint-visual .scene-canvas{z-index:1}
+.blueprint-hero .blueprint-visual .scene-shell::after{z-index:2;background:linear-gradient(0deg,#1b1b1d80,transparent 28%),linear-gradient(90deg,#1b1b1d30,transparent 40%)}
+.blueprint-hero .blueprint-visual .scene-caption{z-index:3}
+@media(max-width:767px){.blueprint-hero .blueprint-visual .scene-shell::before{background-position:46% center}}

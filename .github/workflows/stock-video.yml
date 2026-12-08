@@ -1,0 +1,47 @@
+name: Import Pexels clips
+on:
+  push:
+    branches: ['feature/9-immersive-redesign']
+    paths: ['.github/workflows/stock-video.yml', 'scripts/fetch-story-videos.sh']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: stock-video-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/feature/9-immersive-redesign'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Ensure video tools
+        run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Retrieve licensed Pexels sources
+        id: fetch
+        continue-on-error: true
+        run: bash scripts/fetch-story-videos.sh
+      - name: Verify and save available clips on the feature branch
+        shell: bash
+        run: |
+          for name in vie interieur; do
+            file="public/videos/$name.mp4"
+            if test -s "$file"; then
+              ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of json "$file"
+              git add "$file"
+            fi
+          done
+          if git diff --cached --quiet; then
+            echo "No new stock clip downloaded. Local generated previews remain available."
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "chore(media): integrate verified Pexels stock clips"
+            git push origin HEAD:refs/heads/feature/9-immersive-redesign
+          fi
+      - name: Report incomplete import
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "::warning::At least one Pexels download failed. Generated previews remain available."
+          exit 1

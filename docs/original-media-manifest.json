@@ -1,0 +1,142 @@
+[
+  {
+    "path": "public/images/originals/equipe-terrain.webp",
+    "gitBlobSha": "f1e28c0fd2a3960ebf7f6e3c4bd12b9ff8d6860d",
+    "source": "nosprojets1.webp",
+    "width": 1020,
+    "height": 765,
+    "title": "Équipe sur le terrain",
+    "category": "Équipes",
+    "illustrative": false
+  },
+  {
+    "path": "public/images/originals/perspective-batiment.webp",
+    "gitBlobSha": "cd97242cefaef354d54160e7ac0011dde28ede59",
+    "source": "nosprojet2.webp",
+    "width": 1080,
+    "height": 607,
+    "title": "Perspective de bâtiment — projet non identifié",
+    "category": "Architecture",
+    "illustrative": true
+  },
+  {
+    "path": "public/images/originals/topographie.webp",
+    "gitBlobSha": "e5658add583d73e5690fbe26674cdf4980b64634",
+    "source": "343594_235695.webp",
+    "width": 200,
+    "height": 200,
+    "title": "Intervention topographique",
+    "category": "Chantiers",
+    "illustrative": false
+  },
+  {
+    "path": "public/images/originals/geometre.webp",
+    "gitBlobSha": "4e56dcccc74aa6a139eb753dad37dab41b3e15b1",
+    "source": "833979_479104.webp",
+    "width": 200,
+    "height": 200,
+    "title": "Relevé topographique",
+    "category": "Chantiers",
+    "illustrative": false
+  },
+  {
+    "path": "public/images/originals/plan-terrain.webp",
+    "gitBlobSha": "811597c214927c9d004cf0a7fbaf1a47fdb03ea9",
+    "source": "54829_69070.webp",
+    "width": 200,
+    "height": 200,
+    "title": "Consultation d’un plan sur le terrain",
+    "category": "Chantiers",
+    "illustrative": false
+  },
+  {
+    "path": "public/images/originals/chantier.webp",
+    "gitBlobSha": "2ee49498914b09a7b6a20c38665c075853e1dd61",
+    "source": "615633_42442.webp",
+    "width": 200,
+    "height": 200,
+    "title": "Engin et intervention de chantier",
+    "category": "Chantiers",
+    "illustrative": false
+  },
+  {
+    "path": "public/images/originals/bobines.webp",
+    "gitBlobSha": "48567e99b3bb0bcd65a0ca119510f9c768a31e30",
+    "source": "700665_479174.webp",
+    "width": 200,
+    "height": 200,
+    "title": "Bobines métalliques",
+    "category": "Industrie",
+    "illustrative": false
+  },
+  {
+    "path": "public/images/originals/atelier.webp",
+    "gitBlobSha": "1c72b1e04a9e6827902cc2a60d7fbdf0ed6abeef",
+    "source": "207399_987095.webp",
+    "width": 200,
+    "height": 200,
+    "title": "Atelier industriel",
+    "category": "Industrie",
+    "illustrative": false
+  },
+  {
+    "path": "public/images/originals/interieur.webp",
+    "gitBlobSha": "de2a112171ce25c6ea713e9b999ef82733710043",
+    "source": "26846_690919.webp",
+    "width": 200,
+    "height": 200,
+    "title": "Intérieur résidentiel — référence fournie",
+    "category": "Immobilier",
+    "illustrative": true
+  },
+  {
+    "path": "public/images/originals/chambre.webp",
+    "gitBlobSha": "78f64c553012aa6044d2a995533c84cfaf985957",
+    "source": "246084_955026.webp",
+    "width": 200,
+    "height": 200,
+    "title": "Chambre — référence fournie",
+    "category": "Immobilier",
+    "illustrative": true
+  },
+  {
+    "path": "public/images/originals/sejour.webp",
+    "gitBlobSha": "39c7e64253c1b86dbfd23d1eda9c53510867e81f",
+    "source": "580871_498430.webp",
+    "width": 200,
+    "height": 200,
+    "title": "Séjour — référence fournie",
+    "category": "Immobilier",
+    "illustrative": true
+  },
+  {
+    "path": "public/images/originals/perspective-maison.webp",
+    "gitBlobSha": "19d5b934450d3c7e44ae0eb4f3ed5eeb1a0390ae",
+    "source": "634343_624920.webp",
+    "width": 200,
+    "height": 200,
+    "title": "Perspective de maison — étude fournie",
+    "category": "Architecture",
+    "illustrative": true
+  },
+  {
+    "path": "public/images/originals/perspective-logement.webp",
+    "gitBlobSha": "e5d76d414c22d1d87887b650716c5632f74b3837",
+    "source": "721552_458272.webp",
+    "width": 200,
+    "height": 200,
+    "title": "Perspective de logement — étude fournie",
+    "category": "Architecture",
+    "illustrative": true
+  },
+  {
+    "path": "public/images/originals/equipe-chantier.webp",
+    "gitBlobSha": "1133b43301d00077e9f8836d1dacb41ff9988fcb",
+    "source": "606996_319687.webp",
+    "width": 200,
+    "height": 200,
+    "title": "Équipe en tenue de chantier",
+    "category": "Équipes",
+    "illustrative": false
+  }
+]

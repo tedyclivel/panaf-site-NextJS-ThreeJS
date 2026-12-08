@@ -1,0 +1,50 @@
+/* PANAF — permanent cinematic dark theme, after immersive.css */
+:root{color-scheme:dark;--night:#0d0d0d;--night-deep:#090909;--surface:#151515;--raised:#1c1c1c;--line:#393635;--text:#f5f3ef;--muted:#bcb7b2;--accent:#ff758b;--red:#c8102e;--paper:var(--night);--ivory:var(--surface);--ink:var(--night)}
+html,body{background:var(--night);color:var(--text)}
+body{font-family:var(--font-inter),Arial,sans-serif}
+.site-header{background:#0d0d0df5;border-bottom:1px solid var(--line);color:var(--text)}
+.brand img{filter:none}.desktop-nav a[aria-current=page]:not(:last-child){color:var(--accent)}
+.mobile-nav nav{background:#151515;border-bottom:1px solid var(--line)}
+.skip{background:var(--text);color:var(--night)}
+a:focus-visible,button:focus-visible,summary:focus-visible,.cta:focus-visible,.blueprint-steps button:focus-visible,.blueprint-skip:focus-visible{outline-color:var(--accent)}
+.eyebrow,.page h1 em,h1 em,.blueprint-content h1 em,.editorial-section h2 em,.editorial-kicker b,.values-band small,.expertise-row .number,.editorial-numbers strong{color:var(--accent)}
+.cta{background:var(--red);color:#fff}.cta:hover{background:#a30d25;color:#fff}
+.blueprint-hero.hero,.blueprint-sticky,.blueprint-visual .scene-shell{background:#0d0d0d}
+.blueprint-visual .scene-poster{background-color:#0d0d0d!important}
+.blueprint-top{color:#c0bab4}
+.blueprint-content{width:min(44vw,650px)}.blueprint-content p{color:#d0c9c4}
+.blueprint-stage{background:#0d0d0de8;border-left:1px solid #493038;padding:.9rem}
+.blueprint-stage-no,.blueprint-scroll{color:var(--accent)}.blueprint-stage p{color:var(--muted)}
+.blueprint-footer{background:#0d0d0df5;border-color:var(--line);color:var(--muted)}
+.blueprint-steps button{color:#bcb7b2}.blueprint-steps button[aria-current=step]{color:var(--accent)}.blueprint-steps button[aria-current=step]:before{background:var(--accent)}
+.blueprint-meter{background:#343032}.blueprint-meter span{background:#ff526b;box-shadow:0 0 12px #ff526baa}
+.blueprint-skip{color:var(--text)}
+.blueprint-transcript{background:#141414;color:var(--muted)}
+.blueprint-visual .scene-caption,.scene-caption{background:#141414;color:#d4ccc5;border:1px solid #4b4240}
+.editorial-home,.editorial-section,.page,.section{background:var(--night)}
+.editorial-kicker{color:var(--muted)}.editorial-lead{color:#c7c1bc}
+.expertise-section,.related{background:#141414}
+.entity-panels{background:var(--line);border-color:var(--line)}
+.entity-panel{background:#191919}.entity-panel:nth-child(2){background:#211316;border:1px solid #743040;color:#f5f3ef}.entity-panel:nth-child(2) small,.entity-panel:nth-child(2) a{color:#ff91a0}
+.editorial-numbers{background:var(--line)}.editorial-numbers>div{background:#111;color:var(--text)}
+.expertise-row p,.project-editorial p,.project-editorial small,.values-band p,.material-description,.editorial-card small{color:var(--muted)}
+.expertise-row:hover{color:var(--accent)}
+.project-editorial figure,.illustration img{background:#191919}
+.project-editorial .project-index{background:#151515;color:#ff91a0}
+.land-section{background:#111;color:var(--text)}.land-section .editorial-kicker,.land-section .land-row,.land-table{border-color:var(--line)}.land-section .editorial-kicker b{color:var(--accent)}
+.contact-finale{background:#1e1215;border-top:1px solid #71303b;color:var(--text)}.contact-finale .editorial-kicker{border-color:#71303b}.contact-finale .editorial-kicker b{color:var(--accent)}.contact-finale .cta{background:var(--red);color:white}.contact-finale .cta:hover{background:#a30d25}
+.footer{background:#090909;border-top:1px solid var(--line)}
+.grid,.facts{background:var(--line);border-color:var(--line)}.tile,.dark .tile{background:var(--surface);color:var(--text)}.tile:hover{background:var(--raised)}.tile span:first-child,.land-preview b{color:var(--accent)}
+.facts>div,.feature-panel,.feature-panel.dark,.contact-form,.notice{background:var(--surface);color:var(--text)}
+.breadcrumbs,.illustration figcaption,.project-facts dt{color:var(--muted)}
+.filters input,.filters select,.contact-form input,.contact-form textarea{background:#202020;color:var(--text);border-color:#66605e}
+.filters input::placeholder,.contact-form input::placeholder,.contact-form textarea::placeholder{color:#bcb7b2}
+.outline{color:var(--text);border-color:#79716c;background:transparent}.outline[aria-pressed=true]{background:var(--text);color:#171717}
+.gallery-card,.lightbox{background:var(--surface);color:var(--text)}.lightbox::backdrop{background:#000e}
+.scene-shell,.material-experience .scene-shell{background:#111}.material-experience .scene-poster{background-color:#111!important}
+.illustration.supplied-visual img,.supplied-visual img{background:#191919}
+.check-list li,.project-facts>div,.project-card,.service-row{border-color:var(--line)}.check-list li:before{color:var(--accent)}
+.page .cta:focus-visible,.dark .cta:focus-visible{outline-color:var(--accent)}
+/* The same luminous red line marks the architectural story. */
+.editorial-section::before{content:'';position:absolute;left:6vw;top:0;width:60px;height:1px;background:#ff526b;box-shadow:0 0 9px #ff526b80;pointer-events:none}
+@media(max-width:767px){.blueprint-content{width:auto}.blueprint-stage{padding:.5rem;background:#0d0d0dec}.blueprint-steps button{min-width:42px}.blueprint-top{color:#c0bab4}.blueprint-visual .scene-caption{font-size:.5rem}}

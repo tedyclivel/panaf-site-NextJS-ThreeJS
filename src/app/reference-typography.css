@@ -1,0 +1,9 @@
+/* Supplied font family names; optional licensed local webfont files.
+   Keep the Blueprint's serif headline, as in the Arising reference. */
+@font-face{font-family:'PANAF Gilroy';src:local('Gilroy Medium'),local('Gilroy-Medium');font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:'PANAF Gilroy';src:local('Gilroy Bold'),local('Gilroy-Bold');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:'PANAF Decart';src:local('Decart Regular'),local('Decart-Regular');font-style:normal;font-weight:400;font-display:swap}
+.launch-intro,.panaf-header,.era-menu-dialog,.blueprint-description{font-family:'PANAF Gilroy',var(--font-inter),Arial,sans-serif;font-weight:500}
+.panaf-header button,.era-pill,.era-circle,.era-menu-disc,.launch-project,.launch-scroll-label,.launch-subtitle{font-family:'PANAF Gilroy',var(--font-inter),Arial,sans-serif;font-weight:500}
+.launch-type,.era-menu-links nav a{font-family:'PANAF Decart',var(--font-manrope),Arial,sans-serif;font-weight:400}
+.launch-type{letter-spacing:-.03em}
