@@ -8,3 +8,18 @@
 .panaf-auto-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:767px){.panaf-autoscroll{right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}.panaf-autoscroll button{min-height:44px;padding:.6rem .8rem}}
 @media(prefers-reduced-motion:reduce){.panaf-autoscroll button{transition:none}}
+
+/* During automatic playback the photographs complement the moving 3D camera
+   instead of covering the scene. Manual and free exploration remain unchanged. */
+html[data-panaf-auto-tour=playing] .visit-sticky[data-visit-ready=true][data-free=false] .visit-photo:not(.visit-fallback){opacity:calc(.52 * var(--auto-visit-photo,0))}
+html[data-panaf-auto-tour=playing] .visit-photo-interior{--auto-visit-photo:var(--visit-interior)}
+html[data-panaf-auto-tour=playing] .visit-photo-kitchen{--auto-visit-photo:var(--visit-kitchen)}
+html[data-panaf-auto-tour=playing] .visit-photo-bedroom{--auto-visit-photo:var(--visit-bedroom)}
+html[data-panaf-auto-tour=playing] .visit-photo-bedroom2{--auto-visit-photo:var(--visit-bedroom2)}
+html[data-panaf-auto-tour=playing] .visit-photo-bathroom{--auto-visit-photo:var(--visit-bathroom)}
+html[data-panaf-auto-tour=playing] .visit-photo-bathroom2{--auto-visit-photo:var(--visit-bathroom2)}
+html[data-panaf-auto-tour=playing] .visit-photo-lounge{--auto-visit-photo:var(--visit-lounge)}
+html[data-panaf-auto-tour=playing] .visit-photo-facade{--auto-visit-photo:var(--visit-facade)}
+html[data-panaf-auto-tour=playing] .visit-photo-exterior{--auto-visit-photo:var(--visit-exterior)}
+html[data-panaf-auto-tour=playing] .visit-sticky[data-visit-ready=true][data-free=false] :is(.visit-photo-facade,.visit-photo-exterior){opacity:calc(.28 * var(--auto-visit-photo,0))}
+.panaf-autoscroll[data-visit-state=fallback] button::after{content:' · Images';font-size:.62rem}
