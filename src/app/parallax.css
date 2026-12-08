@@ -1,0 +1,63 @@
+/* Depth choreography uses the existing scroll progress variables.
+   The camera, canvas, header, controls, masks and click targets stay untouched. */
+@media(prefers-reduced-motion:no-preference){
+ :root{--panaf-depth:1}
+ .is-launch-story .launch-sticky>.era-artwork{
+  translate:0 calc(var(--launch-shift,0)*5svh);scale:1.08;
+ }
+ .is-launch-story .launch-subtitle{
+  translate:0 calc(var(--launch-shift,0)*-2.5svh);
+ }
+ .is-launch-story .launch-type{
+  translate:0 calc(var(--launch-shift,0)*-4svh);
+ }
+ .blueprint-hero.is-scroll-story .blueprint-visual .scene-shell::before{
+  scale:1.08;translate:0 calc((var(--hero-progress,0) - .5)*4%);
+ }
+ .blueprint-hero.is-scroll-story .blueprint-content h1{
+  translate:0 calc(var(--hero-progress,0)*-4svh);
+ }
+ .blueprint-hero.is-scroll-story .blueprint-description p{
+  translate:0 calc(var(--hero-progress,0)*3svh);
+ }
+ .blueprint-hero.is-scroll-story .blueprint-chapter-title{
+  translate:0 calc((1 - var(--chapter-opacity,0))*2svh);
+ }
+ .blueprint-hero.is-scroll-story .blueprint-finale-title{
+  translate:0 calc((1 - var(--bp-final,0))*4svh);
+ }
+ .is-prelude-scroll .prelude-lines{translate:0 calc(var(--prelude-rise)*12svh)}
+ .is-prelude-scroll .prelude-story h2{translate:0 calc(var(--prelude-rise)*-5svh)}
+ .is-prelude-scroll .prelude-tower{translate:0 calc(var(--prelude-rise)*8svh)}
+ .is-prelude-scroll .prelude-manifesto{translate:0 calc((1 - var(--prelude-manifesto))*3svh)}
+ .is-prelude-scroll .prelude-cover h2{translate:0 calc((1 - var(--prelude-cover))*-4svh)}
+ .is-prelude-scroll .prelude-cover p{translate:0 calc((1 - var(--prelude-cover))*3svh)}
+ .visit-photo-interior{--visit-start:0}
+ .visit-photo-kitchen{--visit-start:.105}
+ .visit-photo-bedroom{--visit-start:.21}
+ .visit-photo-bathroom{--visit-start:.315}
+ .visit-photo-bedroom2{--visit-start:.42}
+ .visit-photo-bathroom2{--visit-start:.525}
+ .visit-photo-lounge{--visit-start:.63}
+ .is-visit-scroll .visit-sticky:not([data-free=true]) .visit-photo:is(.visit-photo-interior,.visit-photo-kitchen,.visit-photo-bedroom,.visit-photo-bathroom,.visit-photo-bedroom2,.visit-photo-bathroom2,.visit-photo-lounge){
+  --visit-depth-local:clamp(0,calc((var(--visit-progress,0) - var(--visit-start,0))*9.5238095),1);
+  translate:0 calc((var(--visit-depth-local) - .5)*5svh);
+ }
+ .is-visit-scroll .visit-sticky:not([data-free=true]) .visit-photo:is(.visit-photo-facade,.visit-photo-exterior){
+  scale:1.08;translate:0 calc((clamp(0,calc((var(--visit-progress,0) - .86)*7.142857),1) - .5)*5%);
+ }
+ .is-visit-scroll .visit-sticky:not([data-free=true]) .visit-copy h2{
+  translate:0 calc((var(--visit-progress,0) - .5)*2svh);
+ }
+ @media(max-width:767px){
+  :root{--panaf-depth:.5}
+  .is-launch-story .launch-type{translate:0 calc(var(--launch-shift,0)*-2svh)}
+  .is-launch-story .launch-sticky>.era-artwork{translate:0 calc(var(--launch-shift,0)*2svh)}
+  .blueprint-hero.is-scroll-story .blueprint-content h1{translate:0 calc(var(--hero-progress,0)*-2svh)}
+  .blueprint-hero.is-scroll-story .blueprint-description p{translate:none}
+  .is-prelude-scroll .prelude-tower{translate:0 calc(var(--prelude-rise)*4svh)}
+  .is-prelude-scroll .prelude-story h2{translate:0 calc(var(--prelude-rise)*-2svh)}
+  .is-visit-scroll .visit-sticky:not([data-free=true]) .visit-photo:is(.visit-photo-interior,.visit-photo-kitchen,.visit-photo-bedroom,.visit-photo-bathroom,.visit-photo-bedroom2,.visit-photo-bathroom2,.visit-photo-lounge){translate:0 calc((var(--visit-depth-local) - .5)*2.5svh)}
+  .is-visit-scroll .visit-sticky:not([data-free=true]) .visit-copy h2{translate:none}
+ }
+}
