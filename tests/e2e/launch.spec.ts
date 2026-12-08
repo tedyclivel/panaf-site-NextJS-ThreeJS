@@ -107,3 +107,21 @@ test('menu : intitulés exacts de la capture et actions fonctionnelles',async({p
   await expect(page).toHaveURL(/#portfolio-architecture$/);
  }
 });
+
+
+test('logo PANAF : navigation complète et retour au début de l’accueil',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/');
+ for(const insideMenu of [false,true]){
+  await page.evaluate(()=>{document.documentElement.dataset.reloadProbe='old';window.history.replaceState(window.history.state,'','/#architecture')});
+  if(insideMenu)await page.getByRole('button',{name:'Menu',exact:true}).click();
+  const logo=(insideMenu?page.getByRole('dialog',{name:'Menu PANAF'}):page.locator('.panaf-header')).getByRole('link',{name:'Groupe Panafricain — Accueil',exact:true});
+  await Promise.all([page.waitForEvent('domcontentloaded'),logo.click()]);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('html')).not.toHaveAttribute('data-reload-probe','old');
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeLessThan(5);
+ }
+ await page.goto('/contact');
+ await page.locator('.panaf-header').getByRole('link',{name:'Groupe Panafricain — Accueil',exact:true}).click();
+ await expect(page).toHaveURL(/\/$/);
+});
