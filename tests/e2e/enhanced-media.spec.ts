@@ -51,7 +51,7 @@ test('portfolio: chaque filtre occupe toutes les colonnes, sans chevauchement de
  }
 });
 
-test('le manifeste apparaît après la sortie de la tour et le nouveau projet remplace l’entrée',async({page})=>{
+test('le manifeste reste sous le visuel et le nouveau projet remplace l’entrée',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
  const prelude=page.locator('.architecture-prelude');
  await expect(prelude).toHaveClass(/is-prelude-scroll/);
@@ -60,15 +60,35 @@ test('le manifeste apparaît après la sortie de la tour et le nouveau projet re
   await expect.poll(async()=>Number(await prelude.getAttribute('data-prelude-progress'))).toBeCloseTo(p,2);
   const visual=await prelude.evaluate(el=>{
    const tower=el.querySelector('.prelude-tower')!,text=el.querySelector('.prelude-manifesto')!;
-   const rect=text.getBoundingClientRect(),stage=el.querySelector('.prelude-stage')!.getBoundingClientRect();
-   return {tower:Number(getComputedStyle(tower).opacity),text:Number(getComputedStyle(text).opacity),centered:Math.abs((rect.top+rect.bottom)/2-(stage.top+stage.bottom)/2)<2};
+   const rect=text.getBoundingClientRect(),photo=el.querySelector('.prelude-reading-photo')!.getBoundingClientRect(),reading=el.querySelector('.prelude-reading')!;
+   return {tower:Number(getComputedStyle(tower).opacity),text:Number(getComputedStyle(reading).opacity),separated:rect.top>=photo.bottom-1};
   });
   expect(visual.tower===0||visual.text===0).toBe(true);
-  if(p===.60){expect(visual.text).toBe(1);expect(visual.centered).toBe(true)}
+  if(p===.60){expect(visual.text).toBe(1);expect(visual.separated).toBe(true)}
  }
  const image=page.locator('.sr-arch-reveal img');
  await image.scrollIntoViewIfNeeded();
- await expect(image).toHaveAttribute('src','/api/panaf-media/panaf-projet-hd.webp');
+ await expect(image).toHaveAttribute('src','/images/reference-scroll/panaf-projet-hd.svg');
  await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBe(2048);
- await expect(image).toHaveCSS('object-fit','contain');
+ await expect(image).toHaveCSS('object-fit','cover');
+});
+
+test('photos: soft edges, real company carousel, full-screen project and independent caption',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ const project=page.locator('.sr-arch-stage'),caption=page.locator('.sr-project-caption');
+ await expect(project.locator('.sr-arch-reveal img')).toHaveAttribute('src','/images/reference-scroll/panaf-projet-hd.svg');
+ expect(await project.evaluate(el=>Math.abs(el.getBoundingClientRect().width-innerWidth)<2&&Math.abs(el.getBoundingClientRect().height-innerHeight)<2)).toBeTruthy();
+ expect(await caption.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.sr-arch-stage')!.getBoundingClientRect().bottom-1)).toBeTruthy();
+ const life=page.getByRole('region',{name:'Scènes de vie'});
+ for(let i=0;i<5;i++){
+  const image=life.locator('.sr-slide[data-position="0"] img');
+  await expect(image).toHaveAttribute('src',/^(\/api\/panaf-media\/|\/images\/reference-scroll\/panaf-projet-hd\.svg)/);
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  if(i<4)await life.getByRole('button',{name:'Scène suivante'}).click();
+ }
+ for(const selector of ['.sr-photo-media','.portfolio-intro-photo','.portfolio-image:not(.portfolio-document)','.sr-carousel-interior .sr-photo-media','.visit-photo-art']){
+  const node=page.locator(selector).first();await expect(node).toHaveCSS('mask-image',/linear-gradient/);
+ }
+ await expect(page.locator('.portfolio-logo')).toHaveCSS('mask-image','none');
 });
