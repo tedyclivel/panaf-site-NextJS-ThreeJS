@@ -84,7 +84,7 @@ test('menu : intitulés exacts de la capture et actions fonctionnelles',async({p
   const secondary=dialog.getByRole('navigation',{name:'Informations complémentaires'});
   await expect(main.locator(':scope > a, :scope > button')).toHaveText(['Accueil','À propos','Services','Projets','Terrains','Galerie','Contact']);
   await expect(secondary.locator(':scope > a, :scope > button')).toHaveText(['Architecture','Profilage de tôles','Fabrication de parpaings','Mentions légales']);
-  await expect(dialog.locator('.era-menu-actions button')).toHaveText([/Découvrir\s*les terrains/,/Demander\s*un devis/]);
+  await expect(dialog.locator('.era-menu-actions a')).toHaveText([/Découvrir\s*les terrains/,/Demander\s*un devis/]);
   expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
   const missing=await dialog.locator('a[href^="/#"]').evaluateAll(links=>links.map(link=>link.getAttribute('href')!.slice(2)).filter(id=>!document.getElementById(id)));
   expect(missing).toEqual([]);
@@ -95,11 +95,13 @@ test('menu : intitulés exacts de la capture et actions fonctionnelles',async({p
   await expect(dialog.getByRole('heading',{name:'Profilage de tôles',exact:true})).toBeVisible();
   await dialog.getByRole('button',{name:'Retour au menu'}).click();
   await dialog.locator('.era-menu-disc.primary').click();
-  await expect(dialog.locator('.era-land-grid article')).toHaveCount(3);
-  await dialog.getByRole('button',{name:'Retour au menu'}).click();
-  await dialog.getByRole('button',{name:'Demander un devis'}).click();
-  await expect(dialog.locator('a[href^="mailto:"]')).toHaveCount(1);
-  await dialog.getByRole('button',{name:'Retour au menu'}).click();
+  await expect(page).toHaveURL(/\/terrains$/);
+  await expect(page.locator('.land-index-row:not(.land-index-labels)')).toHaveCount(3);
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
+  await dialog.getByRole('link',{name:'Demander un devis'}).click();
+  await expect(page).toHaveURL(/\/contact\?objet=/);
+  await expect(page.locator('input[name="subject"]')).toHaveValue('Demande de devis');
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
   await main.getByRole('link',{name:'Projets',exact:true}).click();
   await expect(dialog).not.toBeVisible();
   await expect(page).toHaveURL(/#portfolio-architecture$/);
