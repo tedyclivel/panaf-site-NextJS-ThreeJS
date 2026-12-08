@@ -30,7 +30,7 @@ const photos={
 function RefPhoto({photo,className='',sizes='(max-width: 767px) 100vw, 55vw',showFallbackCaption=true}:{photo:Photo;className?:string;sizes?:string;showFallbackCaption?:boolean}){
  const [failed,setFailed]=useState(false);
  return <figure className={'sr-photo '+className} data-reference-fallback={failed}>
-  <Image src={failed?photo.fallback:photo.file.startsWith('/')?photo.file:base+photo.file} alt={failed?'Illustration de remplacement — visuel de référence':photo.alt} fill unoptimized sizes={sizes} onError={()=>setFailed(true)}/>
+  <div className="sr-photo-media"><Image src={failed?photo.fallback:photo.file.startsWith('/')?photo.file:base+photo.file} alt={failed?'Illustration de remplacement — visuel de référence':photo.alt} fill unoptimized sizes={sizes} onError={()=>setFailed(true)}/></div>
   {failed&&showFallbackCaption&&<figcaption>Visuel de remplacement · non contractuel</figcaption>}
  </figure>
 }
