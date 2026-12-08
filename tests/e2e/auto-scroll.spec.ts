@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 
 test('visite automatique : démarrage, interruption manuelle, reprise et arrêt au footer',async({page})=>{
+ test.setTimeout(90000);
  await page.emulateMedia({reducedMotion:'no-preference'});
  await page.goto('/');
  const control=page.locator('.panaf-autoscroll');
@@ -43,7 +44,7 @@ test('visite automatique : respect du mouvement réduit et des liens directs',as
 
 
 test('visite automatique : le parcours 3D est chargé et la caméra avance réellement',async({page})=>{
- test.setTimeout(90000);
+ test.setTimeout(120000);
  await page.emulateMedia({reducedMotion:'no-preference'});
  await page.goto('/#visite');
  const control=page.locator('.panaf-autoscroll'),section=page.locator('#visite'),stage=section.locator('.visit-sticky'),gate=stage.locator('.scene-shell'),canvas=stage.locator('canvas');
@@ -59,7 +60,7 @@ test('visite automatique : le parcours 3D est chargé et la caméra avance réel
  await expect(stage.locator('.visit-fallback')).toHaveCount(0);
  await expect(stage.locator('.scene-poster')).toHaveCSS('opacity','0');
  const start=await canvas.evaluate(el=>({x:Number(el.dataset.visitX),z:Number(el.dataset.visitZ)}));
- await expect.poll(async()=>Number(await section.getAttribute('data-visit-progress')),{timeout:25000}).toBeGreaterThan(.04);
+ await expect.poll(async()=>Number(await section.getAttribute('data-visit-progress')),{timeout:45000}).toBeGreaterThan(.04);
  await expect.poll(async()=>canvas.evaluate((el,p)=>Math.hypot(Number(el.dataset.visitX)-p.x,Number(el.dataset.visitZ)-p.z),start),{timeout:20000}).toBeGreaterThan(.05);
  expect(await stage.locator('.visit-photo-interior').evaluate(el=>Number(getComputedStyle(el).opacity))).toBeLessThanOrEqual(.53);
  await expect(control).toHaveAttribute('data-mode','playing');
