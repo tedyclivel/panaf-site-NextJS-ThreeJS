@@ -176,7 +176,7 @@ export default function ReferenceScroll({marbleSrc=base+'marble-hd.svg'}:{marble
    <span className="sr-map-label">PLAN D’AMBIANCE · NON GÉOGRAPHIQUE</span>
    <button type="button" className="sr-button sr-map-button" aria-expanded={mapExpanded} aria-controls="sr-map-art" aria-label={mapExpanded?'Réduire le plan':'Agrandir le plan'} onClick={()=>setMapExpanded(v=>!v)}>
     <span className="sr-map-arrow" aria-hidden="true">{mapExpanded?'−':'↗'}</span>
-    <span className="sr-map-cta-text">{mapExpanded?'Réduire':'Explorer le plan'}</span>
+    <span className="sr-map-cta-text">{mapExpanded?'Réduire':'Plan urbain'}</span>
     <span className="sr-map-towers"><Image src={base+'map-towers.svg'} alt="" fill unoptimized sizes="159px"/></span>
    </button>
   </section>
@@ -470,7 +470,7 @@ const styles=`
 .sr-map-arrow{display:grid;place-items:center;flex:none;width:clamp(30px,2.5vw,43px);aspect-ratio:1;border-radius:50%;background:#f8f0e8;color:#102039;font-size:1rem;transition:transform .3s}
 .sr-map-button:hover .sr-map-arrow{transform:translate(2px,-2px)}
 .sr-map-cta-text{font-size:clamp(.62rem,.72vw,.82rem);text-transform:uppercase;letter-spacing:.045em;white-space:nowrap;z-index:2}
-.sr-map-towers{position:absolute;bottom:0;right:8%;width:42%;aspect-ratio:159/137;pointer-events:none}
+.sr-map-towers{position:absolute;bottom:0;right:4%;width:37%;aspect-ratio:159/137;pointer-events:none}
 .sr-map-towers img{object-fit:contain;object-position:bottom}
 @media(prefers-reduced-motion:no-preference){
  .panaf-scroll.sr-motion .sr-map>img{translate:0 calc((var(--sr-depth,.5) - .5)*8%);scale:1.10}
@@ -480,7 +480,7 @@ const styles=`
  .panaf-scroll .sr-location[data-expanded=true]{min-height:78svh}
  .panaf-scroll .sr-map-button{right:5vw;bottom:2.6rem;width:min(74vw,270px);height:64px}
  .panaf-scroll .sr-map-label{bottom:.65rem;max-width:90%}
- .sr-map-towers{right:5%;width:39%}
+ .sr-map-towers{right:3%;width:35%}
 }
 @media(prefers-reduced-motion:reduce){
  .panaf-scroll .sr-location,.panaf-scroll .sr-map>img,.sr-map-arrow{transition:none}
