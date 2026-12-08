@@ -62,8 +62,8 @@ test('galerie intérieure : espace permanent et curseur directionnel',async({pag
   const frame=el.getBoundingClientRect();
   return {gap:(right.left-left.right)/frame.width,left:Math.abs(left.left-frame.left),right:Math.abs(right.right-frame.right)};
  });
- const minimumGap=info.project.name==='mobile'?.19:.48;
- expect((await split()).gap).toBeGreaterThan(minimumGap);
+ const expectedGap=await page.evaluate(()=>matchMedia('(max-width:767px)').matches?.08:.16);
+ expect((await split()).gap).toBeCloseTo(expectedGap,2);
  if(info.project.name==='chromium'){
   const b=(await gallery.boundingBox())!;
   await page.mouse.move(b.x+b.width*.3,b.y+b.height*.5);
@@ -77,7 +77,7 @@ test('galerie intérieure : espace permanent et curseur directionnel',async({pag
   await page.mouse.click(b.x+b.width*.7,b.y+b.height*.5);
  }else await gallery.getByRole('button',{name:'Intérieur suivant'}).click();
  await expect(page.locator('.sr-gallery-caption')).toContainText('02 / 04');
- await expect.poll(async()=>(await split()).gap).toBeGreaterThan(minimumGap);
+ await expect.poll(async()=>(await split()).gap).toBeCloseTo(expectedGap,2);
  const edges=await split();expect(edges.left).toBeLessThan(2);expect(edges.right).toBeLessThan(2);
 });
 
@@ -103,4 +103,26 @@ test('marbre HD : résolution originale et parallaxe réversible',async({page})=
  await page.emulateMedia({reducedMotion:'reduce'});
  await expect(stage.locator('.sr-marble')).toHaveCSS('transform','none');
  await expect(stage.locator('h2')).toHaveCSS('translate','none');
+});
+
+test('photographies : parallaxe indépendante, réversible et sans bords vides',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
+ await expect(page.locator('#art-de-vivre')).toHaveClass(/sr-motion/);
+ for(const selector of ['.sr-architecture-image','.sr-atelier .sr-photo','.sr-life-large','.sr-carousel-interior .sr-gallery-window']){
+  const frame=page.locator(selector);
+  const image=frame.locator(selector.includes('gallery-window')?'[data-position="-1"] img':'img');
+  const mask=image.locator('..');
+  const seek=async(p:number)=>{
+   await frame.evaluate((el,p)=>scrollTo({top:el.getBoundingClientRect().top+scrollY-innerHeight+(el.getBoundingClientRect().height+innerHeight)*p,behavior:'instant'}),p);
+   await expect.poll(()=>frame.evaluate(el=>Number(getComputedStyle(el).getPropertyValue('--sr-photo-depth'))),{timeout:15000}).toBeCloseTo(p,2);
+  };
+  const read=()=>image.evaluate(el=>getComputedStyle(el).translate);
+  await seek(.25);const first=await read();
+  await seek(.75);expect(await read()).not.toBe(first);
+  const covered=await mask.evaluate(el=>{const frame=el.getBoundingClientRect(),image=el.querySelector('img')!.getBoundingClientRect();return image.top<=frame.top+1&&image.bottom>=frame.bottom-1});
+  expect(covered).toBe(true);
+  await seek(.25);await expect.poll(read).toBe(first);
+ }
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(page.locator('.sr-architecture-image img')).toHaveCSS('translate','none');
 });
