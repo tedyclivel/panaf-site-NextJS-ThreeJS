@@ -18,7 +18,7 @@ test('visite longue et réversible avec accès aux pièces',async({page},info)=>
  test.setTimeout(120000);await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
  const section=page.locator('#visite');await expect(section).toHaveClass(/is-visit-scroll/);
  const distance=await section.evaluate(e=>(e.getBoundingClientRect().height-innerHeight)/innerHeight);
- expect(distance).toBeCloseTo(await page.evaluate(()=>matchMedia('(max-width:767px)').matches?18:24),1);
+ expect(distance).toBeCloseTo(await page.evaluate(()=>matchMedia('(max-width:767px)').matches?24:32),1);
  const seek=async(p:number)=>{await section.evaluate((el,p)=>scrollTo(0,el.getBoundingClientRect().top+scrollY+(el.getBoundingClientRect().height-innerHeight)*p),p);await expect.poll(async()=>Number(await section.getAttribute('data-visit-progress')),{timeout:20000}).toBeCloseTo(p,2)};
  await seek(.155);await expect(section.getByRole('heading',{name:'Au cœur du foyer.'})).toBeVisible();await expect(section.locator('.visit-photo-kitchen')).toHaveCSS('opacity','1');
  await seek(.365);await expect(section.locator('.visit-photo-bathroom')).toHaveCSS('opacity','1');
