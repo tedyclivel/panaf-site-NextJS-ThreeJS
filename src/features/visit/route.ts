@@ -28,7 +28,7 @@ export function photoLayers(p:number){
 export function guidedPose(p:number){
  const i=chapterAt(p);if(i<rooms.length){
   const r=rooms[i],q=clamp((p-chapters[i].start)/.105),previous=rooms[Math.max(0,i-1)],entryY=-r.side*Math.PI/2;
-  let x=0,z=r.z,yaw=0;
+  let x=0,z:number=r.z,yaw=0;
   if(q<.2){const t=smooth(q,0,.2);z=mix(previous.z,r.z,t);yaw=0}
   else if(q<.36){const t=smooth(q,.2,.36);x=r.side*1.85*t;yaw=entryY*t}
   else if(q<.66){const t=smooth(q,.36,.66);x=r.side*(1.85+.24*t);yaw=entryY+.10*Math.sin(t*Math.PI)}
