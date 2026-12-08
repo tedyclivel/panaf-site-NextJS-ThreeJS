@@ -72,6 +72,7 @@ const clamp=(n:number)=>Math.min(1,Math.max(0,n));
 const ease=(p:number,a:number,b:number)=>{const t=clamp((p-a)/(b-a));return t*t*(3-2*t)};
 export default function ReferenceScroll(){
  const root=useRef<HTMLElement>(null);const [mapExpanded,setMapExpanded]=useState(false);
+ useEffect(()=>{const frame=requestAnimationFrame(()=>ScrollTrigger.refresh());return()=>cancelAnimationFrame(frame)},[mapExpanded]);
  useEffect(()=>{
   const el=root.current;if(!el)return;gsap.registerPlugin(ScrollTrigger);const mm=gsap.matchMedia();
   mm.add('(prefers-reduced-motion: no-preference)',()=>{
