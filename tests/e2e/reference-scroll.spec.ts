@@ -50,3 +50,33 @@ for(const mode of ['no-preference','reduce'] as const){
   })).toBe(true);
  });
 }
+
+
+test('galerie intérieure : espace permanent et curseur directionnel',async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ const gallery=page.locator('.sr-carousel-interior .sr-gallery-window');
+ await gallery.scrollIntoViewIfNeeded();
+ const split=()=>gallery.evaluate(el=>{
+  const left=el.querySelector('[data-position="-1"]')!.getBoundingClientRect();
+  const right=el.querySelector('[data-position="1"]')!.getBoundingClientRect();
+  const frame=el.getBoundingClientRect();
+  return {gap:(right.left-left.right)/frame.width,left:Math.abs(left.left-frame.left),right:Math.abs(right.right-frame.right)};
+ });
+ const minimumGap=info.project.name==='mobile'?.19:.48;
+ expect((await split()).gap).toBeGreaterThan(minimumGap);
+ if(info.project.name==='chromium'){
+  const b=(await gallery.boundingBox())!;
+  await page.mouse.move(b.x+b.width*.3,b.y+b.height*.5);
+  await expect(gallery).toHaveAttribute('data-direction','prev');
+  await expect(gallery.locator('.sr-follow-cursor')).toHaveCSS('opacity','1');
+  await page.mouse.move(b.x+b.width*.7,b.y+b.height*.5);
+  await expect(gallery).toHaveAttribute('data-direction','next');
+  const cursor=(await gallery.locator('.sr-follow-cursor').boundingBox())!;
+  expect(cursor.x+cursor.width/2).toBeCloseTo(b.x+b.width*.7,0);
+  expect(cursor.y+cursor.height/2).toBeCloseTo(b.y+b.height*.5,0);
+  await page.mouse.click(b.x+b.width*.7,b.y+b.height*.5);
+ }else await gallery.getByRole('button',{name:'Intérieur suivant'}).click();
+ await expect(page.locator('.sr-gallery-caption')).toContainText('02 / 04');
+ await expect.poll(async()=>(await split()).gap).toBeGreaterThan(minimumGap);
+ const edges=await split();expect(edges.left).toBeLessThan(2);expect(edges.right).toBeLessThan(2);
+});
