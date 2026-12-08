@@ -24,9 +24,9 @@ export default function VisitExperience(){
    st.refresh();update(st.progress);const frame=requestAnimationFrame(()=>ScrollTrigger.refresh());
    return()=>{cancelAnimationFrame(frame);st.kill();el.classList.remove('is-visit-scroll');stopFree();update(0)};
   });
-  const syncReady=()=>{const available=Boolean(view.querySelector('canvas'));setReady(available);if(!available&&controls.current.active)stopFree()};
+  const syncReady=()=>{const available=Boolean(view.querySelector('canvas[data-visit-rendered="true"]'));setReady(available);if(!available&&controls.current.active)stopFree()};
   const observer=new MutationObserver(syncReady);
-  observer.observe(view,{childList:true,subtree:true});syncReady();
+  observer.observe(view,{childList:true,subtree:true,attributes:true,attributeFilter:['data-visit-rendered']});syncReady();
   const reset=()=>{pointer.current={x:0,y:0};controls.current.keys.clear();drag.current=null};
   const move=(event:PointerEvent)=>{
    if(controls.current.active){const d=drag.current;if(d&&d.id===event.pointerId){controls.current.yaw-=(event.clientX-d.x)*.004;controls.current.pitch=Math.max(-1.15,Math.min(1.15,controls.current.pitch+(d.y-event.clientY)*.004));drag.current={x:event.clientX,y:event.clientY,id:event.pointerId}}return}
@@ -43,7 +43,7 @@ export default function VisitExperience(){
  function toggleFree(){const c=controls.current;if(c.active){c.active=false;c.keys.clear();setFree(false);return}if(!ready)return;const a=viewAngles(chapters[chapter].start+(chapter<rooms.length?.05:chapter===8?.055:0));c.active=true;c.spawn=chapter;c.yaw=a.yaw;c.pitch=a.pitch;c.keys.clear();setMenu(false);setFree(true)}
  return <section id="visite" className="visit-section" ref={root} aria-labelledby="visit-heading">
  <div ref={stage} className="visit-sticky" data-visit-ready={ready} data-free={free}>
- <div className="visit-world"><SceneGate poster={visitImages.interior} label="Référence de salle à manger" caption="RECONSTITUTION CONCEPTUELLE"><Scene progress={progress} pointer={pointer} controls={controls}/></SceneGate></div>
+ <div className="visit-world"><SceneGate preloadMargin="1000px 0px" poster={visitImages.interior} label="Référence de salle à manger" caption="RECONSTITUTION CONCEPTUELLE"><Scene progress={progress} pointer={pointer} controls={controls}/></SceneGate></div>
  {Object.entries(visitImages).map(([key,src])=><div key={key} className={'visit-photo visit-photo-'+key} aria-hidden="true" style={{opacity:free?0:undefined}}><Image src={src} alt="" width={1200} height={1600} unoptimized sizes="(max-width:767px) 94vw, 48vw" className="visit-photo-art"/></div>)}
  {!ready&&<div className={'visit-photo visit-fallback '+(chapter<8?'visit-fallback-portrait':'')} aria-hidden="true"><Image src={chapters[chapter].image} alt="" width={1200} height={1600} unoptimized sizes="100vw" className="visit-photo-art"/></div>}
  <div className="visit-shade" aria-hidden="true"/><div className="visit-frame" aria-hidden="true"/>
