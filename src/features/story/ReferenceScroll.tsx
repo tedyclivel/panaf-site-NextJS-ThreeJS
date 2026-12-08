@@ -112,8 +112,16 @@ export default function ReferenceScroll({marbleSrc=base+'marble-hd.svg'}:{marble
     const st=ScrollTrigger.create({trigger:node,start:'top bottom',end:'bottom top',invalidateOnRefresh:true,onUpdate:s=>update(s.progress),onRefresh:s=>update(s.progress)});
     update(st.progress);return st;
    });
+   // Each photograph has its own viewport-relative progress. Carousel slides
+   // share the fixed gallery viewport so a horizontal transition cannot reset depth.
+   const photoNodes=Array.from(el.querySelectorAll<HTMLElement>('.sr-architecture .sr-photo,.sr-life-mosaic .sr-photo,.sr-carousel .sr-gallery-window'));
+   const photoTriggers=photoNodes.map(node=>{
+    const update=(p:number)=>node.style.setProperty('--sr-photo-depth',String(p));
+    const st=ScrollTrigger.create({trigger:node,start:'top bottom',end:'bottom top',invalidateOnRefresh:true,onUpdate:s=>update(s.progress),onRefresh:s=>update(s.progress)});
+    update(st.progress);return st;
+   });
    const frame=requestAnimationFrame(()=>ScrollTrigger.refresh());
-   return()=>{cancelAnimationFrame(frame);[...triggers,...depthTriggers].forEach(s=>s.kill());depthNodes.forEach(node=>node.style.removeProperty('--sr-depth'));const outro=el.querySelector<HTMLElement>('.sr-outro-content');if(outro)outro.inert=false;el.classList.remove('sr-motion')};
+   return()=>{cancelAnimationFrame(frame);[...triggers,...depthTriggers,...photoTriggers].forEach(s=>s.kill());depthNodes.forEach(node=>node.style.removeProperty('--sr-depth'));photoNodes.forEach(node=>node.style.removeProperty('--sr-photo-depth'));const outro=el.querySelector<HTMLElement>('.sr-outro-content');if(outro)outro.inert=false;el.classList.remove('sr-motion')};
   });return()=>mm.revert();
  },[]);
  return <section ref={root} id="art-de-vivre" className="panaf-scroll" aria-label="Architecture, art de vivre et intérieurs">
@@ -286,7 +294,7 @@ const styles=`
    Mouse interaction is implemented with two accessible half-width hit zones,
    plus one purely decorative cursor that never intercepts clicks. */
 .panaf-scroll .sr-carousel-interior .sr-gallery-window{
- --sr-panel:25.5%;--sr-cursor-size:clamp(72px,6.3vw,112px);
+ --sr-panel:42%;--sr-cursor-size:clamp(72px,6.3vw,112px);
  position:relative;isolation:isolate;overflow:hidden;background:var(--sr-ivory);
  height:clamp(350px,82svh,950px);touch-action:pan-y;
 }
@@ -337,7 +345,7 @@ const styles=`
 }
 @media(max-width:767px){
  .panaf-scroll .sr-carousel-interior .sr-gallery-window{
-  --sr-panel:40%;--sr-cursor-size:50px;height:clamp(310px,105vw,570px)
+  --sr-panel:46%;--sr-cursor-size:50px;height:clamp(310px,105vw,570px)
  }
 }
 @media(prefers-reduced-motion:reduce){
@@ -361,13 +369,13 @@ const styles=`
   transform:translateY(calc((var(--sr-p) - .5)*18svh));
  }
  .panaf-scroll.sr-motion :is(.sr-architecture,.sr-life-mosaic,.sr-carousel) .sr-photo img{
-  scale:1.14;translate:0 calc((var(--sr-depth,.5) - .5)*10%);transform-origin:center;
+  scale:var(--sr-photo-scale,1.24);translate:0 calc((var(--sr-photo-depth,.5) - .5)*var(--sr-photo-travel,20%));transform-origin:center;
  }
  .panaf-scroll.sr-motion .sr-life-small img{
-  translate:0 calc((.5 - var(--sr-depth,.5))*10%);
+  translate:0 calc((.5 - var(--sr-photo-depth,.5))*var(--sr-photo-travel,20%));
  }
  .panaf-scroll.sr-motion .sr-carousel-interior .sr-slide[data-position="1"] img{
-  translate:0 calc((.5 - var(--sr-depth,.5))*10%);
+  translate:0 calc((.5 - var(--sr-photo-depth,.5))*var(--sr-photo-travel,20%));
  }
  .panaf-scroll.sr-motion .sr-architecture-copy>p{
   translate:0 calc((var(--sr-depth,.5) - .5)*4svh);
@@ -387,7 +395,16 @@ const styles=`
  .panaf-scroll.sr-motion .sr-interior-editorial>p{
   translate:0 calc((var(--sr-depth,.5) - .5)*3svh);
  }
+ .panaf-scroll.sr-motion .sr-arch-reveal .sr-photo img{
+  transform:scale(calc(1.24 - var(--sr-reveal)*.10));
+  translate:0 calc((var(--sr-p) - .5)*12%);
+ }
+ .panaf-scroll.sr-motion .sr-arch-tower .sr-photo img{
+  translate:0 calc((.5 - var(--sr-p))*4svh);
+ }
  @media(max-width:767px){
+  .panaf-scroll.sr-motion{--sr-photo-scale:1.14;--sr-photo-travel:10%}
+  .panaf-scroll.sr-motion .sr-arch-reveal .sr-photo img{transform:scale(1.12);translate:0 calc((var(--sr-p) - .5)*8%)}
   .panaf-scroll.sr-motion .sr-material-stage{padding-bottom:4.5rem}
   .panaf-scroll.sr-motion .sr-material-stage h2{translate:0 calc((.5 - var(--sr-p))*2svh)}
   .panaf-scroll.sr-motion .sr-material-stage .sr-marble{width:87vw;margin-top:-10vw;transform:translateY(calc((var(--sr-p) - .5)*6svh))}
