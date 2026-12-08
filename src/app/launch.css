@@ -325,3 +325,5 @@ body .outline:is(:hover,[aria-pressed=true]){background:var(--panaf-control-hove
  .era-menu-dialog .era-menu-art .era-artwork{opacity:.42;transform:translateX(20%)}
 }
 @media(prefers-reduced-motion:reduce){.era-menu-dialog .era-menu-links nav a,.era-menu-dialog .era-menu-links nav button{transition:none}}
+
+@media(max-width:760px){.era-menu-dialog .era-menu-header .era-menu-shortcut{display:none}}
