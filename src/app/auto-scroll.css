@@ -23,3 +23,6 @@ html[data-panaf-auto-tour=playing] .visit-photo-facade{--auto-visit-photo:var(--
 html[data-panaf-auto-tour=playing] .visit-photo-exterior{--auto-visit-photo:var(--visit-exterior)}
 html[data-panaf-auto-tour=playing] .visit-sticky[data-visit-ready=true][data-free=false] :is(.visit-photo-facade,.visit-photo-exterior){opacity:calc(.28 * var(--auto-visit-photo,0))}
 .panaf-autoscroll[data-visit-state=fallback] button::after{content:' · Images';font-size:.62rem}
+
+/* Prevent browser scroll anchoring from fighting the automatic tour. */
+html[data-panaf-auto-tour=playing]{overflow-anchor:none}
