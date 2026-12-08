@@ -61,3 +61,28 @@
   .is-visit-scroll .visit-sticky:not([data-free=true]) .visit-copy h2{translate:none}
  }
 }
+
+
+/* Remaining photographic layers, independently of controls and WebGL. */
+@media(prefers-reduced-motion:no-preference){
+ .is-launch-story .launch-project img{translate:0 calc(var(--launch-shift,0)*-12px)}
+ .blueprint-hero.is-scroll-story .blueprint-visual .scene-poster{
+  scale:1.14;translate:0 calc((var(--hero-progress,0) - .5)*10%);
+ }
+ .is-prelude-scroll .prelude-tower-photo{
+  background-size:cover;translate:0 calc((var(--prelude-rise,0) - .5)*4svh);
+ }
+ .is-visit-scroll .visit-sticky:not([data-free=true]) .visit-fallback{
+  --visit-fallback-depth:clamp(0,calc((var(--visit-progress,0) - var(--visit-chapter-start,0))*9.5238095),1);
+ }
+ .is-visit-scroll .visit-sticky:not([data-free=true]) .visit-fallback-portrait{
+  translate:0 calc((var(--visit-fallback-depth) - .5)*5svh);
+ }
+ .is-visit-scroll .visit-sticky:not([data-free=true]) .visit-fallback:not(.visit-fallback-portrait){
+  scale:1.14;translate:0 calc((var(--visit-fallback-depth) - .5)*10%);
+ }
+ @media(max-width:767px){
+  .is-prelude-scroll .prelude-tower-photo{translate:0 calc((var(--prelude-rise,0) - .5)*2svh)}
+  .is-visit-scroll .visit-sticky:not([data-free=true]) .visit-fallback-portrait{translate:0 calc((var(--visit-fallback-depth) - .5)*2.5svh)}
+ }
+}
