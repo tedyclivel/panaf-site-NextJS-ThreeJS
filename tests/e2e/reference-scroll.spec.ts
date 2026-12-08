@@ -33,3 +33,20 @@ test('galeries, plan illustratif et accès à la visite',async({page})=>{
  await expect(root.getByRole('link',{name:'Entrer dans la résidence'})).toHaveAttribute('href','#visite');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+
+for(const mode of ['no-preference','reduce'] as const){
+ test('marbre entièrement visible avant le texte — '+mode,async({page})=>{
+  await page.emulateMedia({reducedMotion:mode});await page.goto('/');
+  const stage=page.locator('.sr-material-stage'),art=stage.locator('.sr-marble img');
+  await art.scrollIntoViewIfNeeded();
+  await expect.poll(()=>art.evaluate(e=>(e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(()=>stage.evaluate(el=>{
+   const title=el.querySelector('h2')!.getBoundingClientRect();
+   const image=el.querySelector('.sr-marble')!.getBoundingClientRect();
+   const frame=el.getBoundingClientRect();
+   const copy=document.querySelector('.sr-interior-editorial')!.getBoundingClientRect();
+   return image.top<title.bottom&&image.bottom<=frame.bottom+1&&image.bottom<copy.top;
+  })).toBe(true);
+ });
+}
