@@ -27,9 +27,6 @@
   translate:0 calc((1 - var(--bp-final,0))*4svh);
  }
  .is-prelude-scroll .prelude-lines{translate:0 calc(var(--prelude-rise)*12svh)}
- .is-prelude-scroll .prelude-story h2{translate:0 calc(var(--prelude-rise)*-5svh)}
- .is-prelude-scroll .prelude-tower{translate:0 calc(var(--prelude-rise)*8svh)}
- .is-prelude-scroll .prelude-manifesto{translate:0 calc((1 - var(--prelude-manifesto))*3svh)}
  .is-prelude-scroll .prelude-cover h2{translate:0 calc((1 - var(--prelude-cover))*-4svh)}
  .is-prelude-scroll .prelude-cover p{translate:0 calc((1 - var(--prelude-cover))*3svh)}
  .visit-photo-interior{--visit-start:0}
@@ -55,8 +52,6 @@
   .is-launch-story .launch-sticky>.era-artwork{translate:0 calc(var(--launch-shift,0)*2svh)}
   .blueprint-hero.is-scroll-story .blueprint-content h1{translate:0 calc(var(--hero-progress,0)*-2svh)}
   .blueprint-hero.is-scroll-story .blueprint-description p{translate:none}
-  .is-prelude-scroll .prelude-tower{translate:0 calc(var(--prelude-rise)*4svh)}
-  .is-prelude-scroll .prelude-story h2{translate:0 calc(var(--prelude-rise)*-2svh)}
   .is-visit-scroll .visit-sticky:not([data-free=true]) .visit-photo:is(.visit-photo-interior,.visit-photo-kitchen,.visit-photo-bedroom,.visit-photo-bathroom,.visit-photo-bedroom2,.visit-photo-bathroom2,.visit-photo-lounge){translate:0 calc((var(--visit-depth-local) - .5)*2.5svh)}
   .is-visit-scroll .visit-sticky:not([data-free=true]) .visit-copy h2{translate:none}
  }
@@ -70,7 +65,7 @@
   scale:1.14;translate:0 calc((var(--hero-progress,0) - .5)*10%);
  }
  .is-prelude-scroll .prelude-tower-photo{
-  background-size:cover;translate:0 calc((var(--prelude-rise,0) - .5)*4svh);
+  background-size:cover;background-position:center calc(55% - var(--prelude-rise,0)*10%);
  }
  .is-visit-scroll .visit-sticky:not([data-free=true]) .visit-fallback{
   --visit-fallback-depth:clamp(0,calc((var(--visit-progress,0) - var(--visit-chapter-start,0))*9.5238095),1);
@@ -82,7 +77,7 @@
   scale:1.14;translate:0 calc((var(--visit-fallback-depth) - .5)*10%);
  }
  @media(max-width:767px){
-  .is-prelude-scroll .prelude-tower-photo{translate:0 calc((var(--prelude-rise,0) - .5)*2svh)}
+  .is-prelude-scroll .prelude-tower-photo{background-position:center calc(55% - var(--prelude-rise,0)*5%)}
   .is-visit-scroll .visit-sticky:not([data-free=true]) .visit-fallback-portrait{translate:0 calc((var(--visit-fallback-depth) - .5)*2.5svh)}
  }
 }
