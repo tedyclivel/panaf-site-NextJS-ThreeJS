@@ -1,0 +1,35 @@
+import {test,expect} from '@playwright/test';
+
+test('révélation circulaire, maintien et assombrissement réversibles',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.goto('/');
+ const root=page.locator('#art-de-vivre'),track=root.locator('.sr-arch-track'),stage=track.locator('.sr-stage');
+ await expect(root).toHaveClass(/sr-motion/);
+ const read=(n:string)=>stage.evaluate((el,n)=>Number(getComputedStyle(el).getPropertyValue(n)),n);
+ const seek=async(p:number)=>{
+  await track.evaluate((el,p)=>scrollTo(0,el.getBoundingClientRect().top+scrollY+(el.getBoundingClientRect().height-innerHeight)*p),p);
+  await expect.poll(()=>read('--sr-p'),{timeout:15000}).toBeCloseTo(p,2);
+ };
+ await seek(.25);expect(await read('--sr-ring')).toBeGreaterThan(await read('--sr-reveal'));
+ await seek(.72);expect(await read('--sr-reveal')).toBe(1);expect(await read('--sr-dark')).toBe(0);
+ await seek(.98);expect(await read('--sr-dark')).toBeGreaterThan(.9);
+ await seek(.02);expect(await read('--sr-reveal')).toBe(0);
+});
+
+test('galeries, plan illustratif et accès à la visite',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ const root=page.locator('#art-de-vivre');
+ const life=root.getByRole('region',{name:'Scènes de vie'}),gallery=root.getByRole('region',{name:'Galerie des intérieurs'});
+ await expect(life.getByRole('button',{name:'Scène précédente'})).toBeDisabled();
+ await life.getByRole('button',{name:'Scène suivante'}).click();
+ await expect(life.getByRole('heading',{name:'S’ouvrir à la culture'})).toBeVisible();
+ await expect(gallery).toHaveAttribute('data-opened','false');
+ await gallery.getByRole('button',{name:'Intérieur suivant'}).click();
+ await expect(gallery).toHaveAttribute('data-opened','true');
+ await expect(gallery.locator('.sr-gallery-caption')).toContainText('02 / 04');
+ await gallery.getByRole('button',{name:'Intérieur précédent'}).click();
+ await expect(gallery.locator('.sr-gallery-caption')).toContainText('01 / 04');
+ const map=root.getByRole('button',{name:'Agrandir le plan'});await map.click();await expect(root.getByRole('button',{name:'Réduire le plan'})).toHaveAttribute('aria-expanded','true');
+ await expect(root.getByRole('link',{name:'Entrer dans la résidence'})).toHaveAttribute('href','#visite');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
