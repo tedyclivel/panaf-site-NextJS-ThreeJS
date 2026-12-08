@@ -5,16 +5,16 @@ import {useEffect,useMemo,useRef,type RefObject} from 'react';
 import * as THREE from 'three';
 import {parts,type Part,type Vec} from './model';
 const palette:Record<Part['kind'],string>={stone:'#c4bdb0',concrete:'#f4efe5',wood:'#8c6447',glass:'#72989e',metal:'#303437',water:'#4c9197',green:'#6e8061'};
-const ink=new THREE.Color('#b4a79a'),white=new THREE.Color('#f6f4ef'),edgeNeutral=new THREE.Color('#d2bfb0');
+const ink=new THREE.Color('#b4a79a'),draftMass=new THREE.Color('#101014'),edgeNeutral=new THREE.Color('#d2bfb0');
 const smooth=(p:number,a:number,b:number)=>THREE.MathUtils.smoothstep(p,a,b);
 function PartMesh({part,progress}:{part:Part;progress:RefObject<number>}){
  const group=useRef<THREE.Group>(null),solid=useRef<THREE.MeshStandardMaterial>(null),edge=useRef<THREE.LineBasicMaterial>(null),mesh=useRef<THREE.Mesh>(null);
  const geo=useMemo(()=>new THREE.BoxGeometry(...part.s),[part.s]);const edges=useMemo(()=>new THREE.EdgesGeometry(geo),[geo]);const color=useMemo(()=>new THREE.Color(palette[part.kind]),[part.kind]);
  useEffect(()=>()=>{edges.dispose();geo.dispose()},[geo,edges]);
- useFrame(()=>{const p=progress.current,t=smooth(p,.14+part.start*.62,.37+part.start*.52),flat=.018;const mass=smooth(p,.42+part.start*.18,.66+part.start*.12);const finish=smooth(p,.66+part.start*.12,.88);const material=mass;const line=1-smooth(p,.49,.83);
+ useFrame(()=>{const p=progress.current,t=smooth(p,.14+part.start*.62,.37+part.start*.52),flat=.018;const mass=smooth(p,.22+part.start*.24,.38+part.start*.23);const finish=smooth(p,.43+part.start*.10,.70+part.start*.08);const material=mass;const line=1-smooth(p,.50,.79);
  if(group.current){group.current.position.set(part.p[0],THREE.MathUtils.lerp(.04+part.start*.015,part.p[1],t),part.p[2]);group.current.scale.set(1,THREE.MathUtils.lerp(flat,1,t),1)}
  if(mesh.current)mesh.current.visible=material>.005;
- if(solid.current){solid.current.color.copy(white).lerp(color,finish);solid.current.opacity=material*(part.kind==='glass'?THREE.MathUtils.lerp(1,.68,finish):1);solid.current.depthWrite=part.kind!=='glass'&&material>.97}
+ if(solid.current){solid.current.color.copy(draftMass).lerp(color,finish);solid.current.opacity=material*(part.kind==='glass'?THREE.MathUtils.lerp(1,.68,finish):1);solid.current.depthWrite=part.kind!=='glass'&&material>.97}
  if(edge.current){const upper=part.id.startsWith('upper-')||part.id==='canopy'||part.id==='shadow-gap';edge.current.opacity=line*.72*(upper?smooth(p,.17,.40):1);edge.current.color.copy(ink).lerp(edgeNeutral,smooth(p,.38,.68))}
  });
  return <group ref={group} position={[part.p[0],.04,part.p[2]]} scale={[1,.018,1]}><mesh ref={mesh} geometry={geo} castShadow receiveShadow visible={false}><meshStandardMaterial ref={solid} color="#f6f4ef" transparent opacity={0} depthWrite={false} roughness={part.kind==='glass'?.16:part.kind==='water'?.13:part.kind==='metal'?.35:.76} metalness={part.kind==='glass'?.4:part.kind==='water'?.52:part.kind==='metal'?.65:.03}/></mesh><lineSegments geometry={edges}><lineBasicMaterial ref={edge} color="#b4a79a" transparent opacity={.94} depthWrite={false}/></lineSegments></group>
@@ -65,12 +65,14 @@ function Rig({progress}:{progress:RefObject<number>}){
  const elevation=THREE.MathUtils.lerp(1.43,THREE.MathUtils.lerp(.60,.34,turn),sheetBlend);
  direction.set(Math.sin(angle)*Math.cos(elevation),Math.sin(elevation),Math.cos(angle)*Math.cos(elevation));
  target.set(0,THREE.MathUtils.lerp(.06,THREE.MathUtils.lerp(mobile?1.0:2.65,2.35,reveal),sheetBlend),0);
+ // A modest rightward composition for the final left-hand editorial text.
+ const offset=mobile?0:-.85*smooth(p,.66,.88);target.x+=Math.cos(angle)*offset;target.z-=Math.sin(angle)*offset;
  const place=(radius:number)=>{camera.position.copy(direction).multiplyScalar(radius).add(target);camera.lookAt(target);camera.updateMatrixWorld()};
  const extent=(onlyGround:boolean)=>{let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const v of (onlyGround?groundBounds:bounds)){projected.copy(v).project(camera);minX=Math.min(minX,projected.x);maxX=Math.max(maxX,projected.x);minY=Math.min(minY,projected.y);maxY=Math.max(maxY,projected.y)}return {width:(maxX-minX)/2,height:(maxY-minY)/2,minY,maxY}};
  // Fit to the projected geometry, never shrink to a miniature at the final keyframe.
  // The final shot occupies as much of the viewport as its aspect ratio permits.
  camera.fov=mobile?43:39;camera.updateProjectionMatrix();
- const wantedWidth=mobile?.99:.98,wantedHeight=mobile?.79:.97;
+ const wantedWidth=mobile?.99:1.08,wantedHeight=mobile?.79:1.12;
  const fit=(ground:boolean,width:number,height:number)=>{let lo=7,hi=60;for(let i=0;i<16;i++){const mid=(lo+hi)/2;place(mid);const e=extent(ground);if(e.width>width||e.height>height)lo=mid;else hi=mid}return hi};
  const residenceRadius=fit(false,wantedWidth,wantedHeight);
  // The plan intentionally extends beyond the top/bottom on wide displays.
