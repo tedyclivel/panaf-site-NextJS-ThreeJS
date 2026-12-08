@@ -23,8 +23,9 @@ export default function VisitExperience(){
    st.refresh();update(st.progress);const frame=requestAnimationFrame(()=>ScrollTrigger.refresh());
    return()=>{cancelAnimationFrame(frame);st.kill();el.classList.remove('is-visit-scroll');stopFree();update(0)};
   });
-  const observer=new MutationObserver(()=>{const available=Boolean(view.querySelector('canvas'));setReady(available);if(!available&&controls.current.active)stopFree()});
-  observer.observe(view,{childList:true,subtree:true});
+  const syncReady=()=>{const available=Boolean(view.querySelector('canvas'));setReady(available);if(!available&&controls.current.active)stopFree()};
+  const observer=new MutationObserver(syncReady);
+  observer.observe(view,{childList:true,subtree:true});syncReady();
   const reset=()=>{pointer.current={x:0,y:0};controls.current.keys.clear();drag.current=null};
   const move=(event:PointerEvent)=>{
    if(controls.current.active){const d=drag.current;if(d&&d.id===event.pointerId){controls.current.yaw-=(event.clientX-d.x)*.004;controls.current.pitch=Math.max(-1.15,Math.min(1.15,controls.current.pitch+(d.y-event.clientY)*.004));drag.current={x:event.clientX,y:event.clientY,id:event.pointerId}}return}
@@ -37,7 +38,7 @@ export default function VisitExperience(){
   view.addEventListener('pointermove',move,{passive:true});view.addEventListener('pointerdown',down);view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);view.addEventListener('lostpointercapture',up);view.addEventListener('pointerleave',reset);window.addEventListener('blur',reset);window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);
   return()=>{observer.disconnect();view.removeEventListener('pointermove',move);view.removeEventListener('pointerdown',down);view.removeEventListener('pointerup',up);view.removeEventListener('pointercancel',up);view.removeEventListener('lostpointercapture',up);view.removeEventListener('pointerleave',reset);window.removeEventListener('blur',reset);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);mm.revert()};
  },[]);
- function seek(index:number){const el=root.current;if(!el||!el.classList.contains('is-visit-scroll'))return;controls.current.active=false;controls.current.keys.clear();setFree(false);setMenu(false);window.scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.offsetHeight-innerHeight)*chapters[index].start,behavior:'instant'})}
+ function seek(index:number){const el=root.current;if(!el||!el.classList.contains('is-visit-scroll'))return;controls.current.active=false;controls.current.keys.clear();setFree(false);setMenu(false);window.scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.offsetHeight-innerHeight)*(chapters[index].start+(index<rooms.length?.0525:.055)),behavior:'instant'})}
  function toggleFree(){const c=controls.current;if(c.active){c.active=false;c.keys.clear();setFree(false);return}if(!ready)return;const a=viewAngles(chapters[chapter].start+(chapter<rooms.length?.05:chapter===8?.055:0));c.active=true;c.spawn=chapter;c.yaw=a.yaw;c.pitch=a.pitch;c.keys.clear();setMenu(false);setFree(true)}
  return <section id="visite" className="visit-section" ref={root} aria-labelledby="visit-heading">
  <div ref={stage} className="visit-sticky" data-visit-ready={ready} data-free={free}>
