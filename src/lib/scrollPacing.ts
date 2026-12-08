@@ -3,8 +3,8 @@ export const scrollPacing={
  openingDesktop:2.4,
  openingMobile:2.1,
  blueprint:8,
- visitDesktop:6,
- visitMobile:4.5,
+ visitDesktop:24,
+ visitMobile:18,
 } as const;
 export const scrollVariables={
  '--app-opening-desktop':(scrollPacing.openingDesktop*100)+'svh',

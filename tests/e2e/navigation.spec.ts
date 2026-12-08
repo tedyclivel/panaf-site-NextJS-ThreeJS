@@ -3,7 +3,7 @@ test.use({reducedMotion:'reduce'});
 test('accueil : ouverture, hero et visite',async({page})=>{
  await page.goto('/');await expect(page.getByRole('heading',{level:1})).toContainText('Bâtir avec');
  await expect(page.getByRole('img',{name:/Illustration conceptuelle d’une villa/})).toBeVisible();
- await expect(page.locator('main section')).toHaveCount(3);
+ await expect(page.locator('main section')).toHaveCount(4);
  await expect(page.locator('.cinema-story, .cinema-architecture-sequence, footer.footer')).toHaveCount(0);
  const invalid=await page.locator('a[href]').evaluateAll(links=>links.map(a=>a.getAttribute('href')||'').filter(h=>h.startsWith('/')&&h!=='/'&&!h.startsWith('/#')));
  expect(invalid).toEqual([]);

@@ -56,3 +56,31 @@
 .visit-section:not(.is-visit-scroll) .visit-controls{display:none}
 @media(max-width:767px){.visit-section.is-visit-scroll{height:calc(100svh + var(--app-visit-mobile,450svh))}.visit-frame{inset:8px}.visit-top{top:84px;font-size:.5rem}.visit-top>span:last-child{max-width:38%}.visit-sheet-index{gap:.4rem}.visit-sheet-index i{width:20px}.visit-copy,.visit-copy:is([data-chapter="1"],[data-chapter="2"],[data-chapter="3"],[data-chapter="4"]){left:var(--visit-gutter);right:auto;bottom:24%;width:85%;background:none}.visit-copy h2,.visit-copy:is([data-chapter="1"],[data-chapter="2"],[data-chapter="3"],[data-chapter="4"]) h2{font-size:clamp(2.7rem,10.6vw,5rem)}.visit-copy p{font-size:.92rem}.visit-index{font-size:.6rem}.visit-controls{bottom:9%;gap:.6rem}.visit-controls>button{min-height:44px;padding:0 .8rem;font-size:.72rem;gap:.5rem}.visit-scroll-hint{bottom:2%;font-size:.49rem}.visit-sheet-bottom{display:none}.visit-static>div{grid-template-columns:1fr}.visit-shade{background:linear-gradient(0deg,#151515d9,transparent 62%),linear-gradient(180deg,#15151580,transparent 25%)}.visit-free-controls{bottom:23%}}
 @media(prefers-reduced-motion:reduce){.visit-section.is-visit-scroll{height:auto}.visit-section .visit-sticky{position:relative}.visit-section .visit-static{position:relative;width:auto;height:auto;clip-path:none;padding:3rem var(--visit-gutter);overflow:visible}.visit-controls,.visit-scroll-hint{display:none}.visit-copy{animation:none}}
+
+/* V3 — original supplied portraits are preserved, not stretched or cropped.
+   The spatial scene remains visible beside each photograph. */
+.visit-sticky{--visit-bedroom2:0;--visit-bathroom:0;--visit-bathroom2:0}
+.visit-section.is-visit-scroll{height:calc(100svh + var(--app-visit-travel,2400svh))}
+.visit-photo:is(.visit-photo-interior,.visit-photo-kitchen,.visit-photo-bedroom,.visit-photo-bedroom2,.visit-photo-bathroom,.visit-photo-bathroom2,.visit-photo-lounge,.visit-fallback-portrait){
+ inset:7% 5% 7% auto;width:48%;background-size:contain;background-position:center;background-repeat:no-repeat;transform:none;
+}
+.visit-photo-bedroom2{opacity:var(--visit-bedroom2)}
+.visit-photo-bathroom{opacity:var(--visit-bathroom)}
+.visit-photo-bathroom2{opacity:var(--visit-bathroom2)}
+.visit-photo-interior{opacity:var(--visit-interior)}
+.visit-sticky[data-free=true] .visit-photo{opacity:0!important}
+.visit-fallback-portrait{width:90%;right:5%;background-color:#1b1b1d}
+.visit-shade{background:linear-gradient(90deg,#131313d9, #13131325 43%,transparent 56%),linear-gradient(0deg,#131313a1,transparent 27%),linear-gradient(180deg,#1313138c,transparent 22%)}
+.visit-copy:is([data-chapter="1"],[data-chapter="2"],[data-chapter="3"],[data-chapter="4"],[data-chapter="5"],[data-chapter="6"],[data-chapter="7"]){left:var(--visit-gutter);right:auto;bottom:23%;width:min(38vw,610px);background:none}
+.visit-copy:is([data-chapter="1"],[data-chapter="2"],[data-chapter="3"],[data-chapter="4"],[data-chapter="5"],[data-chapter="6"],[data-chapter="7"]) h2{font-size:clamp(2.8rem,4.8vw,6rem)}
+.visit-copy{animation:none}
+.visit-rooms{max-height:65svh;overflow:auto}
+.visit-static figure div{aspect-ratio:3/4;background-size:contain;background-repeat:no-repeat;background-color:#e8e0d5}
+@media(max-width:767px){
+ .visit-section.is-visit-scroll{height:calc(100svh + var(--app-visit-mobile,1800svh))}
+ .visit-photo:is(.visit-photo-interior,.visit-photo-kitchen,.visit-photo-bedroom,.visit-photo-bedroom2,.visit-photo-bathroom,.visit-photo-bathroom2,.visit-photo-lounge,.visit-fallback-portrait){inset:12% 3% 25%;width:94%;background-position:center top}
+ .visit-copy,.visit-copy:is([data-chapter="1"],[data-chapter="2"],[data-chapter="3"],[data-chapter="4"],[data-chapter="5"],[data-chapter="6"],[data-chapter="7"]){width:85%;bottom:23%}
+ .visit-copy h2,.visit-copy:is([data-chapter="1"],[data-chapter="2"],[data-chapter="3"],[data-chapter="4"],[data-chapter="5"],[data-chapter="6"],[data-chapter="7"]) h2{font-size:clamp(2.5rem,9.4vw,4.5rem)}
+ .visit-shade{background:linear-gradient(0deg,#131313e8,transparent 54%),linear-gradient(180deg,#1313137a,transparent 20%)}
+}
+@media(prefers-reduced-motion:reduce){.visit-section.is-visit-scroll{height:auto}}

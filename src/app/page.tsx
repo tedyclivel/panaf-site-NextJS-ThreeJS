@@ -1,9 +1,10 @@
 import {OrganizationData} from '@/components/ui/OrganizationData';
 import {pageMetadata} from '@/lib/pageMetadata';
 import BlueprintHero from '@/scenes/blueprint/BlueprintHero';
+import ArchitecturePrelude from '@/features/story/ArchitecturePrelude';
 import VisitExperience from '@/features/visit/VisitExperience';
 import LaunchIntro from '@/features/launch/LaunchIntro';
 export const metadata=pageMetadata('Immobilier et construction','Le Groupe Panafricain et la SCI PANAF vous accompagnent dans vos projets immobiliers et constructifs.','/');
 export default function Home(){
- return <><OrganizationData/><div className="launch-blueprint-sequence"><LaunchIntro/><BlueprintHero/><span id="decouvrir" aria-hidden="true" style={{position:'absolute',bottom:0,left:0,width:1,height:1,pointerEvents:'none'}}/></div><VisitExperience/></>;
+ return <><OrganizationData/><div className="launch-blueprint-sequence"><LaunchIntro/><BlueprintHero/><span id="decouvrir" aria-hidden="true" style={{position:'absolute',bottom:0,left:0,width:1,height:1,pointerEvents:'none'}}/></div><ArchitecturePrelude/><VisitExperience/></>;
 }

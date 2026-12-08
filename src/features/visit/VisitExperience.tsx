@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {SceneGate} from '@/scenes/shared/SceneGate';
-import {chapterAt,chapters,photoLayers,visitImages,viewAngles,type FreeControls} from './route';
+import {chapterAt,chapters,photoLayers,visitImages,viewAngles,rooms,type FreeControls} from './route';
 const Scene=dynamic(()=>import('./VisitScene'),{ssr:false,loading:()=>null});
 const keys:Record<string,string>={w:'forward',z:'forward',ArrowUp:'forward',s:'back',ArrowDown:'back',a:'left',q:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};
 export default function VisitExperience(){
@@ -38,24 +38,24 @@ export default function VisitExperience(){
   return()=>{observer.disconnect();view.removeEventListener('pointermove',move);view.removeEventListener('pointerdown',down);view.removeEventListener('pointerup',up);view.removeEventListener('pointercancel',up);view.removeEventListener('lostpointercapture',up);view.removeEventListener('pointerleave',reset);window.removeEventListener('blur',reset);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);mm.revert()};
  },[]);
  function seek(index:number){const el=root.current;if(!el||!el.classList.contains('is-visit-scroll'))return;controls.current.active=false;controls.current.keys.clear();setFree(false);setMenu(false);window.scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.offsetHeight-innerHeight)*chapters[index].start,behavior:'instant'})}
- function toggleFree(){const c=controls.current;if(c.active){c.active=false;c.keys.clear();setFree(false);return}if(!ready)return;const a=viewAngles(chapters[chapter].start);c.active=true;c.spawn=chapter;c.yaw=a.yaw;c.pitch=a.pitch;c.keys.clear();setMenu(false);setFree(true)}
+ function toggleFree(){const c=controls.current;if(c.active){c.active=false;c.keys.clear();setFree(false);return}if(!ready)return;const a=viewAngles(chapters[chapter].start+(chapter<rooms.length?.05:chapter===8?.055:0));c.active=true;c.spawn=chapter;c.yaw=a.yaw;c.pitch=a.pitch;c.keys.clear();setMenu(false);setFree(true)}
  return <section id="visite" className="visit-section" ref={root} aria-labelledby="visit-heading">
  <div ref={stage} className="visit-sticky" data-visit-ready={ready} data-free={free}>
- <div className="visit-world"><SceneGate poster={visitImages.interior} label="Illustration de salle à manger" caption="RECONSTITUTION CONCEPTUELLE"><Scene progress={progress} pointer={pointer} controls={controls}/></SceneGate></div>
+ <div className="visit-world"><SceneGate poster={visitImages.interior} label="Référence de salle à manger" caption="RECONSTITUTION CONCEPTUELLE"><Scene progress={progress} pointer={pointer} controls={controls}/></SceneGate></div>
  {Object.entries(visitImages).map(([key,src])=><div key={key} className={'visit-photo visit-photo-'+key} aria-hidden="true" style={{backgroundImage:'url('+src+')',opacity:free?0:undefined}}/>)}
- {!ready&&<div className="visit-photo visit-fallback" aria-hidden="true" style={{backgroundImage:'url('+chapters[chapter].image+')'}}/>}
+ {!ready&&<div className={'visit-photo visit-fallback '+(chapter<8?'visit-fallback-portrait':'')} aria-hidden="true" style={{backgroundImage:'url('+chapters[chapter].image+')'}}/>}
  <div className="visit-shade" aria-hidden="true"/><div className="visit-frame" aria-hidden="true"/>
- <div className="visit-top"><span className="visit-sheet-index">0{chapter+1} / 07 — {chapters[chapter].name.toUpperCase()}<i aria-hidden="true"/></span><span>ÉTUDE V–01<br/>VISITE CONCEPTUELLE</span></div>
- <div className="visit-copy" data-chapter={chapter} key={chapter}><span className="visit-index">0{chapter+1} — {chapters[chapter].name}</span><h2 id="visit-heading">{chapters[chapter].title}</h2><p>{chapters[chapter].detail}</p></div>
+ <div className="visit-top"><span className="visit-sheet-index">{String(chapter+1).padStart(2,'0')} / {chapters.length} — {chapters[chapter].name.toUpperCase()}<i aria-hidden="true"/></span><span>ÉTUDE V–01<br/>VISITE CONCEPTUELLE</span></div>
+ <div className="visit-copy" data-chapter={chapter} key={chapter}><span className="visit-index">{String(chapter+1).padStart(2,'0')} — {chapters[chapter].name}</span><h2 id="visit-heading">{chapters[chapter].title}</h2><p>{chapters[chapter].detail}</p></div>
  <div className="visit-controls">
- <button className="visit-room-toggle" type="button" aria-expanded={menu} aria-controls="visit-rooms" onClick={()=>setMenu(v=>!v)}>Explorer les pièces <span aria-hidden="true">{menu?'−':'+'}</span></button>
- {menu&&<nav id="visit-rooms" className="visit-rooms" aria-label="Étapes de la visite">{chapters.map((c,i)=><button type="button" key={c.name} aria-current={chapter===i?'step':undefined} onClick={()=>seek(i)}><span>0{i+1}</span>{c.name}</button>)}</nav>}
+ <button className="visit-room-toggle" type="button" aria-expanded={menu} aria-controls={menu?'visit-rooms':undefined} onClick={()=>setMenu(v=>!v)}>Explorer les pièces <span aria-hidden="true">{menu?'−':'+'}</span></button>
+ {menu&&<nav id="visit-rooms" className="visit-rooms" aria-label="Étapes de la visite">{chapters.map((c,i)=><button type="button" key={c.name} aria-current={chapter===i?'step':undefined} onClick={()=>seek(i)}><span>{String(i+1).padStart(2,'0')}</span>{c.name}</button>)}</nav>}
  <button ref={freeButton} className="visit-free-toggle" type="button" disabled={!ready} aria-pressed={free} onClick={toggleFree}>{free?'Quitter le mode libre':'Visite libre'} <span aria-hidden="true">↗</span></button>
  </div>
  {!free&&<div className="visit-scroll-hint" aria-hidden="true">DÉFILER<span/></div>}
  {free&&<div className="visit-free-controls"><p>Glissez pour regarder · ZQSD / WASD / flèches pour marcher · Échap pour quitter</p><div className="visit-dpad">{[['forward','↑','Avancer'],['left','←','Gauche'],['back','↓','Reculer'],['right','→','Droite']].map(([key,label,name])=><button key={key} aria-label={name} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);controls.current.keys.add(key)}} onPointerUp={()=>controls.current.keys.delete(key)} onPointerCancel={()=>controls.current.keys.delete(key)} onLostPointerCapture={()=>controls.current.keys.delete(key)} onKeyDown={e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();controls.current.keys.add(key)}}} onKeyUp={()=>controls.current.keys.delete(key)}>{label}</button>)}</div></div>}
- <div className="visit-sheet-bottom">PANAF · CONCEPT<br/>VISUELS GÉNÉRÉS · NON CONTRACTUELS</div>
+ <div className="visit-sheet-bottom">PANAF · CONCEPT<br/>VISUELS DE RÉFÉRENCE · NON CONTRACTUELS</div>
  </div>
- <div className="visit-static"><h2>Découvrez les espaces</h2><p>Illustrations générées d’après les références fournies. L’agencement 3D est conceptuel.</p><div>{chapters.filter(c=>c.name!=='Fenêtre').map(c=><figure key={c.name}><div role="img" aria-label={'Illustration : '+c.name} style={{backgroundImage:'url('+c.image+')'}}/><figcaption>{c.name}</figcaption></figure>)}</div></div>
+ <div className="visit-static"><h2>Découvrez les espaces</h2><p>Photographies et illustrations de référence fournies. L’agencement 3D est conceptuel.</p><div>{chapters.filter(c=>c.name!=='Fenêtre').map(c=><figure key={c.name}><div role="img" aria-label={'Illustration : '+c.name} style={{backgroundImage:'url('+c.image+')'}}/><figcaption>{c.name}</figcaption></figure>)}</div></div>
  </section>
 }
