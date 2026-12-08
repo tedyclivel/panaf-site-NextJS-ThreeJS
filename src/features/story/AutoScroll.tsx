@@ -7,6 +7,7 @@ const VIEWPORTS_PER_SECOND=.45;
 const VISIT_SPEED=.32;
 const VISIT_LOAD_LIMIT=20000;
 const CAROUSEL_DWELL=4000;
+const CAROUSEL_IMAGE_LIMIT=10000;
 type CarouselRun={node:HTMLElement;step:number;steps:number;shownAt:number|null;requestedAt:number};
 
 export default function AutoScroll(){
@@ -51,11 +52,15 @@ export default function AutoScroll(){
     requestStep(current,now);
    }
    const run=current;
+   if(!run.node.isConnected){current=null;setCarouselState(null);return false}
    // Wait until React commits the requested slide before starting its dwell.
    if(Number(run.node.dataset.autoStep)!==run.step){
     if(now-run.requestedAt>1000)requestStep(run,now);
     return true;
    }
+   // A lazy-loaded image gets its reading interval after it becomes available.
+   const image=run.node.querySelector<HTMLImageElement>('.sr-slide[data-position="0"] img');
+   if(run.shownAt===null&&image&&(!image.complete||!image.naturalWidth)&&now-run.requestedAt<CAROUSEL_IMAGE_LIMIT)return true;
    if(run.shownAt===null)run.shownAt=now;
    if(now-run.shownAt<CAROUSEL_DWELL)return true;
    if(run.step+1<run.steps){run.step++;requestStep(run,now);return true}
