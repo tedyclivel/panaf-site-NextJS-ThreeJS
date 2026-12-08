@@ -5,27 +5,25 @@ import {usePathname} from 'next/navigation';
 import {useEffect,useRef,useState} from 'react';
 import {MenuArtwork} from './MenuArtwork';
 import {company} from '@/data/company';
-import {lands} from '@/data/content';
-type MenuPanel='location'|'lands'|'buy'|'contact'|'documents'|'commercial';
+import {lands,services} from '@/data/content';
+type MenuPanel='lands'|'services'|'architecture'|'toles'|'parpaings'|'contact'|'legal';
 type MenuItem={label:string;href?:string;panel?:MenuPanel};
 const menuLinks:MenuItem[]=[
- {href:'/#art-de-vivre',label:'À propos du projet'},
- {panel:'location',label:'Localisation'},
- {href:'/#plan-urbain',label:'Plan urbain'},
- {href:'/#architecture',label:'Architecture'},
- {href:'/#sr-interieurs',label:'Équipements'},
- {href:'/#visite',label:'Panorama'},
+ {href:'/',label:'Accueil'},
+ {href:'/#architecture',label:'À propos'},
+ {panel:'services',label:'Services'},
+ {href:'/#portfolio-architecture',label:'Projets'},
+ {panel:'lands',label:'Terrains'},
  {href:'/#panaf-activites',label:'Galerie'},
- {panel:'buy',label:'Comment acheter'},
+ {panel:'contact',label:'Contact'},
 ];
 const secondaryLinks:MenuItem[]=[
- {href:'/#portfolio-chantiers',label:'Suivi des chantiers'},
- {href:'/#portfolio-publications',label:'Actualités'},
- {href:'/#panaf-activites',label:'Le groupe'},
- {panel:'documents',label:'Documents'},
- {panel:'contact',label:'Contacts'},
+ {panel:'architecture',label:'Architecture'},
+ {panel:'toles',label:'Profilage de tôles'},
+ {panel:'parpaings',label:'Fabrication de parpaings'},
+ {panel:'legal',label:'Mentions légales'},
 ];
-const panelTitles:Record<MenuPanel,string>={location:'Localisation',lands:'Nos terrains',buy:'Comment acheter',contact:'Nous contacter',documents:'Documents',commercial:'Projets commerciaux'};
+const panelTitles:Record<MenuPanel,string>={lands:'Nos terrains',services:'Services',architecture:'Architecture',toles:'Profilage de tôles',parpaings:'Fabrication de parpaings',contact:'Nous contacter',legal:'Mentions légales'};
 const mail=(subject:string)=>'mailto:'+company.email+'?subject='+encodeURIComponent(subject);
 function Logo({onClick}:{onClick?:()=>void}){return <Link className="brand era-brand" href="/" onClick={onClick} aria-label="Groupe Panafricain — Accueil"><Image src="/images/panaf-logo-white.svg" alt="Groupe Panafricain" width={200} height={54} unoptimized priority/></Link>}
 export function Header(){
@@ -67,16 +65,15 @@ export function Header(){
   <div className="era-menu-links">
    <nav aria-label="Navigation principale">{menuLinks.map(menuItem)}</nav>
    <nav className="era-menu-secondary" aria-label="Informations complémentaires">{secondaryLinks.map(menuItem)}</nav>
-   <button type="button" className="era-pill era-commercial" onClick={()=>showPanel('commercial')}>Projets commerciaux</button>
   </div>
   <div className="era-menu-actions"><button type="button" className="era-menu-disc primary" onClick={()=>showPanel('lands')}>Découvrir<br/>les terrains</button><button type="button" className="era-menu-disc" onClick={()=>showPanel('contact')}>Demander<br/>un devis</button></div>
  </div>:<div className="era-menu-detail">
   <button type="button" className="era-pill" onClick={()=>{setPanel(null);requestAnimationFrame(()=>dialog.current?.querySelector<HTMLElement>('.era-menu-links nav a')?.focus({preventScroll:true}))}}>← Retour au menu</button>
   <h2 ref={detailHeading} tabIndex={-1}>{panelTitles[panel]}</h2>
-  {panel==='location'&&<><p>Siège et contact : {company.address}.</p><p>Les dossiers du groupe mentionnent notamment Ekabita, Nkozoa, Ebang et Ngali II. Les emplacements exacts et les accès aux parcelles sont à confirmer auprès de PANAF.</p><a href="/#plan-urbain" className="era-pill" onClick={close}>Voir le plan d’ambiance illustratif</a><button type="button" className="era-pill" onClick={()=>showPanel('contact')}>Demander un itinéraire</button></>}
-  {(panel==='lands'||panel==='commercial')&&<><p>Références foncières présentées dans les dossiers PANAF. Disponibilités, limites, prix et documents à confirmer avant tout engagement.</p><div className="era-land-grid">{lands.filter(land=>panel!=='commercial'||land.usage==='commercial').map(land=><article key={land.slug}><small>{land.reference}</small><h3>{land.title}</h3><p>{land.area.toLocaleString('fr-FR')} m² · {land.usageLabel}</p><p>{land.location}</p><a className="era-pill" href={mail('Renseignements — '+land.reference)}>Se renseigner</a></article>)}</div></>}
-  {panel==='buy'&&<><ol><li>Définir votre projet et contacter PANAF.</li><li>Confirmer les disponibilités, le prix et organiser une visite.</li><li>Faire vérifier les titres, les limites et les conditions de la transaction avant signature.</li></ol><button type="button" className="era-pill" onClick={()=>showPanel('lands')}>Voir les terrains</button><button type="button" className="era-pill" onClick={()=>showPanel('contact')}>Contacter PANAF</button></>}
-  {panel==='documents'&&<><p>Les titres fonciers et les documents contractuels ne sont pas publiés dans ce menu. Demandez au groupe les pièces relatives au projet qui vous intéresse.</p><a className="era-pill" href={mail('Demande de documents')}>Demander les documents</a></>}
+  {panel==='lands'&&<><p>Références foncières présentées dans les dossiers PANAF. Disponibilités, limites, prix et documents à confirmer avant tout engagement.</p><div className="era-land-grid">{lands.map(land=><article key={land.slug}><small>{land.reference}</small><h3>{land.title}</h3><p>{land.area.toLocaleString('fr-FR')} m² · {land.usageLabel}</p><p>{land.location}</p><a className="era-pill" href={mail('Renseignements — '+land.reference)}>Se renseigner</a></article>)}</div></>}
+  {panel==='services'&&<div className="era-land-grid">{services.map(service=><article key={service.slug}><h3>{service.title}</h3><p>{service.description}</p></article>)}</div>}
+  {(panel==='architecture'||panel==='toles'||panel==='parpaings')&&services.filter(service=>service.slug===panel).map(service=><article key={service.slug}><p>{service.description}</p><ul>{service.features.map(feature=><li key={feature}>{feature}</li>)}</ul></article>)}
+  {panel==='legal'&&<p>Les mentions légales n’ont pas encore été fournies.</p>}
   {panel==='contact'&&<><p>{company.address}</p><p>{company.hours}</p><div className="era-detail-contact"><a href={mail('Demande de devis')}>{company.email} — demander un devis ↗</a>{company.phones.map(phone=><a key={phone} href={'tel:'+phone.replace(/[^+\d]/g,'')}>{phone} ↗</a>)}</div></>}
  </div>}
 
