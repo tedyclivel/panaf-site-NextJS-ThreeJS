@@ -16,7 +16,7 @@ export default function AutoScroll(){
   const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
   let state:Mode='paused',frame=0,timer=0,previous=0,target=window.scrollY,written=window.scrollY,holdSince=0;
   let visitStatus:'loading'|'fallback'|null=null;
-  const visitMessage=(next:typeof visitStatus)=>{if(next!==visitStatus){visitStatus=next;setVisitState(next)}};
+  const visitMessage=(next:'loading'|'fallback'|null)=>{if(next!==visitStatus){visitStatus=next;setVisitState(next)}};
   const maxScroll=()=>Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
   const change=(next:Mode)=>{state=next;setMode(next);if(next==='playing')document.documentElement.dataset.panafAutoTour='playing';else{delete document.documentElement.dataset.panafAutoTour;visitMessage(null)}};
   const cancel=()=>{if(frame)cancelAnimationFrame(frame);if(timer)window.clearTimeout(timer);frame=0;timer=0;previous=0;holdSince=0};
