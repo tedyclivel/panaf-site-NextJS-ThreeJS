@@ -14,7 +14,9 @@
       "/videos/interieur.mp4",
       "/videos/vie-preview.mp4",
       "/videos/vie.mp4"
-    ]
+    ],
+    "html_handling": "none",
+    "not_found_handling": "none"
   },
   "workers_dev": true,
   "preview_urls": false,
