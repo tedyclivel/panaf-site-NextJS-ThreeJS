@@ -1,0 +1,28 @@
+name: Generate Cloudflare lockfile
+on:
+  push:
+    branches: [feature/cloudflare-deployment]
+    paths: ['package.json', '.github/workflows/bootstrap-cloudflare-lock.yml']
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --global npm@11.6.2
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Export generated lockfile
+        run: |
+          node -e 'const {execFileSync}=require("node:child_process");const old=JSON.parse(execFileSync("git",["show","HEAD:package-lock.json"],{encoding:"utf8"}));const cur=require("./package-lock.json");const {packages,...root}=cur;console.log("PANAF_LOCK_ROOT "+JSON.stringify(root));for(const [k,v] of Object.entries(packages))if(JSON.stringify(v)!==JSON.stringify(old.packages[k]))console.log("PANAF_LOCK_ITEM "+JSON.stringify([k,v]));for(const k of Object.keys(old.packages))if(!Object.hasOwn(packages,k))console.log("PANAF_LOCK_ITEM "+JSON.stringify([k,null]));console.log("PANAF_LOCK_COUNT "+Object.keys(packages).length);console.log("PANAF_LOCK_SHA256 "+require("node:crypto").createHash("sha256").update(require("node:fs").readFileSync("package-lock.json")).digest("hex"));'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cloudflare-lockfile
+          path: package-lock.json
+          retention-days: 7

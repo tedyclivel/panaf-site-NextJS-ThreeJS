@@ -13,7 +13,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare deploy",
+    "cf:check": "wrangler deploy --dry-run --outdir .wrangler/dry-run",
+    "cf:smoke": "node scripts/smoke-cloudflare.mjs"
   },
   "dependencies": {
     "next": "^16.5.0",
@@ -39,7 +44,9 @@
     "vitest": "^4.0.0",
     "@vitest/coverage-v8": "^4.0.0",
     "@playwright/test": "^1.56.0",
-    "@axe-core/playwright": "^4.10.0"
+    "@axe-core/playwright": "^4.10.0",
+    "@opennextjs/cloudflare": "1.20.20",
+    "wrangler": "4.173.1"
   },
   "packageManager": "npm@11.6.2"
 }

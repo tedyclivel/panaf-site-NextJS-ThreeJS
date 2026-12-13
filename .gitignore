@@ -16,3 +16,8 @@ README-MEDIAS.txt
 # Licensed client-provided webfonts: local installation only.
 public/fonts/Gilroy-*.woff
 public/fonts/Decart-*.woff2
+
+.open-next/
+.wrangler/
+.dev.vars*
+audit-report/
