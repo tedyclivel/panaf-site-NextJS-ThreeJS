@@ -46,7 +46,8 @@
     "@playwright/test": "^1.56.0",
     "@axe-core/playwright": "^4.10.0",
     "@opennextjs/cloudflare": "1.20.20",
-    "wrangler": "4.173.1"
+    "wrangler": "4.173.1",
+    "@emnapi/wasi-threads": "1.2.3"
   },
   "packageManager": "npm@11.6.2"
 }
