@@ -22,3 +22,5 @@ Le formulaire n'envoie aucun e-mail tant que CONTACT_ENABLED n'est pas true et q
 La CI GitHub ne déploie pas : la connexion native Workers Builds est l'unique mécanisme automatique. Ne connecter main qu'après validation des droits des médias, des données et de la recette. Ne pas mettre de documents fonciers ou fontes sous licence dans le dépôt. Pour activer l'indexation après accord, renseigner PANAF_DEPLOY_ENV=production et SITE_INDEXABLE=true au build et au runtime, avec URL canonique réelle. Les previews doivent conserver noindex.
 
 Vérifier dans Deployments/Builds le SHA Git de la version, tester les trois routes et les médias, puis utiliser PANAF_SMOKE_URL=https://<worker> npm run cf:smoke. Le smoke test ne soumet jamais de demande valide à un formulaire activé. Revenir au dernier déploiement sain depuis Cloudflare en cas d'incident.
+
+Les quatre MP4 utilisent un wrapper Worker limité aux chemins vidéo, avec réponses HTTP 206/416 et HEAD. Les autres routes restent déléguées au Worker OpenNext généré. Le fallback lit au plus la taille d’un clip (environ 2 Mio dans ce dépôt), sans stocker de vidéo dans le bundle.

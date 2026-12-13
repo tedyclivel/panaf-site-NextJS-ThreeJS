@@ -9,8 +9,14 @@ const image=await get('/api/panaf-media/perspective-batiment.webp');
 assert.equal(image.status,200);assert.match(image.headers.get('content-type')||'',/image\/webp/);
 const bytes=Buffer.from(await image.arrayBuffer());assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
 assert.equal((await get('/api/panaf-media/nonexistent.webp')).status,404);
-const video=await get('/videos/vie.mp4',{headers:{Range:'bytes=0-1023'}});
-assert.equal(video.status,206);assert.match(video.headers.get('content-range')||'',/^bytes 0-1023\//);assert.equal((await video.arrayBuffer()).byteLength,1024);
+for(const path of ["/videos/interieur-preview.mp4","/videos/interieur.mp4","/videos/vie-preview.mp4","/videos/vie.mp4"]){
+ const head=await get(path,{method:'HEAD'});assert.equal(head.status,200,path);assert.match(head.headers.get('content-type')||'',/video\/mp4/);assert.equal(head.headers.get('accept-ranges'),'bytes');
+ const video=await get(path,{headers:{Range:'bytes=0-1023'}});
+ assert.equal(video.status,206,path);assert.match(video.headers.get('content-range')||'',/^bytes 0-1023\/\d+$/);assert.equal((await video.arrayBuffer()).byteLength,1024);
+ const suffix=await get(path,{headers:{Range:'bytes=-32'}});assert.equal(suffix.status,206,path);assert.equal((await suffix.arrayBuffer()).byteLength,32);
+ const invalid=await get(path,{headers:{Range:'bytes=999999999-'}});assert.equal(invalid.status,416,path);assert.match(invalid.headers.get('content-range')||'',/^bytes \*\/\d+$/);
+ console.log('OK streaming',path);
+}
 const invalid=await get('/api/contact',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
 assert.equal(invalid.status,400);
 if(process.env.PANAF_EXPECT_CONTACT_DISABLED==='true'){
