@@ -8,7 +8,7 @@ export async function POST(req:Request){
  const {CONTACT_ENABLED,EMAIL_PROVIDER_API_KEY,CONTACT_TO_EMAIL,CONTACT_FROM_EMAIL,RATE_LIMIT_URL,RATE_LIMIT_TOKEN}=process.env;
  if(CONTACT_ENABLED!=='true'||!EMAIL_PROVIDER_API_KEY||!CONTACT_TO_EMAIL||!CONTACT_FROM_EMAIL||!RATE_LIMIT_URL||!RATE_LIMIT_TOKEN)return error('Formulaire temporairement indisponible. Contactez-nous par téléphone ou e-mail.',503);
  try{
-  const ip=req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()||'unknown';const key='panaf:contact:'+createHmac('sha256',RATE_LIMIT_TOKEN).update(ip).digest('hex');
+  const ipHeader=process.env.PANAF_CONTACT_PLATFORM==='cloudflare'?'cf-connecting-ip':'x-vercel-forwarded-for';const ip=req.headers.get(ipHeader)?.split(',')[0]?.trim()||'unknown';const key='panaf:contact:'+createHmac('sha256',RATE_LIMIT_TOKEN).update(ip).digest('hex');
   const endpoint=new URL(RATE_LIMIT_URL);if(endpoint.protocol!=='https:')return error('Service temporairement indisponible.',503);
   const limit=await fetch(RATE_LIMIT_URL.replace(/\/$/,'')+'/pipeline',{method:'POST',headers:{Authorization:'Bearer '+RATE_LIMIT_TOKEN,'Content-Type':'application/json'},body:JSON.stringify([['INCR',key],['EXPIRE',key,600,'NX']]),signal:AbortSignal.timeout(5000)});
   if(!limit.ok)return error('Service temporairement indisponible.',503);
