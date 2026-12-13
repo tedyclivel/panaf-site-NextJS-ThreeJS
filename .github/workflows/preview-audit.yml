@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: HTTPS Vercel preview URL (public preview only)
+        description: HTTPS Vercel or Cloudflare Workers preview URL
         required: true
         type: string
 permissions:

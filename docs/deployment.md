@@ -1,4 +1,5 @@
-# Déploiement Vercel
+# Déploiement Vercel (alternative)
+Pour Cloudflare Workers, voir [la procédure dédiée](cloudflare.md).
 Le dépôt est public ; aucune archive client brute ni document foncier ne doit y être publié. Les photos et mentions légales sont à valider.
 1. Importer le dépôt dans Vercel et définir main comme branche de production ; develop et PR en preview. Framework Next.js, Node 22.
 2. Configurer NEXT_PUBLIC_SITE_URL en production avec le domaine HTTPS canonique. SITE_INDEXABLE=false par défaut ; activer true seulement après recette. Les previews restent noindex.

@@ -1,0 +1,49 @@
+name: Cloudflare validation
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop, 'feature/**', 'fix/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      CONTACT_ENABLED: 'false'
+      SITE_INDEXABLE: 'false'
+      PANAF_SHOW_ORIGINALS: 'false'
+      PANAF_CONTACT_PLATFORM: cloudflare
+      NEXT_PUBLIC_SITE_URL: https://panaf.example
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm install --global npm@11.6.2
+      - run: npm ci
+      - run: npm run cf:build
+      - run: npm run cf:check
+      - name: Smoke tests in Workers runtime
+        env:
+          PANAF_EXPECT_CONTACT_DISABLED: 'true'
+          PANAF_EXPECT_NOINDEX: 'true'
+        run: |
+          set -euo pipefail
+          npx --no-install wrangler dev --local --ip 127.0.0.1 --port 8787 > /tmp/panaf-worker.log 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true; cat /tmp/panaf-worker.log' EXIT
+          for i in $(seq 1 60); do
+            if curl --fail --silent --max-time 3 http://127.0.0.1:8787/robots.txt >/dev/null; then break; fi
+            sleep 2
+          done
+          npm run cf:smoke
